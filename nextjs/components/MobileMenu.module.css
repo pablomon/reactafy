@@ -1,0 +1,174 @@
+/* ============ Menú ≡ ============
+   Figma: pantalla "11 · Menú (hamburguesa)". */
+
+.trigger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    margin-left: calc(var(--spacing-md) * -1);  /* el icono queda alineado al margen de 16 px */
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-text);
+    cursor: pointer;
+}
+
+/* Mismo movimiento que el panel de filtros: cerrado, el fondo
+   transparente y el panel fuera por la izquierda. visibility cambia al
+   FINAL de la transición al cerrar, así se ve salir. */
+.overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: rgb(0 13 57 / 0.4);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s ease, visibility 0s linear 0.3s;
+}
+
+.overlay[data-open="true"] {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.3s ease;
+}
+
+.drawer {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 51;
+    display: flex;
+    flex-direction: column;
+    width: min(375px, 100vw);
+    padding: var(--spacing-sm) 0 calc(var(--spacing-lg) + env(safe-area-inset-bottom));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--color-background);
+
+    transform: translateX(-100%);
+    visibility: hidden;
+    transition:
+        transform 0.35s cubic-bezier(0.32, 0.72, 0, 1),
+        visibility 0s linear 0.35s;
+}
+
+.drawer[data-open="true"] {
+    transform: none;
+    visibility: visible;
+    transition: transform 0.35s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .overlay,
+    .drawer,
+    .overlay[data-open="true"],
+    .drawer[data-open="true"] {
+        transition: none;
+    }
+}
+
+.close {
+    align-self: flex-start;
+    margin: 0 var(--spacing-sm);
+}
+
+/* Bloques separados por una línea */
+.section {
+    display: flex;
+    flex-direction: column;
+    padding: var(--spacing-sm) var(--spacing-lg);
+}
+
+.section + .section {
+    border-top: 1px solid var(--color-border);
+}
+
+.greeting {
+    composes: subtitulo from "./ui/typography.module.css";
+    margin: var(--spacing-sm) 0;
+}
+
+/* Todas las filas con zona táctil de 44 px */
+.link,
+.strongLink,
+.mutedLink,
+.summary {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--color-text);
+    text-decoration: none;
+}
+
+.link {
+    composes: texto from "./ui/typography.module.css";
+}
+
+.strongLink {
+    composes: textoFuerte from "./ui/typography.module.css";
+}
+
+.mutedLink {
+    composes: texto from "./ui/typography.module.css";
+    color: var(--color-muted);
+}
+
+/* ---- Desplegables (<details>) ---- */
+
+.summary {
+    composes: textoFuerte from "./ui/typography.module.css";
+    justify-content: space-between;
+    list-style: none;      /* quita el triángulo por defecto */
+    cursor: pointer;
+}
+
+.summary::-webkit-details-marker {
+    display: none;         /* Safari */
+}
+
+.summary::after {
+    content: "▾";
+    font-size: var(--text-2xs);
+}
+
+.group[open] > .summary::after {
+    content: "▴";
+}
+
+.subList {
+    margin: 0;
+    padding: 0 0 var(--spacing-sm) var(--spacing-lg);
+    list-style: none;
+}
+
+.inline {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    margin: 0;
+    color: var(--color-muted);
+}
+
+/* ---- Contacto ---- */
+
+.contact {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--spacing-md);
+    padding: var(--spacing-sm) 0;
+}
+
+.logout {
+    composes: texto from "./ui/typography.module.css";
+    align-self: flex-start;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-muted);
+    font-family: inherit;
+    cursor: pointer;
+}

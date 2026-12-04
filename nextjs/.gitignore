@@ -33,6 +33,12 @@ yarn-error.log*
 # env files (can opt-in for committing if needed)
 .env*
 !.env.example
+!.env.e2e.example
+
+# Playwright (informes y capturas de los tests de punta a punta)
+/test-results/
+/playwright-report/
+/playwright/.cache/
 
 # vercel
 .vercel

@@ -101,7 +101,6 @@ export default async function TiendaPage(props: TiendaPageProps) {
             {category && (
                 <Breadcrumbs
                     items={[
-                        { name: "Tienda", href: "/tienda/" },
                         ...path.map((item, i) => ({
                             name: item.name,
                             href: categoryPath(path.slice(0, i + 1)),

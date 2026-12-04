@@ -20,7 +20,7 @@ const VALUE_BLOCKS = [
 const HELP_LINKS = [
     { label: "Contacto", href: "/contacto/" },
     { label: "Preguntas frecuentes", href: "/faq/#preguntas-frecuentes" },
-    { label: "Política de privacidad", href: "/faq/#politica-de-privacidad" },
+    { label: "Aviso de privacidad", href: "/faq/#politica-de-privacidad" },
     { label: "Política de devolución", href: "/faq/#politica-de-devolucion" },
 ];
 

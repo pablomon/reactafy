@@ -8,7 +8,7 @@ import styles from "@/components/cart/Cart.module.css";
 export default function CartPage() {
     return (
         <main className={styles.page}>
-            <h1 className={styles.pageTitle}>Cesta</h1>
+            <h1 className={styles.pageTitle}>Carrito</h1>
 
             <div className={styles.pageLayout}>
                 <CartLines />

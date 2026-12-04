@@ -53,14 +53,34 @@ async function blogRedirects() {
     }
 }
 
+// URLs de categorías que desaparecen al aplanar Bebidas en Woo (sin el
+// nivel "Agua") y al corregir el slug "bebigas". Las demás categorías no
+// necesitan regla: la página de Tienda las busca por el último trozo de la
+// URL y redirige ella sola a la ruta nueva (/tienda/bebidas/agua/agua-natural/
+// → /tienda/bebidas/agua-natural/). permanent: true = 301 (308 en Next).
+const CATEGORY_REDIRECTS = [
+    {
+        source: "/tienda/bebidas/agua",
+        destination: "/tienda/bebidas/",
+        permanent: true,
+    },
+    {
+        source: "/tienda/bebigas/:path*",
+        destination: "/tienda/bebidas/:path*",
+        permanent: true,
+    },
+];
+
 const nextConfig: NextConfig = {
-    redirects: blogRedirects,
+    // Primero las de categorías, luego las del blog (que piden WordPress)
+    redirects: async () => [...CATEGORY_REDIRECTS, ...(await blogRedirects())],
 
     experimental: {
         // El CSS (~13 KB) va dentro del HTML en vez de en dos archivos que
         // bloqueaban el pintado (PageSpeed: ~430 ms). Solo en producción.
         // Si algo se ve raro o no mejora, se quita esta opción.
         inlineCss: true,
+        agentUpgrade: "security",
     },
 
     // URLs con barra final, igual que WordPress (/producto/x/y/): las

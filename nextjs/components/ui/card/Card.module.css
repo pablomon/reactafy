@@ -1,0 +1,176 @@
+/* ============ Tarjetas de producto ============
+   Figma: "Mini tarjeta" y "Tarjeta lista". */
+
+.card {
+    position: relative;        /* para el enlace que cubre la tarjeta */
+    display: flex;
+    min-width: 0;
+    border: 1px solid var(--color-border);
+    background: var(--color-background);
+    color: var(--color-text);
+}
+
+/* ---- Mini tarjeta: columna de 150 px ---- */
+
+.mini {
+    flex-direction: column;
+    gap: var(--spacing-sm);
+    flex: 0 0 150px;           /* en un carrusel no se encoge */
+    width: 150px;              /* misma altura que las demás de la fila */
+    padding: var(--spacing-sm);
+    border-radius: var(--radius-sm);
+}
+
+.miniImage {
+    height: 88px;
+}
+
+.miniName {
+    composes: etiqueta from "../typography.module.css";
+    margin: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* ---- Tarjeta lista: imagen a la izquierda, a lo ancho ---- */
+
+.list {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--spacing-md);
+    width: 100%;
+    padding: var(--spacing-md);
+    border-radius: var(--radius-md);
+}
+
+.listImage {
+    flex: 0 0 124px;
+    height: 140px;
+}
+
+.listInfo {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--spacing-sm);
+    min-width: 0;
+}
+
+.kicker {
+    composes: etiqueta from "../typography.module.css";
+    margin: 0;
+    color: var(--color-muted);
+}
+
+.listName {
+    composes: destacado from "../typography.module.css";
+    margin: 0;
+}
+
+/* ---- Piezas comunes ---- */
+
+.image {
+    position: relative;
+    border-radius: var(--radius-sm);
+}
+
+.photo {
+    object-fit: contain;
+}
+
+.noPhoto {
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+}
+
+/* Badges arriba a la izquierda, saliendo 8 px por fuera de la imagen */
+.badges {
+    position: absolute;
+    top: calc(var(--spacing-sm) * -1);
+    left: calc(var(--spacing-sm) * -1);
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-xs);
+}
+
+.nameLink {
+    color: inherit;
+    text-decoration: none;
+}
+
+/* Toda la tarjeta se puede tocar para ir a la ficha: el ::after del enlace
+   la cubre entera. Los botones quedan por encima (z-index) y siguen
+   funcionando. */
+.nameLink::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+}
+
+.nameLink:focus-visible {
+    outline: none;
+}
+
+.nameLink:focus-visible::after {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+    border-radius: inherit;
+}
+
+.prices {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--spacing-xs);
+    margin: 0;
+}
+
+.from {
+    composes: minimo from "../typography.module.css";
+    color: var(--color-muted);
+}
+
+.price {
+    composes: destacado from "../typography.module.css";
+}
+
+.previousPrice {
+    composes: pequeno from "../typography.module.css";
+    color: var(--color-muted);
+}
+
+.secondary {
+    composes: pequeno from "../typography.module.css";
+    margin: 0;
+    color: var(--color-muted);
+}
+
+.notice {
+    composes: etiqueta from "../typography.module.css";
+    margin: 0;
+    padding: var(--spacing-xs) var(--spacing-sm);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+}
+
+.purchase {
+    position: relative;
+    z-index: 2;                /* por encima del enlace que cubre la tarjeta */
+    margin-top: auto;          /* empuja el botón al fondo de la tarjeta */
+    padding-top: var(--spacing-xs);
+}
+
+/* Texto solo para lectores de pantalla */
+.visuallyHidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}

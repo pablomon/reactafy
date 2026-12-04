@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 
 import CartProvider from "@/app/context/CartContext";
 import AuthProvider from "./context/AuthContext";
@@ -6,7 +6,6 @@ import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import CartDrawer from "@/components/cart/CartDrawer";
-import FloatingContact from "@/components/FloatingContact";
 import { siteConfig } from "@/config/site";
 import { StoreProvider } from "@/app/context/StoreContext";
 import { getStore } from "@/services/storeService";
@@ -20,6 +19,13 @@ export const metadata: Metadata = {
     robots: siteConfig.INDEXABLE
         ? undefined
         : { index: false, follow: false },
+};
+
+// viewportFit "cover": la web ocupa toda la pantalla del iPhone, también
+// detrás de la barra de inicio. Sin esto, env(safe-area-inset-bottom)
+// vale siempre 0 y no podemos apartar de ella lo que va fijo abajo.
+export const viewport: Viewport = {
+    viewportFit: "cover",
 };
 
 export default async function RootLayout({
@@ -41,7 +47,6 @@ export default async function RootLayout({
                 {children}
                 <Footer />
                 <CartDrawer />
-                <FloatingContact store={store} />
             </CartProvider>
         </AuthProvider>
         </StoreProvider>

@@ -4,7 +4,10 @@ import { useContext, useState } from "react";
 
 import styles from "./Header.module.css";
 import { CartContext } from "@/app/context/CartContext";
+import { formatPrice } from "@/utils/formatPrice";
 
+// Carrito de la cabecera: icono con las cajas + importe. Al tocarlo se
+// abre el carrito lateral (decisión de Pablo: más fluido que una página).
 export default function HeaderCart() {
     const { cart, openCart } = useContext(CartContext);
 
@@ -12,6 +15,11 @@ export default function HeaderCart() {
     // el contador siga los cambios optimistas del carrito al momento.
     const count =
         cart?.items.reduce((sum, item) => sum + item.quantity, 0) ?? 0;
+
+    // Importe con IVA. `?.` corta la cadena si algo es null (como en C#):
+    // sin carrito o sin totales todavía no hay importe que enseñar.
+    const total = cart?.totals?.total_price;
+    const amount = total ? formatPrice(total) : null;
 
     // Zoom del globo cuando SUBE el número (se añade algo). Patrón
     // "estado derivado": comparamos con el valor anterior durante el
@@ -28,36 +36,52 @@ export default function HeaderCart() {
         setPrevious(current);
     }
 
+    const label = amount
+        ? `Abrir el carrito (${count} cajas, ${amount})`
+        : `Abrir el carrito (${count} cajas)`;
+
     return (
         <button
             type="button"
-            className={`${styles.iconLink} ${styles.iconButtonReset}`}
-            aria-label={`Abrir la cesta (${count} productos)`}
+            className={styles.cart}
+            aria-label={label}
             aria-haspopup="dialog"
             onClick={openCart}
         >
-            <svg width="19" height="19" viewBox="0 0 19 19" fill="none" aria-hidden="true">
-                <path
-                    d="M3.7.9h11.6l2.9 3.5v12.3c0 1.1-1 1.9-2 1.9H2.8c-1 0-2-.8-2-1.9V4.4L3.7.9Z"
+            <span className={styles.cartIcon}>
+                {/* Icono shopping-cart de Lucide, el que usa Figma */}
+                <svg
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
                     stroke="currentColor"
-                    strokeLinejoin="round"
-                />
-                <path d="M.8 4.4h17.4" stroke="currentColor" />
-                <path
-                    d="M6 7.5a3.5 3.5 0 0 0 7 0"
-                    stroke="currentColor"
+                    strokeWidth="2"
                     strokeLinecap="round"
-                />
-            </svg>
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                >
+                    <circle cx="8" cy="21" r="1" />
+                    <circle cx="19" cy="21" r="1" />
+                    <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12" />
+                </svg>
 
-            {/* key={bumps}: cada "añadir" crea un <span> nuevo, y un
-                elemento nuevo vuelve a reproducir su animación CSS */}
-            <span
-                key={bumps}
-                className={bumps > 0 ? `${styles.badge} ${styles.badgeBump}` : styles.badge}
-            >
-                {count}
+                {/* Sin cajas no hay globo. key={bumps}: cada "añadir" crea un
+                    <span> nuevo, y un elemento nuevo vuelve a reproducir su
+                    animación CSS */}
+                {count > 0 && (
+                    <span
+                        key={bumps}
+                        className={bumps > 0 ? `${styles.badge} ${styles.badgeBump}` : styles.badge}
+                    >
+                        {count}
+                    </span>
+                )}
             </span>
+
+            {/* Sin carrito en Woo todavía (invitado que no ha añadido nada)
+                no hay importe: solo se ve el icono */}
+            {amount}
         </button>
     );
 }

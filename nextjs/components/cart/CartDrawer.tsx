@@ -63,12 +63,12 @@ export default function CartDrawer() {
             >
                 <header className={styles.drawerHeader}>
                     <h2 id="cart-drawer-title" className={styles.drawerTitle}>
-                        Cesta
+                        Carrito
                     </h2>
 
                     <CloseButton
                         ref={closeRef}
-                        aria-label="Cerrar la cesta"
+                        aria-label="Cerrar el carrito"
                         onClick={closeCart}
                     />
                 </header>

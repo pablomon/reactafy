@@ -1,0 +1,21 @@
+/* ============ Badge (distintivo) ============
+   Figma: "Oferta" (relleno) y "Oferta 2" (borde) dentro de las tarjetas. */
+
+.badge {
+    composes: etiqueta from "./typography.module.css";
+    display: inline-flex;
+    padding: var(--spacing-xs) var(--spacing-sm);
+    border-radius: var(--radius-sm);
+    white-space: nowrap;
+}
+
+.filled {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+}
+
+.outline {
+    border: 1.5px solid var(--color-accent);
+    background: var(--color-background);
+    color: var(--color-text);
+}

@@ -66,7 +66,6 @@ export default async function BrandPage(props: BrandPageProps) {
         <main className={styles.main}>
             <Breadcrumbs
                 items={[
-                    { name: "Tienda", href: "/tienda/" },
                     { name: brand.name, href: brandPath(brand.slug) },
                 ]}
             />

@@ -1,0 +1,45 @@
+/* ============ Buscador ============
+   Figma: componente "Buscador" (pastilla con fondo suave, 40 px de alto). */
+
+.search {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    width: 100%;
+    min-height: 44px;
+    padding: 0 var(--spacing-lg);
+    border-radius: var(--radius-pill);
+    background: var(--color-surface);
+    color: var(--color-muted);
+}
+
+.search:focus-within {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 1px;
+}
+
+.icon {
+    flex: 0 0 auto;
+}
+
+.input {
+    flex: 1;
+    min-width: 0;
+    padding: var(--spacing-sm) 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-text);
+    font-family: inherit;
+
+    /* 16 px para que Safari en iPhone no haga zoom (ver TextField) */
+    font-size: var(--text-base);
+}
+
+.input::placeholder {
+    color: var(--color-muted);
+}
+
+/* El contorno ya lo pinta .search con :focus-within */
+.input:focus {
+    outline: none;
+}

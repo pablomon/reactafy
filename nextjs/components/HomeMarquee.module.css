@@ -1,0 +1,48 @@
+/* ============ Marquesina (solo home) ============
+   Figma: franja de 32 px sobre la cabecera. */
+
+.marquee {
+    composes: etiqueta from "./ui/typography.module.css";
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: 32px;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    background: var(--color-main);
+    color: var(--color-on-accent);
+    font-family: inherit;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.marquee:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: -2px;
+}
+
+.track {
+    display: flex;
+    width: max-content;
+    animation: marquee 40s linear infinite;
+}
+
+.marquee[data-paused="true"] .track {
+    animation-play-state: paused;
+}
+
+.block {
+    padding-right: var(--spacing-xs);
+}
+
+@keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .track {
+        animation: none;
+    }
+}

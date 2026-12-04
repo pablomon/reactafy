@@ -1,21 +1,27 @@
-/* Medidas de aguafy.com: pegados al borde derecho, a 10 px del fondo,
-   uno encima del otro con 5 px entre ellos. z-index por debajo de los
-   paneles (cesta, filtros, marcas: 50-61), que los tapan al abrirse. */
+/* ============ Botones flotantes (solo home) ============
+   Especificación: redondos de 56 px, abajo a la derecha, a 16 px del
+   borde y por encima de la zona segura del iPhone.
+   z-index 20: por debajo de la cabecera (30-31). El menú ≡ vive dentro
+   de la cabecera, y un z-index solo compite con los de su mismo
+   "contexto de apilamiento": su 51 cuenta como el 31 de la cabecera.
+   Con 40 los botones quedaban encima del menú abierto. */
 .floating {
     position: fixed;
-    right: 0;
-    bottom: 10px;
-    z-index: 40;
+    right: var(--spacing-lg);
+    /* env(safe-area-inset-bottom): alto de la barra de inicio del iPhone
+       (34 px). En el resto de pantallas vale 0. Solo funciona con
+       viewportFit: "cover" (ver app/layout.tsx). */
+    bottom: calc(var(--spacing-lg) + env(safe-area-inset-bottom));
+    z-index: 20;
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    gap: var(--spacing-sm);
 }
 
 .button {
     display: block;
-    box-sizing: border-box;
-    width: 60px;
-    height: 60px;
+    width: 56px;
+    height: 56px;
     transition: transform 0.15s ease;
 }
 

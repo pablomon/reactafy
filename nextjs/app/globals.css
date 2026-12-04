@@ -7,23 +7,29 @@
   --color-surface: #ebf3ff;
   --color-text: #000d39;
   --color-muted: #666666;
+  --color-on-accent: #ffffff;   /* texto/sobre-acento: texto sobre fondo azul */
+  --color-border: #c9d2e3;      /* borde: tarjetas, campos, stepper */
 
   /* Typography */
   --font-main: -apple-system, system-ui, "Segoe UI", Roboto,
   Helvetica, Arial, sans-serif;
 
-  /* Font sizes */
-  --text-xs: 12px;
-  --text-sm: 15px;
-  --text-base: 17px;
-  --text-lg: 20px;
-  --text-xl: 24px;
-  --text-2xl: 32px;
+  /* Font sizes: escala del diseño nuevo (10 · 12 · 14 · 16 · 20 · 28).
+     Los estilos completos (tamaño + peso) están en
+     components/ui/typography.module.css */
+  --text-2xs: 10px;   /* Mínimo: "desde", notas */
+  --text-xs: 12px;    /* Etiqueta y Pequeño */
+  --text-sm: 14px;    /* Texto, Texto fuerte y Destacado */
+  --text-base: 16px;  /* Subtítulo */
+  --text-lg: 20px;    /* Título */
+  --text-xl: 24px;    /* Fuera de la escala nueva: se retira al migrar las pantallas */
+  --text-2xl: 28px;   /* Display */
 
-  /* Line heights */
-  --line-height-xs: 1.4;
-  --line-height-sm: 1.5;
-  --line-height-base: 1.5;
+  /* Line heights (los del diseño: 12/10, 16/12, 20/14, 22/16, 28/20) */
+  --line-height-2xs: 1.2;
+  --line-height-xs: 1.333;
+  --line-height-sm: 1.43;
+  --line-height-base: 1.375;
   --line-height-lg: 1.4;
   --line-height-xl: 1.25;
   --line-height-2xl: 1.15;
@@ -33,11 +39,15 @@
   --spacing-sm: 8px;
   --spacing-md: 12px;
   --spacing-lg: 16px;
+  --spacing-lg-xl: 20px;
   --spacing-xl: 24px;
   --spacing-2xl: 32px;
   --spacing-3xl: 48px;
 
   /* Border radius */
+  --radius-sm: 8px;      /* radio/pequeño: tarjetas mini, badges, campos */
+  --radius-md: 12px;     /* radio/medio: tarjeta lista, stepper */
+  --radius-pill: 22px;   /* radio/pastilla: botón principal, chips, buscador */
   --radius-lg: 16px;
   --radius-xl: 24px;
   --radius-2xl: 32px;

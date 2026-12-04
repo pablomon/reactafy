@@ -1,4 +1,5 @@
 import BannerCarousel from "@/components/BannerCarousel";
+import FloatingContact from "@/components/FloatingContact";
 import { getBanners } from "@/services/bannerService";
 import { getStore } from "@/services/storeService";
 import { serializeJsonLd, siteJsonLd } from "@/utils/jsonLd";
@@ -21,6 +22,9 @@ export default async function Home() {
             <BannerCarousel banners={banners} />
 
             <h1>Reactafy</h1>
+
+            {/* WhatsApp y Llamar: solo en la home */}
+            <FloatingContact store={store} />
         </main>
     );
 }

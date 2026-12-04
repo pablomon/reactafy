@@ -16,4 +16,15 @@ export type BrandSummary = {
     name: string;
     // Logo 150×150 de Woo, o null si la marca no tiene
     image: string | null;
+    // Tipos de producto que vende (Agua, Cerveza, Alimentos…), para agrupar
+    // el panel de marcas. Opcional (el "?"): mientras el plugin de staging
+    // no tenga el cambio, no llega y el panel muestra todas juntas.
+    types?: BrandType[];
+};
+
+// Un tipo de producto: categoría de nivel 1 (Agua) o de nivel 0 si no
+// tiene subcategorías (Alimentos). Lo calcula el plugin.
+export type BrandType = {
+    slug: string;
+    name: string;
 };

@@ -1,0 +1,72 @@
+/* ============ Estilos de texto del diseño ============
+   Uno por cada estilo de la especificación (apartado "Sistema").
+   Cada uno junta tamaño + peso + interlineado, que en CSS no cabe en
+   una sola variable.
+
+   Se reutilizan desde otros CSS Modules con `composes`:
+
+       .precio {
+           composes: destacado from "@/components/ui/typography.module.css";
+       }
+
+   Es parecido a heredar de una clase base en C#: .precio recibe todo lo
+   de .destacado y puede añadir sus propias reglas. */
+
+.display {
+    font-size: var(--text-2xl);
+    line-height: var(--line-height-2xl);
+    font-weight: 700;
+}
+
+.titulo {
+    font-size: var(--text-lg);
+    line-height: var(--line-height-lg);
+    font-weight: 700;
+}
+
+.subtitulo {
+    font-size: var(--text-base);
+    line-height: var(--line-height-base);
+    font-weight: 700;
+}
+
+/* Precios en tarjetas */
+.destacado {
+    font-size: var(--text-sm);
+    line-height: var(--line-height-sm);
+    font-weight: 700;
+}
+
+/* Nombres, cabeceras de tabla */
+.textoFuerte {
+    font-size: var(--text-sm);
+    line-height: var(--line-height-sm);
+    font-weight: 600;
+}
+
+.texto {
+    font-size: var(--text-sm);
+    line-height: var(--line-height-sm);
+    font-weight: 400;
+}
+
+/* Badges, enlaces pequeños */
+.etiqueta {
+    font-size: var(--text-xs);
+    line-height: var(--line-height-xs);
+    font-weight: 600;
+}
+
+/* Textos secundarios, rutas */
+.pequeno {
+    font-size: var(--text-xs);
+    line-height: var(--line-height-xs);
+    font-weight: 400;
+}
+
+/* "desde" y notas mínimas */
+.minimo {
+    font-size: var(--text-2xs);
+    line-height: var(--line-height-2xs);
+    font-weight: 400;
+}

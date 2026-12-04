@@ -1,0 +1,60 @@
+/* ============ Campo de texto ============
+   Figma: campos de la pantalla "6 · Pago" (etiqueta encima, borde y
+   esquinas de 8 px). */
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+}
+
+.label {
+    composes: etiqueta from "./typography.module.css";
+    color: var(--color-text);
+}
+
+.input {
+    width: 100%;
+    min-height: 44px;
+    padding: var(--spacing-md);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-background);
+    color: var(--color-text);
+    font-family: inherit;
+
+    /* En Figma el texto del campo es de 12 px, pero Safari en iPhone hace
+       zoom en cualquier campo con letra menor de 16 px al tocarlo.
+       Por eso aquí va a 16. */
+    font-size: var(--text-base);
+    line-height: var(--line-height-base);
+}
+
+.input::placeholder {
+    color: var(--color-muted);
+}
+
+.input:focus {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 1px;
+    border-color: var(--color-accent);
+}
+
+/* Error: los colores los definen los diseñadores; de momento, borde
+   grueso como en el wireframe ("6b · Pago con errores"). */
+.input[aria-invalid="true"] {
+    border-width: 2px;
+    border-color: var(--color-text);
+}
+
+.help {
+    composes: pequeno from "./typography.module.css";
+    margin: 0;
+    color: var(--color-muted);
+}
+
+.error {
+    composes: etiqueta from "./typography.module.css";
+    margin: 0;
+    color: var(--color-text);
+}
