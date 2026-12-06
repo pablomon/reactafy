@@ -22,16 +22,25 @@ function getTokenUserId(token: string): number | null {
     }
 }
 
+const NO_STORE = { "Cache-Control": "private, no-store" };
+
+// "No hay nadie conectado" se responde con 200 y null, NO con 401.
+// Motivo: la web va detrás de una contraseña Basic Auth (proxy.ts) y el
+// navegador, si ve un 401 justo después de enviar esa contraseña, cree
+// que ha dejado de valer, la olvida y la vuelve a pedir en cada página.
+// Además, no tener sesión no es un error: es una respuesta normal.
+// AuthContext ya trata null como "sin sesión".
+function noSession(): Response {
+    return Response.json(null, { headers: NO_STORE });
+}
+
 export async function GET() {
     const cookieStore = await cookies();
 
     const token = cookieStore.get("authToken")?.value;
 
     if (!token) {
-        return Response.json(
-            { message: "Not authenticated" },
-            { status: 401 }
-        );
+        return noSession();
     }
 
     const response = await fetch(
@@ -46,8 +55,14 @@ export async function GET() {
 
     const data = await readJson(response);
 
+    // 401/403 de WordPress: token caducado o no válido → sin sesión.
+    if (response.status === 401 || response.status === 403) {
+        return noSession();
+    }
+
+    // Otros fallos (WordPress caído, 500…) sí son errores de verdad.
     if (!response.ok) {
-        return Response.json(data, { status: response.status });
+        return Response.json(data, { status: response.status, headers: NO_STORE });
     }
 
     /*
@@ -67,13 +82,8 @@ export async function GET() {
         cookieStore.delete("authToken");
         cookieStore.delete("cartToken");
 
-        return Response.json(
-            { message: "Sesión no válida. Inicia sesión de nuevo." },
-            { status: 401, headers: { "Cache-Control": "private, no-store" } }
-        );
+        return noSession();
     }
 
-    return Response.json(data, {
-        headers: { "Cache-Control": "private, no-store" },
-    });
+    return Response.json(data, { headers: NO_STORE });
 }

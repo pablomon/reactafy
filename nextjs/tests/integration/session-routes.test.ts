@@ -21,12 +21,15 @@ beforeEach(() => {
 });
 
 describe("GET /api/auth/me", () => {
-    it("sin cookie: 401 al momento, sin preguntar a WordPress", async () => {
+    // Sin sesión se responde 200 con null, no 401: un 401 haría que el
+    // navegador olvidara la contraseña Basic Auth de proxy.ts.
+    it("sin cookie: null al momento, sin preguntar a WordPress", async () => {
         const fetchMock = mockFetch(() => jsonResponse({}));
 
         const response = await me();
 
-        expect(response.status).toBe(401);
+        expect(response.status).toBe(200);
+        expect(await response.json()).toBeNull();
         expect(fetchMock).not.toHaveBeenCalled();
     });
 
@@ -56,7 +59,8 @@ describe("GET /api/auth/me", () => {
         const response = await me();
         const body = JSON.stringify(await response.json());
 
-        expect(response.status).toBe(401);
+        expect(response.status).toBe(200);
+        expect(body).toBe("null");
         expect(body).not.toContain("otra@persona.com");
         expect(state.cookies.values.has("authToken")).toBe(false);
         expect(state.cookies.values.has("cartToken")).toBe(false);
@@ -68,17 +72,28 @@ describe("GET /api/auth/me", () => {
 
         const response = await me();
 
-        expect(response.status).toBe(401);
+        expect(response.status).toBe(200);
+        expect(await response.json()).toBeNull();
         expect(state.cookies.values.has("authToken")).toBe(false);
     });
 
-    it("token caducado: propaga el error de WordPress", async () => {
+    it("token caducado: sin sesión (null), no propaga el 403", async () => {
         state.cookies = createCookieStore({ authToken: fakeJwt(42) });
         mockFetch(() => jsonResponse({ code: "jwt_auth_invalid_token" }, { status: 403 }));
 
         const response = await me();
 
-        expect(response.status).toBe(403);
+        expect(response.status).toBe(200);
+        expect(await response.json()).toBeNull();
+    });
+
+    it("WordPress caído: eso sí se propaga como error", async () => {
+        state.cookies = createCookieStore({ authToken: fakeJwt(42) });
+        mockFetch(() => jsonResponse({ message: "boom" }, { status: 500 }));
+
+        const response = await me();
+
+        expect(response.status).toBe(500);
     });
 });
 

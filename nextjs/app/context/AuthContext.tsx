@@ -61,7 +61,7 @@ export default function AuthProvider(
     // el servidor (login, registro, nueva contraseña, vuelta del
     // checkout), aunque el formulario que lo hizo ya no exista: tras el
     // login, Next redirige antes de que el formulario reciba respuesta.
-    // Sin cookie, /api/auth/me/ responde 401 al momento sin preguntar a
+    // Sin cookie, /api/auth/me/ responde null al momento sin preguntar a
     // WordPress; con usuario cargado no se pregunta nada.
     const pathname = usePathname();
     const hasUser = user !== null;
