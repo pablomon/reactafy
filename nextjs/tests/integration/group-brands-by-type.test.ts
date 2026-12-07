@@ -26,6 +26,17 @@ describe("groupBrandsByType", () => {
         expect(groups[0].brands.map((b) => b.name)).toEqual(["Ciel", "Épura", "Perrier"]);
     });
 
+    it("con order (plugin nuevo) sigue el orden de Woo, no el número de marcas", () => {
+        const groups = groupBrandsByType([
+            brand(1, "Heinz", [{ ...alimentos, order: 5 }]),
+            brand(2, "Del Valle", [{ ...alimentos, order: 5 }]),
+            brand(3, "Corona", [{ ...cerveza, order: 2 }]),
+            brand(4, "Ciel", [{ ...agua, order: 1 }]),
+        ]);
+
+        expect(groups.map((group) => group.name)).toEqual(["Agua", "Cerveza", "Alimentos"]);
+    });
+
     it("una marca con varios tipos sale en todos", () => {
         const groups = groupBrandsByType([
             brand(1, "Sta. María", [agua, cerveza]),

@@ -20,6 +20,9 @@ export type BrandSummary = {
     // el panel de marcas. Opcional (el "?"): mientras el plugin de staging
     // no tenga el cambio, no llega y el panel muestra todas juntas.
     types?: BrandType[];
+    // Cajas vendidas en el último año: el buscador ordena las marcas por
+    // ventas. Opcional por lo mismo que types.
+    sold?: number;
 };
 
 // Un tipo de producto: categoría de nivel 1 (Agua) o de nivel 0 si no
@@ -27,4 +30,8 @@ export type BrandSummary = {
 export type BrandType = {
     slug: string;
     name: string;
+    // Posición en el árbol de categorías, con el orden que se pone
+    // arrastrando en Woo (0 = primero). Opcional: el plugin antiguo no
+    // lo manda y entonces los grupos se ordenan por número de marcas.
+    order?: number;
 };

@@ -1,0 +1,61 @@
+/* ============ Marcas por tipo ============
+   Las usan el panel de marcas y el buscador (Figma 10 y 7). */
+
+/* Aire entre grupos (Agua, Cerveza…): 48 px, pedido por Pablo para que
+   cada tipo se lea como un bloque aparte */
+.group + .group {
+    margin-top: var(--spacing-3xl);
+}
+
+.groupTitle {
+    composes: textoFuerte from "./ui/typography.module.css";
+    margin: 0 0 var(--spacing-sm);
+}
+
+/* Cuadrícula de 4 columnas en móvil (Figma pedía 3; Pablo prueba 4 para
+   ver más marcas de un vistazo); más columnas si la pantalla es ancha */
+.grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--spacing-md) var(--spacing-sm);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+@media (min-width: 576px) {
+    .grid {
+        grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+    }
+}
+
+.brand {
+    composes: etiqueta from "./ui/typography.module.css";
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--spacing-xs);
+    color: var(--color-text);
+    text-align: center;
+    text-decoration: none;
+}
+
+.brand:hover .logoBox {
+    outline: 2px solid var(--color-accent);
+}
+
+.logoBox {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    aspect-ratio: 12 / 7;          /* 96 × 56 en Figma */
+    padding: var(--spacing-xs);
+    border-radius: var(--radius-sm);  /* redondea el contorno del hover */
+}
+
+.logo {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}

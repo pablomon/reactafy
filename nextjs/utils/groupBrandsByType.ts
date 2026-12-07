@@ -3,6 +3,7 @@ import type { BrandSummary } from "@/types/brand";
 export type BrandGroup = {
     slug: string;
     name: string | null;         // null = grupo único sin título
+    order?: number;              // orden de la categoría en Woo, si llega
     brands: BrandSummary[];
 };
 
@@ -10,8 +11,9 @@ export type BrandGroup = {
 // Alimentos…). Una marca que vende de varios tipos sale en todos.
 //
 //   - Dentro de cada grupo, marcas de la A a la Z.
-//   - Grupos de más a menos marcas (Agua con 13 va antes que Vino con 1);
-//     si empatan, por nombre. Así el orden sale de los datos, sin listas.
+//   - Grupos en el orden de las categorías de Woo (el campo order que
+//     manda la API). Si no llega (plugin antiguo), de más a menos marcas
+//     y, si empatan, por nombre.
 //   - Si ninguna marca trae tipos (plugin sin actualizar), un solo grupo
 //     sin título con todas.
 //
@@ -33,7 +35,7 @@ export function groupBrandsByType(brands: BrandSummary[]): BrandGroup[] {
             let group = groups.get(type.slug);
 
             if (group === undefined) {
-                group = { slug: type.slug, name: type.name, brands: [] };
+                group = { slug: type.slug, name: type.name, order: type.order, brands: [] };
                 groups.set(type.slug, group);
             }
 
@@ -49,6 +51,11 @@ export function groupBrandsByType(brands: BrandSummary[]): BrandGroup[] {
     const withoutType = sortedBrands.filter((brand) => (brand.types ?? []).length === 0);
 
     const result = [...groups.values()].sort((a, b) => {
+        // Orden de Woo, si los dos lo traen
+        if (a.order !== undefined && b.order !== undefined) {
+            return a.order - b.order;
+        }
+
         if (a.brands.length !== b.brands.length) {
             return b.brands.length - a.brands.length;
         }

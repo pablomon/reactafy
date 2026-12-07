@@ -1,13 +1,11 @@
 "use client";
 
-import Image from "next/image";
-import Link from "next/link";
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 
 import type { BrandSummary } from "@/types/brand";
 import { groupBrandsByType } from "@/utils/groupBrandsByType";
-import { brandPath } from "@/utils/brandPath";
+import BrandsGrid from "./BrandsGrid";
 import CloseButton from "./CloseButton";
 import styles from "./BrandsPanel.module.css";
 
@@ -23,8 +21,8 @@ type BrandsPanelProps = {
 
 // Panel que baja desde arriba con todas las marcas, agrupadas por el
 // tipo de producto que venden (Agua, Cerveza, Alimentos…). Una marca sale
-// en cada tipo donde tiene productos. Se cierra con la ✕, tocando fuera
-// o con Escape.
+// en cada tipo donde tiene productos. Ocupa toda la pantalla y se
+// cierra solo con la ✕ o con Escape (no al tocar fuera: no hay "fuera").
 //
 // Se dibuja con createPortal directamente en <body>, fuera de la
 // cabecera: la franja del buscador se mueve (se esconde al bajar) y el
@@ -73,13 +71,6 @@ export default function BrandsPanel({ brands, open, onClose }: BrandsPanelProps)
     const panel = (
         <>
             <div
-                className={styles.backdrop}
-                data-open={open}
-                onClick={onClose}
-                aria-hidden="true"
-            />
-
-            <div
                 id="brands-panel"
                 className={styles.panel}
                 data-open={open}
@@ -89,7 +80,7 @@ export default function BrandsPanel({ brands, open, onClose }: BrandsPanelProps)
                 inert={!open}
             >
                 <div className={styles.head}>
-                    <h2 id="brands-panel-title" className={styles.title}>Marcas</h2>
+                    <h2 id="brands-panel-title" className={styles.title}>Nuestras marcas</h2>
                     <CloseButton
                         ref={closeRef}
                         aria-label="Cerrar las marcas"
@@ -98,37 +89,7 @@ export default function BrandsPanel({ brands, open, onClose }: BrandsPanelProps)
                 </div>
 
                 <div className={styles.body}>
-                    {groups.map((group) => (
-                        <section key={group.slug} className={styles.group} aria-label={group.name ?? "Marcas"}>
-                            {/* Sin tipos (plugin sin actualizar) hay un solo grupo sin título */}
-                            {group.name && <h3 className={styles.groupTitle}>{group.name}</h3>}
-
-                            <ul className={styles.grid}>
-                                {group.brands.map((brand) => (
-                                    <li key={brand.id}>
-                                        <Link
-                                            href={brandPath(brand.slug)}
-                                            className={styles.brand}
-                                            onClick={onClose}
-                                        >
-                                            <span className={styles.logoBox}>
-                                                {brand.image && (
-                                                    <Image
-                                                        src={brand.image}
-                                                        alt=""
-                                                        width={150}
-                                                        height={150}
-                                                        className={styles.logo}
-                                                    />
-                                                )}
-                                            </span>
-                                            {brand.name}
-                                        </Link>
-                                    </li>
-                                ))}
-                            </ul>
-                        </section>
-                    ))}
+                    <BrandsGrid groups={groups} onNavigate={onClose} />
                 </div>
             </div>
         </>
