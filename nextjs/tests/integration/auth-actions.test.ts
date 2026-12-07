@@ -75,7 +75,8 @@ describe("login", () => {
         expect(state.cookies.values.get("authToken")).toBeDefined();
         expect(state.cookies.options.get("authToken")).toMatchObject({
             httpOnly: true,
-            secure: true,
+            // Secure solo en producción (ver sessionCookieOptions)
+            secure: process.env.NODE_ENV === "production",
             sameSite: "lax",
             path: "/",
         });

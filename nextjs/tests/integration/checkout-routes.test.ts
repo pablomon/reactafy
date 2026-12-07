@@ -98,7 +98,11 @@ describe("GET /api/auth/order-auth (vuelta del pago)", () => {
         expect(response.headers.get("Cache-Control")).toBe("private, no-store");
 
         expect(state.cookies.values.get("authToken")).toBe(token);
-        expect(state.cookies.options.get("authToken")).toMatchObject({ httpOnly: true, secure: true });
+        expect(state.cookies.options.get("authToken")).toMatchObject({
+            httpOnly: true,
+            // Secure solo en producción (ver sessionCookieOptions)
+            secure: process.env.NODE_ENV === "production",
+        });
         expect(state.cookies.values.has("cartToken")).toBe(false);
 
         const [url, init] = fetchMock.mock.calls[0];
