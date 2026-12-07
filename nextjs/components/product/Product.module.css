@@ -83,19 +83,23 @@
     color: var(--color-text);
 }
 
+/* La tabla toma el estilo Texto (14 regular) y las cabeceras lo
+   cambian a Texto fuerte (600). `composes` solo vale en un selector de
+   UNA clase (.bulkTable), no en ".bulkTable th": por eso aquí el peso
+   va a mano. */
 .bulkTable {
+    composes: texto from "@/components/ui/typography.module.css";
     width: 100%;
     border-collapse: collapse;
 }
 
 .bulkTable th {
-    composes: textoFuerte from "@/components/ui/typography.module.css";
     padding: var(--spacing-sm) 0;
+    font-weight: 600;
     text-align: left;
 }
 
 .bulkTable td {
-    composes: texto from "@/components/ui/typography.module.css";
     padding: var(--spacing-sm) 0;
     border-top: 1px solid var(--color-border);
 }
