@@ -8,21 +8,25 @@ import SubmitButton from "@/components/forms/SubmitButton";
 import form from "@/components/forms/Form.module.css";
 import { login, type AuthFormState } from "@/services/authActions";
 import styles from "./Auth.module.css";
+import { visibleErrors } from "./visibleErrors";
 import { useSessionStarted } from "./useSessionStarted";
 
 // Formulario de login con Server Action. `next`: adónde volver
 // (la página desde la que se vino).
 export default function LoginForm({ next }: { next: string }) {
-    const [state, formAction] = useActionState<AuthFormState, FormData>(login, { status: "idle" });
+    const [state, formAction, isPending] = useActionState<AuthFormState, FormData>(login, { status: "idle" });
 
     useSessionStarted(state);
+
+    // Durante el envío no se enseña el error del intento anterior
+    const errors = visibleErrors(state, isPending);
 
     return (
         <form action={formAction} className={`${form.form} ${form.stack}`} noValidate>
             <input type="hidden" name="next" value={next} />
 
-            {state.status === "error" && state.message && (
-                <p role="alert" className={styles.alert}>{state.message}</p>
+            {errors.message && (
+                <p role="alert" className={styles.alert}>{errors.message}</p>
             )}
 
             <FormField
@@ -32,7 +36,7 @@ export default function LoginForm({ next }: { next: string }) {
                 inputMode="email"
                 autoComplete="username"
                 defaultValue={state.values?.username}
-                error={state.fields?.username}
+                error={errors.fields.username}
                 required
             />
 
@@ -41,7 +45,7 @@ export default function LoginForm({ next }: { next: string }) {
                 name="password"
                 type="password"
                 autoComplete="current-password"
-                error={state.fields?.password}
+                error={errors.fields.password}
                 required
             />
 

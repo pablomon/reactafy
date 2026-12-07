@@ -8,6 +8,7 @@ import SubmitButton from "@/components/forms/SubmitButton";
 import form from "@/components/forms/Form.module.css";
 import { resetPassword, type AuthFormState } from "@/services/authActions";
 import styles from "./Auth.module.css";
+import { visibleErrors } from "./visibleErrors";
 import { useSessionStarted } from "./useSessionStarted";
 
 type ResetPasswordFormProps = {
@@ -19,7 +20,7 @@ type ResetPasswordFormProps = {
 // La clave y el login del enlace van "atados" a la acción con bind:
 // no son campos del formulario.
 export default function ResetPasswordForm({ resetKey, login }: ResetPasswordFormProps) {
-    const [state, formAction] = useActionState<AuthFormState, FormData>(
+    const [state, formAction, isPending] = useActionState<AuthFormState, FormData>(
         resetPassword.bind(null, { key: resetKey, login }),
         { status: "idle" }
     );
@@ -35,11 +36,14 @@ export default function ResetPasswordForm({ resetKey, login }: ResetPasswordForm
         );
     }
 
+    // Durante el envío no se enseña el error del intento anterior
+    const errors = visibleErrors(state, isPending);
+
     return (
         <form action={formAction} className={`${form.form} ${form.stack}`} noValidate>
-            {state.status === "error" && state.message && (
+            {errors.message && (
                 <p role="alert" className={styles.alert}>
-                    {state.message}{" "}
+                    {errors.message}{" "}
                     {state.invalidLink && (
                         <Link href="/recuperar-contrasena/" className={styles.inlineLink}>
                             Solicitar un enlace nuevo
@@ -54,7 +58,7 @@ export default function ResetPasswordForm({ resetKey, login }: ResetPasswordForm
                 type="password"
                 autoComplete="new-password"
                 help="Mínimo 8 caracteres, sin acentos, eñes ni emojis."
-                error={state.fields?.password}
+                error={errors.fields.password}
                 required
             />
 
@@ -63,7 +67,7 @@ export default function ResetPasswordForm({ resetKey, login }: ResetPasswordForm
                 name="confirm"
                 type="password"
                 autoComplete="new-password"
-                error={state.fields?.confirm}
+                error={errors.fields.confirm}
                 required
             />
 

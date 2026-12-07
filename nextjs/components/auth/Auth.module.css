@@ -76,6 +76,23 @@
     background: #fdecec;
     color: #b42323;
     font-size: var(--text-sm);
+    /* Se vuelve a montar en cada intento fallido, así que la animación
+       se repite: refuerza que ha llegado una respuesta nueva */
+    animation: alert-in 200ms ease-out;
+}
+
+@keyframes alert-in {
+    from {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+}
+
+/* Quien tiene las animaciones desactivadas en su sistema no la ve */
+@media (prefers-reduced-motion: reduce) {
+    .alert {
+        animation: none;
+    }
 }
 
 /* Mensaje final ("te hemos enviado un enlace") */

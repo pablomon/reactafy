@@ -8,12 +8,13 @@ import SubmitButton from "@/components/forms/SubmitButton";
 import form from "@/components/forms/Form.module.css";
 import { register, type AuthFormState } from "@/services/authActions";
 import styles from "./Auth.module.css";
+import { visibleErrors } from "./visibleErrors";
 import { useSessionStarted } from "./useSessionStarted";
 
 const PASSWORD_HELP = "Mínimo 8 caracteres, sin acentos, eñes ni emojis.";
 
 export default function RegisterForm({ next }: { next: string }) {
-    const [state, formAction] = useActionState<AuthFormState, FormData>(register, { status: "idle" });
+    const [state, formAction, isPending] = useActionState<AuthFormState, FormData>(register, { status: "idle" });
 
     useSessionStarted(state);
 
@@ -29,12 +30,15 @@ export default function RegisterForm({ next }: { next: string }) {
         );
     }
 
+    // Durante el envío no se enseña el error del intento anterior
+    const errors = visibleErrors(state, isPending);
+
     return (
         <form action={formAction} className={`${form.form} ${form.stack}`} noValidate>
             <input type="hidden" name="next" value={next} />
 
-            {state.status === "error" && state.message && (
-                <p role="alert" className={styles.alert}>{state.message}</p>
+            {errors.message && (
+                <p role="alert" className={styles.alert}>{errors.message}</p>
             )}
 
             <FormField
@@ -43,7 +47,7 @@ export default function RegisterForm({ next }: { next: string }) {
                 type="email"
                 autoComplete="email"
                 defaultValue={state.values?.email}
-                error={state.fields?.email}
+                error={errors.fields.email}
                 required
             />
 
@@ -53,7 +57,7 @@ export default function RegisterForm({ next }: { next: string }) {
                 type="password"
                 autoComplete="new-password"
                 help={PASSWORD_HELP}
-                error={state.fields?.password}
+                error={errors.fields.password}
                 required
             />
 
@@ -62,7 +66,7 @@ export default function RegisterForm({ next }: { next: string }) {
                 name="confirm"
                 type="password"
                 autoComplete="new-password"
-                error={state.fields?.confirm}
+                error={errors.fields.confirm}
                 required
             />
 
