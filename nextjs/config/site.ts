@@ -6,7 +6,10 @@ const PRODUCTION_URL = "https://aguafy.com";
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 
 export const siteConfig = {
-    PRODUCTS_PER_PAGE: 15,
+    // Productos por tanda en tienda, marcas y /buscar (cada "Cargar más"
+    // trae otros tantos). 24 se reparte bien en 1, 2 y 3 columnas. El
+    // plugin admite hasta 100 (products, search y pricing).
+    PRODUCTS_PER_PAGE: 24,
     // Pedidos por página en la zona de usuario (el plugin admite hasta 50)
     ORDERS_PER_PAGE: 10,
     WORDPRESS_URL: process.env.NEXT_PUBLIC_WP_URL,
