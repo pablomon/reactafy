@@ -1,19 +1,25 @@
 "use client";
 
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { useState } from "react";
 import type { Product } from "@/types/product";
 import type { ProductPrice } from "@/types/productPrice";
 import styles from "./ProductGrid.module.css";
 import ProductBatch from "@/components/ProductBatch";
 import SkeletonCards from "@/components/skeletons/SkeletonCards";
 
-// Lotes que se cargan solos con el scroll antes de mostrar el botón
-const AUTO_LOADS = 2;
+// Sin carga automática con el scroll: cada tanda (24) llega de golpe y
+// "Cargar más" trae la siguiente. Lo lento de cada tanda es la petición
+// de precios (~900 ms casi fijos, sea cual sea el número de productos),
+// así que pocas tandas grandes salen más rápidas que muchas pequeñas.
+// Las imágenes que no se ven siguen siendo lazy (next/image).
 
 // Imágenes del primer lote que se piden con prioridad: las que se ven sin
 // hacer scroll (la primera fila en escritorio, las dos primeras en móvil).
 // Más no: cada imagen prioritaria compite con el CSS y el JavaScript.
 const EAGER_IMAGES = 4;
+
+// Tarjetas vacías bajo la lista mientras llega "Cargar más"
+const LOADING_SKELETONS = 6;
 
 type ProductBatchData = {
     page: number;
@@ -73,19 +79,10 @@ export default function ProductGrid({
 
     const [loading, setLoading] = useState(false);
 
-    // Número de lotes que había cuando empezó la tanda automática actual.
-    // Al principio, 1 (la carga inicial). Al pulsar el botón se reinicia.
-    const [autoStart, setAutoStart] = useState(1);
-
     const currentPage =
         batches[batches.length - 1].page;
 
     const hasMore = currentPage < totalPages;
-
-    // Los primeros lotes se cargan solos al hacer scroll; después aparece el
-    // botón "Cargar más" (así el pie de página sigue siendo alcanzable).
-    // Cíclico: AUTO_LOADS lotes solos → botón → clic → AUTO_LOADS más → botón…
-    const isAutoLoading = batches.length - autoStart < AUTO_LOADS;
 
     // Lo mismo que se pidió, con la página siguiente: brand=perrier&page=3
     const nextPageQuery = new URLSearchParams({
@@ -140,39 +137,6 @@ export default function ProductGrid({
     }
 
 
-    // Scroll infinito: el enlace "Cargar más" se vigila y, cuando está a
-    // punto de entrar en pantalla, se carga el lote siguiente solo.
-    const loadMoreRef = useRef<HTMLAnchorElement>(null);
-
-    // Siempre llama a la versión más reciente de loadMore (con la página y el
-    // estado actuales), sin que el efecto tenga que depender de ella.
-    const onNearEnd = useEffectEvent(() => {
-        loadMore();
-    });
-
-    useEffect(() => {
-        const element = loadMoreRef.current;
-
-        if (!element || !hasMore || !isAutoLoading) return;
-
-        const observer = new IntersectionObserver(
-            ([entry]) => {
-                if (entry.isIntersecting) onNearEnd();
-            },
-            // Se dispara 600px ANTES de llegar al final: cuando el usuario
-            // llega, los productos ya están cargados o a punto
-            { rootMargin: "0px 0px 600px 0px" }
-        );
-
-        observer.observe(element);
-
-        // Limpieza: antes de repetir el efecto y al desmontar
-        return () => observer.disconnect();
-
-        // currentPage: tras cada lote se vuelve a observar; así, si el enlace
-        // sigue en pantalla, dispara otra vez (el observer solo avisa de cambios)
-    }, [hasMore, isAutoLoading, currentPage]);
-
     return (
         <>
             <div className={styles.grid} aria-busy={loading}>
@@ -187,8 +151,9 @@ export default function ProductGrid({
                     />
                 ))}
 
-                {/* Mientras llega el lote siguiente: tarjetas vacías donde irá */}
-                {loading && <SkeletonCards count={initialProducts.length} />}
+                {/* Mientras llega el lote siguiente: unas tarjetas vacías
+                    donde irá (las que caben en pantalla; 24 no se verían) */}
+                {loading && <SkeletonCards count={LOADING_SKELETONS} />}
             </div>
 
             {hasMore && (
@@ -196,18 +161,11 @@ export default function ProductGrid({
                 // JavaScript) llega a todos los productos. Con JavaScript se
                 // intercepta el clic y se añaden los productos sin recargar.
                 <a
-                    ref={loadMoreRef}
                     href={`?${nextPageQuery}`}
-                    // Mientras la carga es automática, el enlace está oculto
-                    // (sigue ahí para el observer, Google y el teclado)
-                    data-auto={isAutoLoading}
                     className={styles.loadMore}
                     aria-disabled={loading}
                     onClick={(event) => {
                         event.preventDefault();
-                        // El lote que carga este clic cuenta como inicio de
-                        // una nueva tanda automática
-                        setAutoStart(batches.length + 1);
                         loadMore();
                     }}
                 >

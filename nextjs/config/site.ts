@@ -6,11 +6,10 @@ const PRODUCTION_URL = "https://aguafy.com";
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 
 export const siteConfig = {
-    // Productos por tanda en tienda y marcas. ProductGrid carga la primera
-    // tanda y 2 más solas al hacer scroll (AUTO_LOADS) antes de enseñar
-    // "Cargar más": 8 × 3 = 24 productos antes del botón.
+    // Productos por tanda en tienda y marcas: 24 de golpe y "Cargar más"
+    // trae otros 24 (sin cargas automáticas: ver ProductGrid).
     // El plugin admite hasta 100 (products, search y pricing).
-    PRODUCTS_PER_PAGE: 8,
+    PRODUCTS_PER_PAGE: 24,
     // /buscar va por páginas (sin cargas automáticas): 24 por página.
     SEARCH_PRODUCTS_PER_PAGE: 24,
     // Pedidos por página en la zona de usuario (el plugin admite hasta 50)
