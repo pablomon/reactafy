@@ -70,9 +70,14 @@
     }
 }
 
+/* La ✕ a la derecha, igual que en el carrito. El cajón es una columna
+   flex: align-self mueve solo este hijo en horizontal.
+   Misma posición que la ✕ del buscador (search/SearchPanel): allí va
+   centrada junto a una pastilla de 44 px de alto, así que baja
+   (44 − 26) / 2 = 9 px; y a la derecha deja el mismo margen (16 px). */
 .close {
-    align-self: flex-start;
-    margin: 0 var(--spacing-sm);
+    align-self: flex-end;
+    margin: calc((44px - 26px) / 2) var(--spacing-lg) 0 0;
 }
 
 /* Bloques separados por una línea */

@@ -77,21 +77,22 @@
     display: flex;
 }
 
-/* Número de cajas: círculo de 18 px arriba a la derecha del icono */
+/* Número de cajas: círculo de 22 px arriba a la derecha del icono.
+   Grande a propósito: es la señal de que algo se ha añadido. */
 .badge {
     position: absolute;
-    top: -9px;
-    left: 11px;
+    top: -12px;
+    left: 10px;
     display: flex;
     align-items: center;
     justify-content: center;
-    min-width: 18px;
-    height: 18px;
-    padding: 0 4px;
-    border-radius: 9px;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 5px;
+    border-radius: 11px;
     background: var(--color-accent);
     color: var(--color-on-accent);
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 600;
     line-height: 1;
 }

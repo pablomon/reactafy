@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
+import { useRef, useState, type PointerEvent, type ReactNode } from "react";
 
 import styles from "./BannerCarousel.module.css";
 
-// Cada cuántos milisegundos pasa al siguiente banner
-const INTERVAL_MS = 5000;
+// Los banners NO giran solos (especificación: "no rota solo"). Además,
+// un contenido que se mueve solo tiene que poder pararse (WCAG 2.2.2), y
+// sin giro automático esa norma se cumple sin más botones.
 
 // Cuánto hay que arrastrar con el ratón para pasar al banner siguiente
 const DRAG_TO_CHANGE_PX = 60;
@@ -16,17 +17,13 @@ const DRAG_START_PX = 5;
 type Props = {
     // Los banners ya pintados en el servidor (cada uno es un <li>)
     children: ReactNode;
-    // Cuántos hay: con uno solo no hay nada que girar
+    // Cuántos hay: con uno solo no hacen falta puntos
     count: number;
 };
 
 export default function BannerTrack({ children, count }: Props) {
     const trackRef = useRef<HTMLUListElement>(null);
 
-    // Ratón encima, teclado dentro o dedo tocando: no mover lo que se está usando
-    const [interacting, setInteracting] = useState(false);
-    // El carrusel está en pantalla (no tiene sentido girar si no se ve)
-    const [visible, setVisible] = useState(true);
     // Cuál se está viendo (0 = el primero). Marca el punto activo.
     const [current, setCurrent] = useState(0);
     // Se está arrastrando con el ratón
@@ -36,21 +33,37 @@ export default function BannerTrack({ children, count }: Props) {
     // cambia en cada movimiento y no hace falta volver a pintar.
     const drag = useRef({ active: false, moved: false, startX: 0, startScroll: 0 });
 
+    // Cuánto se desplaza la fila de un banner al siguiente. Ya no es el
+    // ancho de la fila: el banner siguiente asoma por la derecha, así que
+    // cada banner mide algo menos, más el hueco entre ellos.
+    function slideStep(track: HTMLUListElement): number {
+        const first = track.children[0] as HTMLElement | undefined;
+        // ↑ "as": le decimos a TypeScript qué tipo es (un cast, como en C#).
+        // children devuelve Element y necesitamos offsetWidth, de HTMLElement.
+
+        if (!first) {
+            return track.clientWidth;
+        }
+
+        const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+        return first.offsetWidth + gap;
+    }
+
     // Desliza la fila hasta el banner número "index"
     function goTo(index: number) {
         const track = trackRef.current;
 
         if (track) {
-            track.scrollTo({ left: index * track.clientWidth, behavior: "smooth" });
+            track.scrollTo({ left: index * slideStep(track), behavior: "smooth" });
         }
     }
 
-    // Se llama mientras la fila se desliza (con el dedo, el ratón o solo)
+    // Se llama mientras la fila se desliza (con el dedo o el ratón)
     function handleScroll() {
         const track = trackRef.current;
 
         if (track) {
-            setCurrent(Math.round(track.scrollLeft / track.clientWidth));
+            setCurrent(Math.round(track.scrollLeft / slideStep(track)));
         }
     }
 
@@ -119,7 +132,7 @@ export default function BannerTrack({ children, count }: Props) {
 
         // Al soltar: un arrastre claro cambia de banner; uno pequeño vuelve al mismo
         const distance = event.clientX - state.startX;
-        const start = Math.round(state.startScroll / track.clientWidth);
+        const start = Math.round(state.startScroll / slideStep(track));
 
         let target = start;
 
@@ -142,61 +155,11 @@ export default function BannerTrack({ children, count }: Props) {
         }
     }
 
-    useEffect(() => {
-        const track = trackRef.current;
-
-        if (!track) {
-            return;
-        }
-
-        const observer = new IntersectionObserver(([entry]) => {
-            setVisible(entry.isIntersecting);
-        });
-
-        observer.observe(track);
-
-        return () => observer.disconnect();
-    }, []);
-
-    useEffect(() => {
-        const track = trackRef.current;
-
-        // Quien tiene activado "reducir movimiento" en su sistema no quiere
-        // cosas que se muevan solas.
-        const reducedMotion = window.matchMedia(
-            "(prefers-reduced-motion: reduce)"
-        ).matches;
-
-        if (!track || count < 2 || interacting || !visible || reducedMotion) {
-            return;
-        }
-
-        const timer = setInterval(() => {
-            // Mira cuál se está viendo y pasa al siguiente (el último vuelve al primero)
-            const shown = Math.round(track.scrollLeft / track.clientWidth);
-            const next = (shown + 1) % count;
-
-            track.scrollTo({
-                left: next * track.clientWidth,
-                behavior: "smooth",
-            });
-        }, INTERVAL_MS);
-
-        // Al cambiar cualquier cosa de arriba, se para este temporizador
-        return () => clearInterval(timer);
-    }, [count, interacting, visible]);
-
     return (
         <>
             <ul
                 ref={trackRef}
                 className={`${styles.track} ${dragging ? styles.dragging : ""}`}
-                onPointerEnter={() => setInteracting(true)}
-                onPointerLeave={() => setInteracting(false)}
-                onFocusCapture={() => setInteracting(true)}
-                onBlurCapture={() => setInteracting(false)}
-                onTouchStart={() => setInteracting(true)}
-                onTouchEnd={() => setInteracting(false)}
                 onScroll={handleScroll}
                 onPointerDown={handlePointerDown}
                 onPointerMove={handlePointerMove}

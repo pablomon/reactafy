@@ -1,10 +1,14 @@
+import Image from "next/image";
 import Link from "next/link";
 
 import { siteConfig } from "@/config/site";
-import { getStore } from "@/services/storeService";
 import styles from "./Footer.module.css";
 
 const { FACEBOOK, INSTAGRAM } = siteConfig.SOCIAL;
+
+// Las imágenes del pie viven en WordPress, como el logo del header.
+// next/image las optimiza (tamaño y formato) desde ahí.
+const UPLOADS_URL = `${siteConfig.WORDPRESS_URL}/wp-content/uploads`;
 
 // Bloques de valor (copiados del pie de aguafy.com).
 // Provisional: más adelante, del mismo menú de WordPress que el header.
@@ -15,90 +19,136 @@ const VALUE_BLOCKS = [
     { title: "Los mejores proveedores", cta: "Ver todo el producto", href: "/tienda/" },
 ];
 
+// Logos de "Nuestros clientes", en el mismo orden que aguafy.com.
+// El alt es el nombre del cliente: en aguafy.com va vacío y un lector
+// de pantalla no sabe qué empresas son.
+const CLIENTS = [
+    { name: "Yves Saint Laurent", file: "yves-saint-laurent" },
+    { name: "Restaurante Suntory", file: "suntory" },
+    { name: "Louis Vuitton", file: "louis-vuitton" },
+    { name: "Gucci", file: "gucci" },
+    { name: "Danubio", file: "danubio" },
+    { name: "St. Regis Mexico City", file: "st.-regis" },
+    { name: "Inditex", file: "inditex" },
+    { name: "Hilton", file: "hilton" },
+    { name: "Four Seasons", file: "four-seasons" },
+    { name: "El Palacio de Hierro", file: "el-palacio-de-hierro" },
+    { name: "Osteria del Becco", file: "becco" },
+    { name: "Cartier", file: "cartier" },
+];
+
 // Páginas de WordPress: <a> normales (no <Link>). Cuando Reactafy esté en
 // aguafy.com, WordPress las servirá en estas mismas rutas.
+// Usamos anclajes (#…) y no el ?tab=brxe-… de aguafy.com: ese id lo genera
+// Bricks y cambia en cuanto alguien edita la página.
 const HELP_LINKS = [
     { label: "Contacto", href: "/contacto/" },
     { label: "Preguntas frecuentes", href: "/faq/#preguntas-frecuentes" },
-    { label: "Aviso de privacidad", href: "/faq/#politica-de-privacidad" },
+    { label: "Política de privacidad", href: "/faq/#politica-de-privacidad" },
     { label: "Política de devolución", href: "/faq/#politica-de-devolucion" },
 ];
 
-// Pie provisional. Server Component: sin estado ni JavaScript.
-export default async function Footer() {
-    // Misma petición que el layout y el header: Next la memoiza
-    const { phone, whatsappUrl, callingCode } = await getStore();
-
+// Pie, copia del de aguafy.com. Server Component: sin estado ni JavaScript.
+// WhatsApp y teléfono no van aquí: son los botones flotantes (FloatingContact).
+export default function Footer() {
     return (
         <footer className={styles.footer}>
             <div className={styles.container}>
-                <ul className={styles.values}>
-                    {VALUE_BLOCKS.map((block) => (
-                        <li key={block.title} className={styles.value}>
-                            <p className={styles.valueTitle}>{block.title}</p>
-                            {block.href === "/tienda/" ? (
-                                <Link href={block.href} className={styles.valueLink}>
-                                    {block.cta}
-                                </Link>
-                            ) : (
-                                <a href={block.href} className={styles.valueLink}>
-                                    {block.cta}
-                                </a>
-                            )}
-                        </li>
-                    ))}
-                </ul>
-
-                <nav className={styles.help} aria-label="Ayuda">
-                    <p className={styles.helpTitle}>¿Necesitas ayuda?</p>
-                    <ul className={styles.helpLinks}>
-                        {HELP_LINKS.map((link) => (
-                            <li key={link.label}>
-                                <a href={link.href} className={styles.helpLink}>
-                                    {link.label}
-                                </a>
+                <div className={styles.top}>
+                    <ul className={styles.values}>
+                        {VALUE_BLOCKS.map((block) => (
+                            <li key={block.title} className={styles.value}>
+                                <p className={styles.valueTitle}>{block.title}</p>
+                                {block.href === "/tienda/" ? (
+                                    <Link href={block.href} className={styles.valueLink}>
+                                        {block.cta}
+                                    </Link>
+                                ) : (
+                                    <a href={block.href} className={styles.valueLink}>
+                                        {block.cta}
+                                    </a>
+                                )}
                             </li>
                         ))}
                     </ul>
-                </nav>
+
+                    <div className={styles.badge}>
+                        <Image
+                            src={`${UPLOADS_URL}/2025/05/circulo-proveedores.webp`}
+                            alt=""
+                            width={100}
+                            height={100}
+                        />
+                        <p className={styles.badgeText}>
+                            Distintivo platino
+                            <br />
+                            Círculo de proveedores
+                        </p>
+                    </div>
+                </div>
+
+                <div className={styles.middle}>
+                    <section className={styles.clients} aria-labelledby="footer-clients">
+                        <h2 id="footer-clients" className={styles.clientsTitle}>
+                            Nuestros clientes
+                        </h2>
+                        <ul className={styles.logos}>
+                            {CLIENTS.map((client) => (
+                                <li key={client.file}>
+                                    <Image
+                                        src={`${UPLOADS_URL}/2025/03/${client.file}.webp`}
+                                        alt={client.name}
+                                        width={100}
+                                        height={70}
+                                        className={styles.logo}
+                                    />
+                                </li>
+                            ))}
+                        </ul>
+                    </section>
+
+                    <nav className={styles.help} aria-labelledby="footer-help">
+                        <h2 id="footer-help" className={styles.title}>
+                            ¿Necesitas ayuda?
+                        </h2>
+                        <ul className={styles.helpLinks}>
+                            {HELP_LINKS.map((link) => (
+                                <li key={link.label}>
+                                    <a href={link.href} className={styles.helpLink}>
+                                        {link.label}
+                                    </a>
+                                </li>
+                            ))}
+                        </ul>
+                    </nav>
+                </div>
 
                 <div className={styles.bottom}>
                     <p className={styles.copy}>
                         {new Date().getFullYear()} © Aguafy. Todos los derechos reservados
                     </p>
 
-                    <ul className={styles.social} aria-label="Redes sociales y contacto">
-                        <li>
-                            <a href={FACEBOOK} aria-label="Facebook" className={styles.icon}>
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                                    <path d="M14 8h3V4h-3c-2.8 0-4.5 1.8-4.5 4.6V11H7v4h2.5v9h4v-9H17l.5-4h-4V8.8c0-.5.2-.8.5-.8Z" />
-                                </svg>
-                            </a>
-                        </li>
-                        <li>
-                            <a href={INSTAGRAM} aria-label="Instagram" className={styles.icon}>
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                                    <rect x="3" y="3" width="18" height="18" rx="5" />
-                                    <circle cx="12" cy="12" r="4" />
-                                    <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
-                                </svg>
-                            </a>
-                        </li>
-                        <li>
-                            <a href={whatsappUrl} aria-label="WhatsApp" className={styles.icon}>
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                                    <path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.2.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.2-.2-.5-.3Z" />
-                                </svg>
-                            </a>
-                        </li>
-                        <li>
-                            <a href={`tel:${callingCode}${phone}`} aria-label={`Llamar al ${phone}`} className={styles.icon}>
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                                    <path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1l-2.3 2.2Z" />
-                                </svg>
-                            </a>
-                        </li>
-                    </ul>
+                    <div className={styles.social}>
+                        <ul className={styles.socialIcons}>
+                            <li>
+                                <a href={FACEBOOK} aria-label="Aguafy en Facebook" className={styles.icon}>
+                                    <svg width="44" height="44" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                        <path d="M24 12a12 12 0 1 0-13.9 11.9v-8.4H7.1V12h3V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.2 2.7.2v3h-1.5c-1.5 0-2 .9-2 1.9V12h3.4l-.5 3.5h-2.9v8.4A12 12 0 0 0 24 12Z" />
+                                    </svg>
+                                </a>
+                            </li>
+                            <li>
+                                <a href={INSTAGRAM} aria-label="Aguafy en Instagram" className={styles.icon}>
+                                    <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                                        <rect x="3" y="3" width="18" height="18" rx="5" />
+                                        <circle cx="12" cy="12" r="4" />
+                                        <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+                                    </svg>
+                                </a>
+                            </li>
+                        </ul>
+                        <p className={styles.socialText}>Síguenos en nuestras redes sociales</p>
+                    </div>
                 </div>
             </div>
         </footer>

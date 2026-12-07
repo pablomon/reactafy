@@ -1,3 +1,6 @@
+/* Pie copiado de aguafy.com. Mobile first: las reglas base son para
+   móvil y los @media (min-width) añaden lo de pantallas anchas. */
+
 .footer {
     margin-top: var(--spacing-3xl);
     background: var(--color-main);
@@ -7,73 +10,112 @@
 .container {
     max-width: var(--container-main);
     margin: 0 auto;
-    padding: var(--spacing-2xl) var(--spacing-md) var(--spacing-xl);
+    padding: var(--spacing-xl) var(--spacing-md) var(--spacing-2xl);
 }
 
-/* ---------- Bloques de valor ---------- */
+/* Títulos de sección ("¿Necesitas ayuda?", "Nuestros clientes") */
+.title {
+    margin: 0 0 var(--spacing-lg);
+    font-size: var(--text-lg);
+    font-weight: 700;
+    line-height: var(--line-height-lg);
+}
+
+/* Separadores entre bloques, solo en móvil (como aguafy.com) */
+.top,
+.clients,
+.help {
+    padding-bottom: var(--spacing-xl);
+    margin-bottom: var(--spacing-xl);
+    border-bottom: 1px solid rgb(255 255 255 / 0.8);
+}
+
+/* ---------- Bloques de valor + distintivo ---------- */
 .values {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: var(--spacing-lg);
     margin: 0;
-    padding: 0 0 var(--spacing-2xl);
+    padding: 0;
     list-style: none;
-    border-bottom: 1px solid rgb(255 255 255 / 0.2);
-}
-
-@media (min-width: 768px) {
-    .values {
-        grid-template-columns: repeat(2, 1fr);
-    }
-}
-
-@media (min-width: 1100px) {
-    .values {
-        grid-template-columns: repeat(4, 1fr);
-    }
 }
 
 .value {
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
-    gap: var(--spacing-sm);
+    align-items: center;
+    gap: var(--spacing-md);
+    text-align: center;
+}
+
+/* En móvil aguafy.com solo enseña el primer bloque */
+.value:not(:first-child) {
+    display: none;
 }
 
 .valueTitle {
     margin: 0;
     font-size: var(--text-lg);
+    font-weight: 700;
     line-height: var(--line-height-lg);
 }
 
 .valueLink {
     color: #fff;
     font-size: var(--text-sm);
-    letter-spacing: 0.5px;
     text-transform: uppercase;
-    opacity: 0.8;
+    text-decoration: underline;
+    text-underline-offset: 3px;
 }
 
-.valueLink:hover {
-    opacity: 1;
+/* El distintivo tampoco se ve en móvil */
+.badge {
+    display: none;
+}
+
+.badgeText {
+    margin: var(--spacing-sm) 0 0;
+    font-size: var(--text-sm);
+    line-height: var(--line-height-sm);
+    text-align: center;
+}
+
+/* ---------- Nuestros clientes ---------- */
+
+/* En móvil el título se oculta solo a la vista: un lector de pantalla
+   lo sigue leyendo y sabe qué son esos logos. Con display: none
+   desaparecería también para él. */
+.clientsTitle {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.logos {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--spacing-lg);
+    justify-items: center;
+    align-items: center;
+    margin: 0;
+    padding: var(--spacing-lg) 0;
+    list-style: none;
+}
+
+/* Los logos son de colores: este filtro los deja en blanco (primero
+   negro con brightness(0) y luego invertido) */
+.logo {
+    width: 100%;
+    max-width: 80px;
+    height: auto;
+    filter: brightness(0) invert(1);
 }
 
 /* ---------- ¿Necesitas ayuda? ---------- */
-.help {
-    padding: var(--spacing-2xl) 0;
-    border-bottom: 1px solid rgb(255 255 255 / 0.2);
-}
-
-.helpTitle {
-    margin: 0 0 var(--spacing-md);
-    font-size: var(--text-xl);
-    line-height: var(--line-height-xl);
-}
-
 .helpLinks {
     display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
+    flex-wrap: wrap; /* en aguafy.com no bajan de línea y se salen de la pantalla */
+    gap: var(--spacing-md);
     margin: 0;
     padding: 0;
     list-style: none;
@@ -81,12 +123,13 @@
 
 .helpLink {
     display: inline-block;
-    padding: 6px 18px;
-    border: 1px solid rgb(255 255 255 / 0.6);
-    border-radius: 9990px;
+    padding: var(--spacing-md) var(--spacing-xl);
+    border: 1px solid #fff;
+    border-radius: var(--radius-pill);
     color: #fff;
-    font-size: var(--text-sm);
-    text-decoration: none;
+    font-size: var(--text-xs);
+    text-decoration: underline;
+    text-underline-offset: 3px;
 }
 
 .helpLink:hover {
@@ -97,24 +140,41 @@
 /* ---------- Subpie ---------- */
 .bottom {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--spacing-md);
-    padding-top: var(--spacing-xl);
+    flex-direction: column;
+    gap: var(--spacing-lg);
+    /* Hueco a la derecha para los botones flotantes (FloatingContact):
+       56 px de botón + 16 px de margen + 8 px de aire. Sin él tapan el
+       copyright al llegar al final. Reservamos a la derecha y no abajo
+       porque abajo harían falta ~150 px vacíos (los botones van apilados). */
+    padding-right: calc(56px + var(--spacing-lg) + var(--spacing-sm));
+    /* Barra de inicio del iPhone; 0 en el resto de pantallas */
+    padding-bottom: env(safe-area-inset-bottom);
 }
 
+/* En móvil, redes primero y copyright al final */
 .copy {
+    order: 2;
     margin: 0;
-    font-size: var(--text-xs);
-    letter-spacing: 0.5px;
+    font-size: var(--text-sm);
+    text-align: center;
     text-transform: uppercase;
-    opacity: 0.8;
 }
 
 .social {
     display: flex;
-    gap: var(--spacing-sm);
+    flex-direction: column-reverse; /* texto encima de los iconos */
+    gap: var(--spacing-md);
+}
+
+.socialText {
+    margin: 0;
+    font-size: var(--text-sm);
+    text-transform: uppercase;
+}
+
+.socialIcons {
+    display: flex;
+    gap: var(--spacing-lg);
     margin: 0;
     padding: 0;
     list-style: none;
@@ -122,16 +182,116 @@
 
 .icon {
     display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 36px;
-    height: 36px;
-    border: 1px solid rgb(255 255 255 / 0.6);
-    border-radius: 50%;
     color: #fff;
 }
 
 .icon:hover {
-    background: #fff;
-    color: var(--color-main);
+    opacity: 0.8;
+}
+
+/* ---------- Tablet y escritorio ---------- */
+@media (min-width: 768px) {
+    .container {
+        padding: var(--spacing-2xl) var(--spacing-lg);
+    }
+
+    /* Fuera los separadores */
+    .top,
+    .clients,
+    .help {
+        padding-bottom: 0;
+        margin-bottom: 0;
+        border-bottom: 0;
+    }
+
+    /* 4 bloques + distintivo en una fila */
+    .top {
+        display: flex;
+        gap: var(--spacing-xl);
+        margin-bottom: var(--spacing-3xl);
+    }
+
+    .values {
+        display: grid;
+        flex: 4;
+        grid-template-columns: repeat(4, 1fr);
+        gap: var(--spacing-xl);
+    }
+
+    .value,
+    .value:not(:first-child) {
+        display: flex;
+        align-items: flex-start;
+        text-align: left;
+    }
+
+    .valueLink {
+        text-transform: none;
+    }
+
+    .badge {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    /* Clientes a la izquierda, ayuda a la derecha */
+    .middle {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: var(--spacing-3xl);
+        margin-bottom: var(--spacing-3xl);
+    }
+
+    /* Deshace el ocultado visual de móvil: vuelve a ser un título normal */
+    .clientsTitle {
+        position: static;
+        width: auto;
+        height: auto;
+        overflow: visible;
+        clip-path: none;
+        white-space: normal;
+        margin: 0 0 var(--spacing-lg);
+        font-size: var(--text-lg);
+        font-weight: 700;
+        line-height: var(--line-height-lg);
+    }
+
+    .logos {
+        grid-template-columns: repeat(4, 1fr);
+        padding: 0;
+    }
+
+    .logo {
+        max-width: 100px;
+    }
+
+    .help {
+        padding-top: var(--spacing-xl);
+    }
+
+    /* Copyright a la izquierda, redes a la derecha */
+    .bottom {
+        /* En escritorio las redes empiezan a mitad de ancho y los
+           botones no las tapan: el hueco ya no hace falta */
+        padding-right: 0;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        align-items: end;
+        gap: var(--spacing-3xl);
+    }
+
+    .copy {
+        order: 0;
+        text-align: left;
+    }
+
+    .social {
+        flex-direction: column; /* iconos encima del texto */
+    }
+
+    .socialText {
+        text-transform: none;
+    }
 }
