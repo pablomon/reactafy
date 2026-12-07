@@ -23,7 +23,7 @@ export type SearchQuery = {
 // Como la consulta llega normalizada, "Perrier" y "perrier " comparten
 // la misma entrada.
 export async function searchProducts(
-    { query, page = 1, perPage = siteConfig.PRODUCTS_PER_PAGE }: SearchQuery
+    { query, page = 1, perPage = siteConfig.SEARCH_PRODUCTS_PER_PAGE }: SearchQuery
 ): Promise<SearchResponse> {
     const params = new URLSearchParams({
         q: query,
