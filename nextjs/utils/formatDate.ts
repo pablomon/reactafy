@@ -23,3 +23,17 @@ export function formatDate(
         return new Intl.DateTimeFormat("es-MX", { ...options, timeZone: "UTC" }).format(new Date(iso));
     }
 }
+
+
+// Fecha corta para tarjetas: "12 nov". Misma zona horaria que formatDate.
+export function formatShortDate(iso: string | null, timeZone: string): string {
+    if (!iso) return "";
+
+    const options: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" };
+
+    try {
+        return new Intl.DateTimeFormat("es-MX", { ...options, timeZone }).format(new Date(iso));
+    } catch {
+        return new Intl.DateTimeFormat("es-MX", { ...options, timeZone: "UTC" }).format(new Date(iso));
+    }
+}

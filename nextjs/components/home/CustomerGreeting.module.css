@@ -1,0 +1,107 @@
+/* ---- Sin sesión: "¿Ya eres cliente? Entrar →" en una línea ---- */
+
+.loginPrompt {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 44px;
+    margin: 0 var(--spacing-lg);
+    padding: var(--spacing-sm) var(--spacing-lg);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    color: var(--color-text);
+    text-decoration: none;
+}
+
+.loginQuestion {
+    composes: textoFuerte from "@/components/ui/typography.module.css";
+}
+
+.loginAction {
+    composes: etiqueta from "@/components/ui/typography.module.css";
+}
+
+.loginPrompt:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+}
+
+/* ---- Con sesión ---- */
+
+.greeting {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+    padding: 0 var(--spacing-lg);
+}
+
+.hello {
+    composes: subtitulo from "@/components/ui/typography.module.css";
+    margin: 0;
+}
+
+.orderCard {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+    padding: var(--spacing-md) var(--spacing-lg);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+}
+
+.orderCard p {
+    margin: 0;
+}
+
+.orderTitle {
+    composes: textoFuerte from "@/components/ui/typography.module.css";
+}
+
+.orderMeta {
+    composes: pequeno from "@/components/ui/typography.module.css";
+    color: var(--color-muted);
+}
+
+/* El resumen de productos, como mucho en dos líneas */
+.orderItems {
+    composes: pequeno from "@/components/ui/typography.module.css";
+    color: var(--color-muted);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* [Repetir pedido]  Ver detalle — y debajo, el resultado al repetir */
+.orderActions {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    column-gap: var(--spacing-lg);
+    margin-top: var(--spacing-sm);
+}
+
+/* El mensaje de resultado ocupa toda la fila de abajo; vacío, no ocupa */
+.orderActions > p {
+    grid-column: 1 / -1;
+    margin: 0;
+}
+
+.orderActions > p:not(:empty) {
+    margin-top: var(--spacing-sm);
+}
+
+.orderLink {
+    composes: etiqueta from "@/components/ui/typography.module.css";
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--color-text);
+}
+
+.skeleton {
+    height: 44px;
+    margin: 0 var(--spacing-lg);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+}

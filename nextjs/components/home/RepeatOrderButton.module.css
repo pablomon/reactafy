@@ -1,0 +1,5 @@
+/* Resultado de "Repetir pedido": "Añadimos 5 productos. 1 ya no está disponible." */
+.message {
+    composes: pequeno from "@/components/ui/typography.module.css";
+    color: var(--color-text);
+}

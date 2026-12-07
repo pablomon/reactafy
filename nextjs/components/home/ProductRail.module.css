@@ -1,0 +1,70 @@
+/* ============ Carrusel de mini tarjetas (home) ============ */
+
+.rail {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+}
+
+.header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--spacing-sm);
+    padding: 0 var(--spacing-lg);
+}
+
+.title {
+    composes: subtitulo from "@/components/ui/typography.module.css";
+    margin: 0;
+}
+
+/* "Ver todas … →": zona táctil de 44 px de alto aunque el texto sea pequeño */
+.link {
+    composes: etiqueta from "@/components/ui/typography.module.css";
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--color-text);
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+/* La fila: se desliza en horizontal y cada tarjeta se "imanta" al borde.
+   El padding lateral deja los 16 px de margen de la página, pero la fila
+   sigue hasta el borde de la pantalla: así se ve que hay más tarjetas. */
+.track {
+    display: flex;
+    align-items: stretch;      /* todas las tarjetas, misma altura */
+    gap: var(--spacing-sm);
+    margin: 0;
+    padding: 0 var(--spacing-lg) var(--spacing-xs);
+    list-style: none;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--spacing-lg);
+    scrollbar-width: none;     /* en móvil la barra sobra: se desliza con el dedo */
+}
+
+.track > li {
+    display: flex;             /* la tarjeta ocupa todo el alto del <li> */
+    scroll-snap-align: start;
+}
+
+/* ---- Esqueleto ---- */
+
+.skeleton {
+    display: block;
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+}
+
+.skeletonTitle {
+    width: 160px;
+    height: 22px;
+}
+
+.skeletonCard {
+    flex: 0 0 150px;
+    height: 300px;
+}

@@ -1,4 +1,5 @@
 import type { Money } from "./money";
+import type { Product } from "./product";
 
 // Zona de usuario. Reflejan las respuestas de reactafy/v1:
 // GET /me, GET /me/orders, GET /orders/{id} y /me/addresses.
@@ -9,6 +10,9 @@ export type AccountUser = {
     name: string;        // nombre visible ("Nombre Apellidos")
     firstName: string;
     lastName: string;
+    // Empresa de facturación ("Hotel Marquis"). "" si no la tiene; puede
+    // faltar si la API aún no está actualizada, por eso el "?".
+    company?: string;
 };
 
 // Una fila del listado de pedidos
@@ -79,4 +83,12 @@ export type MyAddresses = {
     billing: AddressBlock;
     // null: la tienda no envía o envía siempre a la de facturación
     shipping: AddressBlock | null;
+};
+
+// ---------- Tus habituales (GET /me/usuals) ----------
+
+// Un producto que el usuario pide a menudo y cuántas cajas suele pedir
+export type UsualProduct = {
+    product: Product;
+    usualQuantity: number;
 };

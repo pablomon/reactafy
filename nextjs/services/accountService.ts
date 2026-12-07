@@ -8,6 +8,7 @@ import type {
     MyAddresses,
     OrderDetail,
     OrdersPage,
+    UsualProduct,
 } from "@/types/account";
 
 const API_URL = `${siteConfig.WORDPRESS_URL}/wp-json/reactafy/v1`;
@@ -72,6 +73,11 @@ export function getMyOrders(page = 1, perPage = siteConfig.ORDERS_PER_PAGE) {
 
 export function getMyOrder(id: number) {
     return accountFetch<OrderDetail>(`/orders/${id}`);
+}
+
+// "Tus habituales" de la home: lo que más pide y en qué cantidad
+export function getMyUsuals() {
+    return accountFetch<UsualProduct[]>("/me/usuals");
 }
 
 export function getMyAddresses() {

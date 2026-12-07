@@ -14,19 +14,34 @@ export type ProductQuery = {
     category?: string;
     // Facetas, tal cual las espera WordPress: { brand: "perrier", envase: "lata,vidrio" }
     filters?: Record<string, string>;
+    // Orden. Sin él, el de WordPress (por ID). "popularity" = más pedidos
+    // (cajas vendidas el último año), para los carruseles de la home.
+    orderby?: "price" | "price-desc" | "popularity";
+    // Cuántos por página. Sin él, el de la tienda (siteConfig).
+    perPage?: number;
 };
 
 export async function getProducts(
-    { page = 1, category, filters = {} }: ProductQuery = {}
+    {
+        page = 1,
+        category,
+        filters = {},
+        orderby,
+        perPage = siteConfig.PRODUCTS_PER_PAGE,
+    }: ProductQuery = {}
 ): Promise<ProductsResponse> {
     const query = new URLSearchParams({
         ...filters,
         page: String(page),
-        perPage: String(siteConfig.PRODUCTS_PER_PAGE),
+        perPage: String(perPage),
     });
 
     if (category) {
         query.set("category", category);
+    }
+
+    if (orderby) {
+        query.set("orderby", orderby);
     }
 
     const response = await fetch(
