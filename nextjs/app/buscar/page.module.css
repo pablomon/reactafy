@@ -1,0 +1,46 @@
+.main {
+    max-width: var(--container-main);
+    margin: 0 auto;
+    padding: var(--spacing-lg);
+}
+
+.title {
+    composes: titulo from "@/components/ui/typography.module.css";
+    margin: 0 0 var(--spacing-lg);
+    overflow-wrap: anywhere;   /* una búsqueda larguísima no rompe el ancho */
+}
+
+.count {
+    color: var(--color-muted);
+    font-weight: normal;
+}
+
+.text {
+    composes: texto from "@/components/ui/typography.module.css";
+}
+
+.list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.pages {
+    composes: texto from "@/components/ui/typography.module.css";
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-lg);
+    min-height: 44px;
+    margin-top: var(--spacing-xl);
+}
+
+.pages a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--color-accent);
+}

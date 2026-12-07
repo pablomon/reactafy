@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 
 import Chip from "@/components/ui/Chip";
 import useHideOnScroll from "@/hooks/useHideOnScroll";
@@ -9,24 +9,35 @@ import type { BrandSummary } from "@/types/brand";
 import { categoryPath } from "@/utils/categoryPath";
 import BrandsPanel from "./BrandsPanel";
 import type { MenuDepartment } from "./MobileMenu";
+import SearchPanel from "./search/SearchPanel";
 import styles from "./HeaderSubnav.module.css";
 
 type HeaderSubnavProps = {
     departments: MenuDepartment[];
     brands: BrandSummary[];
+    // Para "¿No lo encuentras? Escríbenos" del buscador ("" si no hay)
+    whatsappUrl: string;
 };
 
 // Franja bajo la cabecera: buscador + fila de departamentos.
 // Se esconde al bajar y vuelve al subir (ver useHideOnScroll).
-export default function HeaderSubnav({ departments, brands }: HeaderSubnavProps) {
+export default function HeaderSubnav({ departments, brands, whatsappUrl }: HeaderSubnavProps) {
     const pathname = usePathname();
     const hidden = useHideOnScroll();
     const [brandsOpen, setBrandsOpen] = useState(false);
+    const [searchOpen, setSearchOpen] = useState(false);
 
     // useCallback guarda la misma función entre renders. BrandsPanel la
     // usa dentro de un useEffect: si cambiara en cada render, el efecto
     // se volvería a ejecutar sin necesidad.
     const closeBrands = useCallback(() => setBrandsOpen(false), []);
+    // Al cerrar el buscador, el foco vuelve al botón que lo abrió: quien
+    // navega con teclado o lector de pantalla no pierde su sitio.
+    const searchButtonRef = useRef<HTMLButtonElement>(null);
+    const closeSearch = useCallback(() => {
+        setSearchOpen(false);
+        searchButtonRef.current?.focus();
+    }, []);
 
     return (
         <>
@@ -36,14 +47,17 @@ export default function HeaderSubnav({ departments, brands }: HeaderSubnavProps)
                 // En la home la marquesina suma 32 px a la cabecera fija
                 data-home={pathname === "/"}
             >
-                {/* De momento el buscador abre las marcas: la búsqueda por
-                    texto necesita un endpoint nuevo en el plugin. */}
+                {/* Parece un campo, pero es un botón: abre la pantalla de
+                    búsqueda (especificación: "al tocarlo abre la pantalla
+                    de búsqueda"), donde está el campo de verdad. */}
                 <button
+                    ref={searchButtonRef}
                     type="button"
                     className={styles.search}
-                    onClick={() => setBrandsOpen(true)}
+                    onClick={() => setSearchOpen(true)}
                     aria-haspopup="dialog"
-                    aria-controls="brands-panel"
+                    aria-expanded={searchOpen}
+                    aria-controls="search-panel"
                 >
                     {/* Lupa en SVG: el carácter ⌕ salía demasiado pequeño */}
                     <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
@@ -87,6 +101,13 @@ export default function HeaderSubnav({ departments, brands }: HeaderSubnavProps)
             </div>
 
             <BrandsPanel brands={brands} open={brandsOpen} onClose={closeBrands} />
+            <SearchPanel
+                open={searchOpen}
+                onClose={closeSearch}
+                brands={brands}
+                departments={departments}
+                whatsappUrl={whatsappUrl}
+            />
         </>
     );
 }

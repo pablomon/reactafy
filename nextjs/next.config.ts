@@ -71,9 +71,23 @@ const CATEGORY_REDIRECTS = [
     },
 ];
 
+// Búsquedas antiguas del WordPress (aguafy.com/?s=perrier&post_type=product)
+// → /buscar/?q=perrier, para no perder enlaces guardados ni marcadores.
+// `has` hace que solo se aplique si la URL trae ?s=, y (?<term>.*) guarda
+// su valor para usarlo como :term. Next añade al destino el resto de
+// parámetros originales (s, post_type): /buscar los ignora.
+const SEARCH_REDIRECTS = [
+    {
+        source: "/",
+        has: [{ type: "query" as const, key: "s", value: "(?<term>.*)" }],
+        destination: "/buscar/?q=:term",
+        permanent: true,
+    },
+];
+
 const nextConfig: NextConfig = {
-    // Primero las de categorías, luego las del blog (que piden WordPress)
-    redirects: async () => [...CATEGORY_REDIRECTS, ...(await blogRedirects())],
+    // Primero las fijas, luego las del blog (que piden WordPress)
+    redirects: async () => [...CATEGORY_REDIRECTS, ...SEARCH_REDIRECTS, ...(await blogRedirects())],
 
     experimental: {
         // El CSS (~13 KB) va dentro del HTML en vez de en dos archivos que
@@ -82,6 +96,14 @@ const nextConfig: NextConfig = {
         inlineCss: true,
         agentUpgrade: "security",
     },
+
+    // Solo cuenta en desarrollo (npm run dev): deja abrir la web desde el
+    // móvil con la IP del Mac. Sin esto, Next 16 bloquea sus ficheros
+    // /_next/ a otros orígenes y la página se ve pero no responde (React
+    // no hidrata). El * vale por un trozo de la IP: sirve aunque el router
+    // le cambie la IP al Mac. Cualquier aparato de la misma Wi-Fi podría
+    // usar el servidor de desarrollo: en redes públicas, poner la IP exacta.
+    allowedDevOrigins: ["192.168.1.*"],
 
     // URLs con barra final, igual que WordPress (/producto/x/y/): las
     // URLs que Google ya tiene indexadas no cambian. Sin barra → 308 a

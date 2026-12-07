@@ -80,7 +80,7 @@ export default async function Header() {
             </header>
 
             {/* Buscador y departamentos: se esconden al bajar y vuelven al subir */}
-            <HeaderSubnav departments={departments} brands={brands} />
+            <HeaderSubnav departments={departments} brands={brands} whatsappUrl={store.whatsappUrl} />
         </>
     );
 }
