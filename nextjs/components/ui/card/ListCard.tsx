@@ -14,6 +14,7 @@ export default function ListCard(props: ProductCardProps) {
         name, format, href, imageUrl, badges, kicker, price, showFrom,
         previousPrice, unitPrice, notice, note, soldOut = false,
         quantity, onQuantityChange, addLabel = "+ Añadir", addQuantity = 1,
+        eagerImage = false,
     } = props;
 
     return (
@@ -25,6 +26,7 @@ export default function ListCard(props: ProductCardProps) {
                 soldOut={soldOut}
                 sizes="124px"
                 className={styles.listImage}
+                eager={eagerImage}
             />
 
             <div className={styles.listInfo}>

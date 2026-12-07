@@ -2,6 +2,7 @@
 // coloca a su manera; aquí solo está lo que se repite.
 
 import Image from "next/image";
+import { useEffect, useRef } from "react";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import Stepper from "@/components/ui/Stepper";
@@ -17,9 +18,10 @@ type CardImageProps = {
     soldOut?: boolean;
     sizes: string;               // ancho de la imagen, para que Next elija el tamaño
     className: string;
+    eager?: boolean;             // ver eagerImage en types.ts
 };
 
-export function CardImage({ imageUrl, name, badges = [], soldOut = false, sizes, className }: CardImageProps) {
+export function CardImage({ imageUrl, name, badges = [], soldOut = false, sizes, className, eager = false }: CardImageProps) {
     // Agotado va primero; la especificación permite como máximo 2 badges.
     const visibleBadges: CardBadge[] = soldOut
         ? [{ label: "Agotado", variant: "outline" }, ...badges]
@@ -28,7 +30,16 @@ export function CardImage({ imageUrl, name, badges = [], soldOut = false, sizes,
     return (
         <div className={`${styles.image} ${className}`}>
             {imageUrl ? (
-                <Image src={imageUrl} alt={name} fill sizes={sizes} className={styles.photo} />
+                <Image
+                    src={imageUrl}
+                    alt={name}
+                    fill
+                    sizes={sizes}
+                    className={styles.photo}
+                    // undefined = comportamiento por defecto (lazy)
+                    loading={eager ? "eager" : undefined}
+                    fetchPriority={eager ? "high" : undefined}
+                />
             ) : (
                 // Sin foto: hueco con el "Icono caja" de Figma (pendiente de exportar)
                 <span className={styles.noPhoto} aria-hidden="true" />
@@ -93,19 +104,82 @@ type CardPurchaseProps = {
     addQuantity: number;
     soldOut: boolean;
     name: string;
+    // La ficha lo reutiliza con el botón grande y el número editable;
+    // las tarjetas usan los valores por defecto.
+    size?: "small" | "large";
+    editable?: boolean;
+    bordered?: boolean;          // Stepper con línea (la ficha, fondo blanco)
 };
 
-export function CardPurchase({ quantity, onQuantityChange, addLabel, addQuantity, soldOut, name }: CardPurchaseProps) {
+export function CardPurchase({
+    quantity,
+    onQuantityChange,
+    addLabel,
+    addQuantity,
+    soldOut,
+    name,
+    size = "small",
+    editable = false,
+    bordered = false,
+}: CardPurchaseProps) {
+    const addButtonRef = useRef<HTMLButtonElement>(null);
+    const increaseButtonRef = useRef<HTMLButtonElement>(null);
+
+    // true cuando el Stepper acaba de bajar a 0 / cuando se acaba de
+    // pulsar "+ Añadir". Son refs y no states porque cambiarlos no tiene
+    // que volver a pintar nada.
+    const cameFromStepper = useRef(false);
+    const cameFromAdd = useRef(false);
+
+    // Al cambiar entre "+ Añadir" y el Stepper, el botón que tenía el
+    // foco desaparece y el teclado volvería al principio de la página.
+    // Este efecto, que corre después de pintar, pasa el foco al botón
+    // nuevo: a "+ Añadir" al bajar a 0, y al + del Stepper al añadir
+    // (así, pulsando otra vez, se siguen sumando cajas).
+    // Los hooks van antes de los "return": React exige que se llamen
+    // siempre en el mismo orden.
+    useEffect(() => {
+        if (quantity === 0 && cameFromStepper.current) {
+            cameFromStepper.current = false;
+            addButtonRef.current?.focus();
+        }
+
+        if (quantity > 0 && cameFromAdd.current) {
+            cameFromAdd.current = false;
+            increaseButtonRef.current?.focus();
+        }
+    }, [quantity]);
+
     // Agotado: sin botón (propuesta de la especificación)
     if (soldOut) {
         return null;
     }
 
+    function changeFromStepper(newQuantity: number) {
+        if (newQuantity === 0) {
+            cameFromStepper.current = true;
+        }
+        if (onQuantityChange) {
+            onQuantityChange(newQuantity);
+        }
+    }
+
     if (quantity > 0) {
-        return <Stepper quantity={quantity} onChange={onQuantityChange} fullWidth />;
+        return (
+            <Stepper
+                quantity={quantity}
+                onChange={changeFromStepper}
+                itemName={name}
+                increaseRef={increaseButtonRef}
+                editable={editable}
+                bordered={bordered}
+                fullWidth
+            />
+        );
     }
 
     function add() {
+        cameFromAdd.current = true;
         if (onQuantityChange) {
             onQuantityChange(addQuantity);
         }
@@ -113,7 +187,8 @@ export function CardPurchase({ quantity, onQuantityChange, addLabel, addQuantity
 
     return (
         <Button
-            size="small"
+            ref={addButtonRef}
+            size={size}
             fullWidth
             onClick={add}
             // "+ Añadir" solo no dice qué se añade: el nombre accesible lo completa

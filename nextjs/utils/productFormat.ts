@@ -88,6 +88,20 @@ export function productUnits(product: Product): string {
     });
 }
 
+// Nombre de UNA unidad de la caja: "botella", "lata"… Para el precio
+// por unidad de las tarjetas ("$16.21/botella").
+export function productUnitNoun(product: Product): string {
+    const container = product.attributes.find(
+        (attribute) => attribute.slug === "envase"
+    )?.value;
+
+    const noun =
+        (container && CONTAINER_NOUN[normalize(String(container))]) ||
+        DEFAULT_NOUN;
+
+    return noun.one;
+}
+
 // Solo el número de unidades de la caja (24), para la insignia de la
 // tarjeta. null si el producto no tiene cantidad.
 export function productQuantity(product: Product): number | null {

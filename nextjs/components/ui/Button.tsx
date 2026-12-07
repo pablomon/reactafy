@@ -28,6 +28,10 @@ type ButtonProps = {
 
     // Nombre accesible cuando el texto visible no basta
     ariaLabel?: string;
+
+    // Acceso al <button> real, para darle el foco desde fuera.
+    // Desde React 19, "ref" es una prop más (antes hacía falta forwardRef).
+    ref?: React.Ref<HTMLButtonElement>;
 };
 
 export default function Button({
@@ -40,6 +44,7 @@ export default function Button({
     disabled = false,
     onClick,
     ariaLabel,
+    ref,
 }: ButtonProps) {
     // Las clases se juntan en un array y luego en un texto separado por
     // espacios. filter(Boolean) quita los huecos que dejan las condiciones
@@ -82,6 +87,7 @@ export default function Button({
 
     return (
         <button
+            ref={ref}
             type={type}
             className={className}
             disabled={disabled}

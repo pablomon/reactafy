@@ -8,10 +8,15 @@
     gap: var(--spacing-sm);
     min-height: 44px;
     padding: 0 var(--spacing-xs);
-    border: 1px solid var(--color-border);
+    border: 1px solid transparent; /* sin línea, pero ocupa lo mismo */
     border-radius: var(--radius-md);
     background: var(--color-background);
     color: var(--color-text);
+}
+
+/* Con línea (carrito) */
+.bordered {
+    border-color: var(--color-border);
 }
 
 .fullWidth {
@@ -45,4 +50,32 @@
     composes: textoFuerte from "./typography.module.css";
     min-width: 2ch;
     text-align: center;
+}
+
+/* Número editable (carrito): se ve igual que .quantity, sin caja de input */
+.quantityInput {
+    composes: textoFuerte from "./typography.module.css";
+    width: 4ch;
+    min-height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: inherit;
+    font-family: inherit;
+    text-align: center;
+    -moz-appearance: textfield;
+    appearance: textfield;
+}
+
+/* Sin las flechitas del navegador: para eso están − y + */
+.quantityInput::-webkit-outer-spin-button,
+.quantityInput::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.quantityInput:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 0;
 }

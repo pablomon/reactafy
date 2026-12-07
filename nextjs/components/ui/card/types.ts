@@ -38,4 +38,8 @@ export type ProductCardProps = ProductCardData & {
     onQuantityChange?: (newQuantity: number) => void;
     addLabel?: string;           // "+ Añadir" o, en "Tus habituales", "+ Añadir 10"
     addQuantity?: number;        // cuántas añade el botón (1 por defecto)
+
+    // Imagen que se ve sin hacer scroll (primeras tarjetas de la tienda):
+    // se pide ya y con prioridad alta, porque es la LCP.
+    eagerImage?: boolean;
 };

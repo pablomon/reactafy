@@ -5,8 +5,11 @@
     position: relative;        /* para el enlace que cubre la tarjeta */
     display: flex;
     min-width: 0;
-    border: 1px solid var(--color-border);
-    background: var(--color-background);
+    /* Sin borde: el fondo azul ya separa la tarjeta de la página. */
+    /* Azul suave (fondo/suave). Contraste comprobado: texto principal
+       16.8:1 y texto secundario (#666) 5.1:1, ambos por encima del 4.5:1
+       de WCAG AA. */
+    background: var(--color-surface);
     color: var(--color-text);
 }
 
@@ -75,15 +78,21 @@
     border-radius: var(--radius-sm);
 }
 
+/* mix-blend-mode: multiply mezcla la foto con el azul de detrás como
+   si fuera tinta: el blanco del fondo de la foto se vuelve azul suave y
+   el producto apenas cambia (multiplicar por blanco no cambia nada y por
+   colores oscuros casi nada). Así la imagen tiene el mismo fondo que la
+   tarjeta sin tocar las fotos. */
 .photo {
     object-fit: contain;
+    mix-blend-mode: multiply;
 }
 
 .noPhoto {
     position: absolute;
     inset: 0;
     border-radius: var(--radius-sm);
-    background: var(--color-surface);
+    background: var(--color-background);
 }
 
 /* Badges arriba a la izquierda, saliendo 8 px por fuera de la imagen */
@@ -155,7 +164,8 @@
     margin: 0;
     padding: var(--spacing-xs) var(--spacing-sm);
     border-radius: var(--radius-sm);
-    background: var(--color-surface);
+    /* Blanco: con la tarjeta azul, un aviso azul no se distinguiría */
+    background: var(--color-background);
 }
 
 .purchase {

@@ -1,0 +1,109 @@
+import { describe, expect, it } from "vitest";
+
+import type { Product } from "@/types/product";
+import type { ProductPrice } from "@/types/productPrice";
+import { nextTier, tierForQuantity, toCardData } from "@/utils/productCardData";
+
+// Importes en centavos, como los manda Woo: 389 → "38900"
+function mxn(pesos: number) {
+    return { amount: String(Math.round(pesos * 100)), currency: "MXN", minorUnit: 2 };
+}
+
+function product(overrides: Partial<Product> = {}): Product {
+    return {
+        id: 780,
+        slug: "24-vidrio-355-ml",
+        sku: "SM-24",
+        title: "Sta. María",
+        image: "",
+        isActive: true,
+        group: { id: 1, slug: "santa-maria", name: "Sta. María", products: [780] },
+        categories: [],
+        brand: null,
+        tags: [],
+        editorial: { isFeatured: false, isNew: false, isLowStock: false },
+        attributes: [
+            { slug: "cantidad", name: "Cantidad", value: 24 },
+            { slug: "envase", name: "Envase", value: "Vidrio" },
+            { slug: "volumen", name: "Volumen", value: "355 ml" },
+        ],
+        stock: { status: "instock" },
+        ...overrides,
+    };
+}
+
+// 1–14 cajas a $389, 15–29 a $356.34, 30 o más a $328.87
+const tiered: ProductPrice = {
+    price: mxn(389),
+    fromPrice: mxn(328.87),
+    tiers: [
+        { from: 1, to: 14, price: mxn(389) },
+        { from: 15, to: 29, price: mxn(356.34) },
+        { from: 30, to: null, price: mxn(328.87) },
+    ],
+};
+
+const flat: ProductPrice = { price: mxn(89), fromPrice: null, tiers: [] };
+
+describe("tierForQuantity / nextTier", () => {
+    it("encuentra el tramo de una cantidad y el siguiente", () => {
+        expect(tierForQuantity(tiered.tiers, 16)?.from).toBe(15);
+        expect(nextTier(tiered.tiers, 16)?.from).toBe(30);
+        expect(nextTier(tiered.tiers, 30)).toBeNull();
+    });
+});
+
+describe("toCardData", () => {
+    it("fuera del carrito: 'desde', precio de 1 caja y aviso del siguiente tramo", () => {
+        const card = toCardData(product(), tiered, 0);
+
+        expect(card.showFrom).toBe(true);
+        expect(card.price).toBe("$328.87");
+        expect(card.unitPrice).toBe("1 caja $389 · $16.21/botella");
+        expect(card.notice).toBe("$356.34 añadiendo 15 más");
+        expect(card.format).toBe("24 botellas de 355 ml");
+        expect(card.href).toBe("/producto/santa-maria/24-vidrio-355-ml/");
+    });
+
+    it("en el carrito: el precio que se paga con esa cantidad, sin 'desde'", () => {
+        const card = toCardData(product(), tiered, 2);
+
+        expect(card.showFrom).toBeFalsy();
+        expect(card.price).toBe("$389");
+        expect(card.unitPrice).toBe("$16.21/botella");
+        expect(card.notice).toBe("$356.34 añadiendo 13 más");
+    });
+
+    it("en el último tramo ya no hay aviso", () => {
+        const card = toCardData(product(), tiered, 30);
+
+        expect(card.price).toBe("$328.87");
+        expect(card.notice).toBeUndefined();
+    });
+
+    it("sin tramos: solo el precio", () => {
+        const card = toCardData(product(), flat, 0);
+
+        expect(card.showFrom).toBeFalsy();
+        expect(card.price).toBe("$89");
+        expect(card.notice).toBeUndefined();
+    });
+
+    it("sin precio (falló la API): la tarjeta sale sin bloque de precio", () => {
+        expect(toCardData(product(), undefined, 0).price).toBe("");
+    });
+
+    it("agotado y nuevo salen de los datos del producto", () => {
+        const card = toCardData(
+            product({
+                stock: { status: "outofstock" },
+                editorial: { isFeatured: false, isNew: true, isLowStock: false },
+            }),
+            flat,
+            0
+        );
+
+        expect(card.soldOut).toBe(true);
+        expect(card.badges).toEqual([{ label: "Nuevo", variant: "outline" }]);
+    });
+});
