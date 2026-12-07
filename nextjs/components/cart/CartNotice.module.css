@@ -1,0 +1,64 @@
+.region {
+    position: fixed;
+    left: 50%;
+    bottom: var(--spacing-xl);
+    z-index: 1000;
+    transform: translateX(-50%);
+    width: min(calc(100% - 2 * var(--spacing-lg)), 420px);
+    pointer-events: none;
+}
+
+.notice {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+    padding: var(--spacing-md) var(--spacing-lg);
+    border-radius: var(--radius-md);
+    background: var(--color-main);
+    color: var(--color-on-accent);
+    font-size: var(--text-sm);
+    line-height: var(--line-height-sm);
+    box-shadow: 0 8px 24px rgb(0 13 57 / 0.25);
+    pointer-events: auto;
+}
+
+.text {
+    flex: 1;
+    margin: 0;
+}
+
+/* "Ver carrito": enlace de texto sobre el fondo oscuro del aviso */
+.action {
+    flex: none;
+    min-height: 32px;
+    padding: 0 var(--spacing-sm);
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-weight: 700;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.action:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+}
+
+.close {
+    flex: none;
+    width: 32px;
+    height: 32px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: inherit;
+    font-size: var(--text-lg);
+    cursor: pointer;
+}
+
+.close:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+}

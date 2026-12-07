@@ -32,30 +32,11 @@ export default function CartSummary() {
         ? formatPrice(numberToMoney(remaining, totals.total_price))
         : formatPrice(store.minOrder);
 
+    // Arriba (hace scroll con los productos): Subtotal, Tasas y la nota.
+    // Abajo, la barra fija de la especificación: progreso hasta el mínimo,
+    // "Total · IVA incluido" y el botón para pagar.
     return (
         <div className={styles.summary}>
-            <div className={styles.progress}>
-                <div
-                    className={styles.progressBar}
-                    role="progressbar"
-                    aria-label="Progreso hasta el pedido mínimo"
-                    aria-valuemin={0}
-                    aria-valuemax={100}
-                    aria-valuenow={Math.round(progress * 100)}
-                >
-                    <div
-                        className={styles.progressFill}
-                        style={{ width: `${progress * 100}%` }}
-                    />
-                </div>
-
-                <p className={styles.progressText} aria-live="polite">
-                    {reachesMinimum
-                        ? "¡Ya puedes realizar tu pedido!"
-                        : `Te faltan ${remainingText} para poder realizar el pedido.`}
-                </p>
-            </div>
-
             {isEmpty ? (
                 <p className={styles.empty}>Tu carrito está vacío.</p>
             ) : (
@@ -75,25 +56,56 @@ export default function CartSummary() {
                         Los gastos de envío y las promociones se calculan en el
                         momento de pago.
                     </p>
-
-                    <div className={styles.estimated}>
-                        <span>Precio estimado</span>
-                        <span>{formatPrice(totals.total_price)}</span>
-                    </div>
-
-                    {exceedsMaximum && store.maxOrder && (
-                        <p className={styles.progressText} role="alert">
-                            El pedido máximo es de {formatPrice(store.maxOrder)}.
-                            Quita algún producto para poder continuar.
-                        </p>
-                    )}
                 </>
             )}
 
-            <CheckoutButton
-                disabled={isEmpty || !reachesMinimum || exceedsMaximum || isSyncing}
-                syncing={isSyncing}
-            />
+            <div className={styles.checkoutBar}>
+                {/* Línea de progreso hasta el mínimo. Al llegar se queda
+                    llena y cambia el texto (decisión de Pablo). */}
+                <div
+                    className={styles.progressBar}
+                    role="progressbar"
+                    aria-label="Progreso hasta el pedido mínimo"
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-valuenow={Math.round(progress * 100)}
+                >
+                    <div
+                        className={styles.progressFill}
+                        style={{ width: `${progress * 100}%` }}
+                    />
+                </div>
+
+                {/* aria-live: el lector lee el texto nuevo al cambiar */}
+                <p className={styles.progressText} aria-live="polite">
+                    {reachesMinimum
+                        ? "¡Listo! Ya puedes hacer tu pedido · Envío sin costo"
+                        : `Te faltan ${remainingText} para el pedido mínimo de ${formatPrice(store.minOrder)}.`}
+                </p>
+
+                {exceedsMaximum && store.maxOrder && (
+                    <p className={styles.progressText} role="alert">
+                        El pedido máximo es de {formatPrice(store.maxOrder)}.
+                        Quita algún producto para poder continuar.
+                    </p>
+                )}
+
+                {!isEmpty && (
+                    <p className={styles.barTotal}>
+                        <span>
+                            Total <span className={styles.barTotalNote}>· IVA incluido</span>
+                        </span>
+                        <strong className={styles.barTotalAmount}>
+                            {formatPrice(totals.total_price)}
+                        </strong>
+                    </p>
+                )}
+
+                <CheckoutButton
+                    disabled={isEmpty || !reachesMinimum || exceedsMaximum || isSyncing}
+                    syncing={isSyncing}
+                />
+            </div>
         </div>
     );
 }

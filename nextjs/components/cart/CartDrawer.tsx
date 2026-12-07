@@ -42,6 +42,11 @@ export default function CartDrawer() {
         };
     }, [isOpen, closeCart]);
 
+    // En móvil ocupa toda la pantalla, como el buscador y el panel de
+    // marcas: se cierra con la ✕, con Escape o al navegar. En escritorio
+    // es un panel lateral con fondo oscuro detrás, y tocar el fondo
+    // también lo cierra (el fondo solo se ve en escritorio, ver CSS).
+    //
     // Siempre montado: así el CSS puede animar la entrada y la salida.
     // Cerrado, `visibility: hidden` lo saca del foco y de los lectores
     // de pantalla (ver Cart.module.css).
@@ -51,6 +56,7 @@ export default function CartDrawer() {
                 className={styles.overlay}
                 data-open={isOpen}
                 onClick={closeCart}
+                aria-hidden="true"
             />
 
             <aside
@@ -62,7 +68,12 @@ export default function CartDrawer() {
                 aria-labelledby="cart-drawer-title"
             >
                 <header className={styles.drawerHeader}>
-                    <h2 id="cart-drawer-title" className={styles.drawerTitle}>
+                    <h2
+                        id="cart-drawer-title"
+                        className={styles.drawerTitle}
+                        // Recibe el foco si se quita el último producto
+                        tabIndex={-1}
+                    >
                         Carrito
                     </h2>
 
@@ -74,7 +85,7 @@ export default function CartDrawer() {
                 </header>
 
                 <div className={styles.drawerBody}>
-                    <CartLines />
+                    <CartLines titleId="cart-drawer-title" />
                     <CartSummary />
                 </div>
             </aside>

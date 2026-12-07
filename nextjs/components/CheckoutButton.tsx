@@ -54,7 +54,7 @@ export default function CheckoutButton(props: CheckoutButtonProps) {
         ? "Redirigiendo…"
         : props.syncing
             ? "Actualizando…"
-            : "Finalizar compra";
+            : "Continuar a envío y pago";   // texto fijado en la especificación
 
     return (
         <button

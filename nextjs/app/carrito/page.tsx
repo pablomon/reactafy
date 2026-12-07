@@ -8,10 +8,17 @@ import styles from "@/components/cart/Cart.module.css";
 export default function CartPage() {
     return (
         <main className={styles.page}>
-            <h1 className={styles.pageTitle}>Carrito</h1>
+            <h1
+                id="cart-page-title"
+                className={styles.pageTitle}
+                // Recibe el foco si se quita el último producto
+                tabIndex={-1}
+            >
+                Carrito
+            </h1>
 
             <div className={styles.pageLayout}>
-                <CartLines />
+                <CartLines titleId="cart-page-title" />
                 <CartSummary />
             </div>
         </main>

@@ -4,10 +4,10 @@ import { useContext, useState } from "react";
 
 import styles from "./Header.module.css";
 import { CartContext } from "@/app/context/CartContext";
-import { formatPrice } from "@/utils/formatPrice";
 
-// Carrito de la cabecera: icono con las cajas + importe. Al tocarlo se
-// abre el carrito lateral (decisión de Pablo: más fluido que una página).
+// Carrito de la cabecera: icono con el número de cajas, grande para que
+// se note al añadir (sin importe: decisión de Pablo). Al tocarlo se abre
+// el carrito (decisión de Pablo: más fluido que una página).
 export default function HeaderCart() {
     const { cart, openCart } = useContext(CartContext);
 
@@ -15,11 +15,6 @@ export default function HeaderCart() {
     // el contador siga los cambios optimistas del carrito al momento.
     const count =
         cart?.items.reduce((sum, item) => sum + item.quantity, 0) ?? 0;
-
-    // Importe con IVA. `?.` corta la cadena si algo es null (como en C#):
-    // sin carrito o sin totales todavía no hay importe que enseñar.
-    const total = cart?.totals?.total_price;
-    const amount = total ? formatPrice(total) : null;
 
     // Zoom del globo cuando SUBE el número (se añade algo). Patrón
     // "estado derivado": comparamos con el valor anterior durante el
@@ -36,9 +31,7 @@ export default function HeaderCart() {
         setPrevious(current);
     }
 
-    const label = amount
-        ? `Abrir el carrito (${count} cajas, ${amount})`
-        : `Abrir el carrito (${count} cajas)`;
+    const label = `Abrir el carrito (${count} cajas)`;
 
     return (
         <button
@@ -78,10 +71,6 @@ export default function HeaderCart() {
                     </span>
                 )}
             </span>
-
-            {/* Sin carrito en Woo todavía (invitado que no ha añadido nada)
-                no hay importe: solo se ve el icono */}
-            {amount}
         </button>
     );
 }

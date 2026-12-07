@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import type { Cart } from "@/types/cart";
 import type { Money } from "@/types/money";
 import { siteConfig } from "@/config/site";
+import { sessionCookieOptions } from "@/utils/security/sessionCookieOptions";
 
 const WORDPRESS_URL = siteConfig.WORDPRESS_URL;
 
@@ -95,13 +96,11 @@ async function saveCartToken(
 
     const cookieStore = await cookies();
 
-    cookieStore.set("cartToken", newCartToken, {
-        httpOnly: true,
-        secure: true,
-        sameSite: "lax",
-        path: "/",
-        maxAge: CART_TOKEN_MAX_AGE,
-    });
+    cookieStore.set(
+        "cartToken",
+        newCartToken,
+        sessionCookieOptions(CART_TOKEN_MAX_AGE)
+    );
 }
 
 // La Store API exige Cart-Token (o Nonce) para escribir en el carrito.
@@ -239,11 +238,20 @@ async function callWoo(
     }
 
     // Woo responde { code, message } si falla: no tiene forma de carrito.
+    // Seguridad: al navegador solo le llega el `code` (un identificador
+    // estable). El `message` trae HTML y puede llevar detalles internos:
+    // se queda en el log del servidor y el cliente pone su propio texto
+    // (utils/security/toSafeCartMessage.ts).
     if (!response.ok) {
         console.error(`Woo ${path}: ${response.status}`, data);
 
+        const code =
+            typeof data.code === "string"
+                ? data.code
+                : null;
+
         return Response.json(
-            { code: data.code, message: data.message },
+            { code },
             { status: response.status, headers: NO_STORE }
         );
     }

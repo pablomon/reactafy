@@ -6,6 +6,7 @@ import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import CartDrawer from "@/components/cart/CartDrawer";
+import CartNotice from "@/components/cart/CartNotice";
 import { siteConfig } from "@/config/site";
 import { StoreProvider } from "@/app/context/StoreContext";
 import { getStore } from "@/services/storeService";
@@ -47,6 +48,7 @@ export default async function RootLayout({
                 {children}
                 <Footer />
                 <CartDrawer />
+                <CartNotice />
             </CartProvider>
         </AuthProvider>
         </StoreProvider>

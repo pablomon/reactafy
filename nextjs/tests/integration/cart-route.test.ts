@@ -131,12 +131,13 @@ describe("POST /api/cart (añadir)", () => {
         expect(state.cookies.values.get("cartToken")).toBe("token-nuevo");
         expect(state.cookies.options.get("cartToken")).toMatchObject({
             httpOnly: true,
-            secure: true,
+            // Secure solo en producción (ver sessionCookieOptions)
+            secure: process.env.NODE_ENV === "production",
             maxAge: 60 * 60 * 48,
         });
     });
 
-    it("error de Woo (sin stock…): devuelve su código y mensaje, no un carrito", async () => {
+    it("error de Woo (sin stock…): devuelve solo su código, no un carrito", async () => {
         state.cookies = createCookieStore({ cartToken: "c" });
         mockFetch(() =>
             jsonResponse(
@@ -149,8 +150,8 @@ describe("POST /api/cart (añadir)", () => {
 
         expect(response.status).toBe(400);
         expect(await response.json()).toEqual({
+            // Seguridad: el `message` de Woo se queda en el log del servidor
             code: "woocommerce_rest_product_out_of_stock",
-            message: "Sin stock",
         });
     });
 
