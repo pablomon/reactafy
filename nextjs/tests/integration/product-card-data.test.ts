@@ -96,7 +96,7 @@ describe("toCardData", () => {
     it("agotado y nuevo salen de los datos del producto", () => {
         const card = toCardData(
             product({
-                stock: { status: "outofstock" },
+                stock: { status: "out_of_stock" },
                 editorial: { isFeatured: false, isNew: true, isLowStock: false },
             }),
             flat,

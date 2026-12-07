@@ -7,6 +7,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import CartDrawer from "@/components/cart/CartDrawer";
 import CartNotice from "@/components/cart/CartNotice";
+import NavigationTracker from "@/components/NavigationTracker";
 import { siteConfig } from "@/config/site";
 import { StoreProvider } from "@/app/context/StoreContext";
 import { getStore } from "@/services/storeService";
@@ -49,6 +50,7 @@ export default async function RootLayout({
                 <Footer />
                 <CartDrawer />
                 <CartNotice />
+                <NavigationTracker />
             </CartProvider>
         </AuthProvider>
         </StoreProvider>

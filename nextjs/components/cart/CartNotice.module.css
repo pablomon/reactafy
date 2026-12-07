@@ -1,7 +1,9 @@
 .region {
     position: fixed;
     left: 50%;
-    bottom: var(--spacing-xl);
+    /* Encima de la barra fija de la ficha si la hay (0 si no: ver
+       globals.css). El segundo valor de var() es el de reserva. */
+    bottom: calc(var(--spacing-xl) + var(--bottom-bar-height, 0px) + env(safe-area-inset-bottom));
     z-index: 1000;
     transform: translateX(-50%);
     width: min(calc(100% - 2 * var(--spacing-lg)), 420px);

@@ -61,3 +61,13 @@ export function useCartLine(product: Pick<Product, "id" | "title" | "image">, pr
 
     return { quantity, changeQuantity };
 }
+
+// Solo la cantidad de un producto en el carrito (0 si no está). Para
+// quien necesita leerla sin poder cambiarla: la tabla de precios de la
+// ficha ("Añade 13 para bajar a $120").
+export function useCartQuantity(productId: number): number {
+    const { cart } = useContext(CartContext);
+    const line = cart?.items.find((item) => item.id === productId);
+
+    return line?.quantity ?? 0;
+}

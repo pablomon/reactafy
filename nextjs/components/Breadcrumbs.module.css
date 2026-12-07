@@ -39,3 +39,36 @@
     composes: etiqueta from "./ui/typography.module.css";
     color: var(--color-text);
 }
+
+/* ============ Ficha: "‹ Volver | Bebidas › Agua natural" ============ */
+.withBack {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--spacing-sm);
+}
+
+/* "‹ Volver": Etiqueta oscura. Zona táctil de 44 px de alto con
+   padding vertical, sin que se vea más grande. */
+.back {
+    composes: etiqueta from "./ui/typography.module.css";
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin: -14px 0;
+    color: var(--color-text);
+    text-decoration: none;
+}
+
+.back:hover {
+    text-decoration: underline;
+}
+
+/* Barra vertical entre "Volver" y la ruta (decorativa, con CSS) */
+.back + .list::before {
+    content: "";
+    width: 1px;
+    height: 12px;
+    margin-right: var(--spacing-sm);
+    background: var(--color-border);
+}

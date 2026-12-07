@@ -78,3 +78,21 @@ body > main {
   flex: 1 0 auto;
   width: 100%;
 }
+
+/* ============ Barra fija abajo (ficha; más adelante, filtros) ============
+   La especificación pide "hueco al final de la página para no tapar
+   nada". La barra lleva el atributo data-bottom-bar y, con :has(), la
+   página entera se entera de que existe, sin JavaScript:
+     - body deja hueco abajo del alto de la barra (el pie no queda debajo);
+     - scroll-padding-bottom: al moverte con el tabulador, el navegador
+       no deja el foco escondido detrás de la barra (WCAG 2.4.11);
+     - --bottom-bar-height: lo suman otros elementos fijos (el aviso
+       "Añadido al carrito") para colocarse encima. */
+:root:has([data-bottom-bar]) {
+  --bottom-bar-height: 69px;
+  scroll-padding-bottom: calc(var(--bottom-bar-height) + env(safe-area-inset-bottom) + var(--spacing-lg));
+}
+
+body:has([data-bottom-bar]) {
+  padding-bottom: calc(var(--bottom-bar-height) + env(safe-area-inset-bottom));
+}

@@ -38,7 +38,8 @@ export function nextTier(tiers: PriceTier[], quantity: number): PriceTier | null
 }
 
 // Precio de una unidad de la caja: $389 / 24 botellas = $16.21
-function unitPrice(boxPrice: Money, units: number): Money {
+// (también lo usa la barra de compra de la ficha)
+export function unitPrice(boxPrice: Money, units: number): Money {
     return numberToMoney(moneyToNumber(boxPrice) / units, boxPrice);
 }
 
@@ -68,7 +69,10 @@ export function toCardData(
         // espera undefined para pintar el hueco con el icono caja
         imageUrl: product.image || undefined,
         badges: productBadges(product),
-        soldOut: product.stock.status === "outofstock",
+        // La API manda "out_of_stock" (ver reactafy_get_stock en el plugin).
+        // Antes ponía "outofstock" (el valor interno de Woo) y el badge
+        // "Agotado" no salía nunca.
+        soldOut: product.stock.status === "out_of_stock",
         price: "",
     };
 

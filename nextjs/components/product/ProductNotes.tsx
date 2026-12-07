@@ -1,40 +1,25 @@
-import type { Money } from "@/types/money";
-import { formatPrice } from "@/utils/formatPrice";
 import styles from "./Product.module.css";
 
 type ProductNotesProps = {
     // Etiqueta "alcohol" del producto en Woo
     isAlcohol: boolean;
-    // Pedido mínimo de la tienda (Ajustes → Tienda en Woo)
-    minOrder: Money;
 };
 
-// Avisos bajo el botón de compra. Server Component.
-export default function ProductNotes({ isAlcohol, minOrder }: ProductNotesProps) {
-    return (
-        <ul className={styles.notes}>
-            {isAlcohol && (
-                <li className={styles.note}>
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-                        <path d="M12 3 2 21h20L12 3Z" strokeLinejoin="round" />
-                        <path d="M12 10v5M12 18h.01" strokeLinecap="round" />
-                    </svg>
-                    <strong>Venta de bebidas alcohólicas prohibida a menores de edad.</strong>
-                </li>
-            )}
+// Aviso legal bajo el formato del producto. Server Component.
+// (El aviso de pedido mínimo se quitó de la ficha: el carrito ya
+// muestra cuánto falta para llegar a él.)
+export default function ProductNotes({ isAlcohol }: ProductNotesProps) {
+    if (!isAlcohol) {
+        return null;
+    }
 
-            <li className={styles.note}>
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-                    <path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5v-9Z" strokeLinejoin="round" />
-                    <path d="m3 7.5 9 4.5 9-4.5M12 12v9" strokeLinejoin="round" />
-                </svg>
-                <span>
-                    <strong>Pedido mínimo</strong>
-                    <br />
-                    Disfruta el envío gratis a partir de un pedido mínimo de{" "}
-                    {formatPrice(minOrder)} en todos los artículos en stock.
-                </span>
-            </li>
-        </ul>
+    return (
+        <p className={styles.note}>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                <path d="M12 3 2 21h20L12 3Z" strokeLinejoin="round" />
+                <path d="M12 10v5M12 18h.01" strokeLinecap="round" />
+            </svg>
+            Venta de bebidas alcohólicas prohibida a menores de edad.
+        </p>
     );
 }

@@ -1,6 +1,7 @@
 import type { GroupProduct, ProductAttribute } from "@/types/product";
 
-// Selectores de la ficha: "Elige tu volumen: [330 ml] [500 ml]".
+// Selectores de la ficha: "Presentación: [330 ml] [500 ml]" y
+// "Unidades por caja: [12] [24]".
 //
 // Función pura (datos → datos): decide QUÉ selectores hay y a DÓNDE
 // lleva cada opción. El componente solo los pinta.
@@ -20,14 +21,25 @@ export type SelectorOption = {
 
 export type Selector = {
     slug: string;   // "volumen"
-    name: string;   // "Volumen"
+    name: string;   // "Presentación" (texto de la especificación)
     options: SelectorOption[];
 };
 
-// Atributos que NO se muestran como selector en la ficha, aunque cambien
-// dentro del grupo. "cantidad" va siempre ligada al volumen (12 × 1 L,
-// 24 × 600 ml…), así que elegir el volumen ya lleva al producto correcto.
-const HIDDEN_SELECTORS = new Set(["cantidad"]);
+// Atributos DEPENDIENTES: "cantidad" casi siempre va ligada al volumen
+// (12 × 1 L, 24 × 600 ml…). Por eso:
+//  - al elegir otro volumen no se exige la misma cantidad (si no, casi
+//    todo saldría como "cambia también otras opciones");
+//  - su selector solo ofrece las cantidades que existen para la
+//    presentación actual ("las unidades disponibles dependen de la
+//    presentación", dice la especificación) y se pinta el último.
+const DEPENDENT_ATTRIBUTES = new Set(["cantidad"]);
+
+// Nombres de la especificación ("Presentación", no "Tamaño" ni
+// "Volumen"). Los demás atributos usan su nombre de Woo.
+const SELECTOR_NAMES: Record<string, string> = {
+    volumen: "Presentación",
+    cantidad: "Unidades por caja",
+};
 
 function valueOf(attributes: ProductAttribute[], slug: string) {
     const value = attributes.find((attribute) => attribute.slug === slug)?.value;
@@ -40,15 +52,26 @@ export function productSelectors(
 ): Selector[] {
     const selectors: Selector[] = [];
 
-    for (const attribute of current.attributes) {
-        if (HIDDEN_SELECTORS.has(attribute.slug)) continue;
+    // Primero los normales y al final los dependientes
+    const attributes = [
+        ...current.attributes.filter((attribute) => !DEPENDENT_ATTRIBUTES.has(attribute.slug)),
+        ...current.attributes.filter((attribute) => DEPENDENT_ATTRIBUTES.has(attribute.slug)),
+    ];
 
+    for (const attribute of attributes) {
+        const isDependent = DEPENDENT_ATTRIBUTES.has(attribute.slug);
         const currentValue = String(attribute.value);
 
-        // Valores distintos de este atributo en el grupo, en orden de aparición
+        // Para un dependiente, solo los productos con la misma
+        // presentación (mismos atributos normales) que el actual
+        const candidates = isDependent
+            ? groupProducts.filter((item) => matchesOthers(item, current, attribute.slug))
+            : groupProducts;
+
+        // Valores distintos de este atributo, en orden de aparición
         const values = [
             ...new Set(
-                groupProducts
+                candidates
                     .map((item) => valueOf(item.attributes, attribute.slug))
                     .filter((value): value is string => value !== undefined)
             ),
@@ -58,20 +81,12 @@ export function productSelectors(
         if (values.length < 2) continue;
 
         const options = values.map((value): SelectorOption => {
-            const withValue = groupProducts.filter(
+            const withValue = candidates.filter(
                 (item) => valueOf(item.attributes, attribute.slug) === value
             );
 
-            // Mismo valor en todos los demás atributos que el producto actual
-            // (los ocultos no cuentan: no se eligen, se derivan)
-            const exact = withValue.find((item) =>
-                current.attributes.every(
-                    (other) =>
-                        other.slug === attribute.slug ||
-                        HIDDEN_SELECTORS.has(other.slug) ||
-                        valueOf(item.attributes, other.slug) === String(other.value)
-                )
-            );
+            // Mismo valor que el actual en todos los demás atributos
+            const exact = withValue.find((item) => matchesOthers(item, current, attribute.slug));
 
             const target = exact ?? withValue[0];
 
@@ -85,8 +100,28 @@ export function productSelectors(
             return { value, productSlug: target.slug, state };
         });
 
-        selectors.push({ slug: attribute.slug, name: attribute.name, options });
+        selectors.push({
+            slug: attribute.slug,
+            // "??": si no está en la tabla, el nombre de Woo
+            name: SELECTOR_NAMES[attribute.slug] ?? attribute.name,
+            options,
+        });
     }
 
     return selectors;
+}
+
+// ¿`item` coincide con `current` en todos los atributos menos `except`?
+// Los dependientes no cuentan (no se eligen a la vez: se derivan).
+function matchesOthers(
+    item: { attributes: ProductAttribute[] },
+    current: { attributes: ProductAttribute[] },
+    except: string
+): boolean {
+    return current.attributes.every(
+        (other) =>
+            other.slug === except ||
+            DEPENDENT_ATTRIBUTES.has(other.slug) ||
+            valueOf(item.attributes, other.slug) === String(other.value)
+    );
 }

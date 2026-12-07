@@ -1,8 +1,7 @@
 import BreadcrumbsSkeleton from "@/components/BreadcrumbsSkeleton";
 import page from "@/components/product/ProductPage.module.css";
 import ProductCarouselSkeleton from "@/components/skeletons/ProductCarouselSkeleton";
-import ProductHeroSkeleton from "@/components/skeletons/ProductHeroSkeleton";
-import ProductTabsSkeleton from "@/components/skeletons/ProductTabsSkeleton";
+import ProductSkeleton from "@/components/skeletons/ProductSkeleton";
 import skeleton from "@/components/skeletons/Skeleton.module.css";
 
 // ¿Por qué aquí y no dentro de [group]/[[...product]]/?
@@ -25,10 +24,9 @@ export default function Loading() {
                 <BreadcrumbsSkeleton />
             </div>
 
-            <ProductHeroSkeleton />
+            <ProductSkeleton />
 
             <div className={page.container}>
-                <ProductTabsSkeleton />
                 <ProductCarouselSkeleton />
             </div>
         </main>

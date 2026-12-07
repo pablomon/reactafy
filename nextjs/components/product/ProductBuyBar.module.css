@@ -1,0 +1,63 @@
+/* ============ Barra fija de compra (ficha) ============
+   Figma: componente "Compra ficha". Siempre visible abajo, por encima
+   de la barra de inicio del iPhone (env(safe-area-inset-bottom)). */
+
+.bar {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    /* Por debajo de la cabecera y sus paneles (30+) y del carrito (60+) */
+    z-index: 20;
+    padding-bottom: env(safe-area-inset-bottom);
+    border-top: 1px solid var(--color-border);
+    background: var(--color-background);
+}
+
+.inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-md);
+    max-width: var(--container-main);
+    margin: 0 auto;
+    padding: var(--spacing-md) var(--spacing-lg);
+}
+
+.price {
+    min-width: 0;
+}
+
+.boxPrice,
+.unitPrice {
+    margin: 0;
+    white-space: nowrap;
+}
+
+/* "$131": Título (20 bold), como pide la especificación */
+.amount {
+    composes: titulo from "@/components/ui/typography.module.css";
+    color: var(--color-text);
+}
+
+/* "por caja" y "$5.46 por botella": texto secundario */
+.per {
+    composes: texto from "@/components/ui/typography.module.css";
+    color: var(--color-muted);
+}
+
+.unitPrice {
+    composes: pequeno from "@/components/ui/typography.module.css";
+    color: var(--color-muted);
+}
+
+/* "+ Añadir" o Stepper: 160 px de ancho (especificación) */
+.purchase {
+    flex: 0 0 160px;
+}
+
+@media print {
+    .bar {
+        display: none;
+    }
+}

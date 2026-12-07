@@ -4,23 +4,29 @@ import { notFound, permanentRedirect } from "next/navigation";
 
 import styles from "@/components/product/ProductPage.module.css";
 import Breadcrumbs, { type BreadcrumbItem } from "@/components/Breadcrumbs";
-import Price from "@/components/Price";
-import AddToCartForm from "@/components/product/AddToCartForm";
+import Badge from "@/components/ui/Badge";
 import BulkPrices from "@/components/product/BulkPrices";
-import ProductImage from "@/components/product/ProductImage";
+import ProductBuyBar from "@/components/product/ProductBuyBar";
 import ProductCarousel from "@/components/product/ProductCarousel";
+import ProductDetails from "@/components/product/ProductDetails";
+import ProductImage from "@/components/product/ProductImage";
 import ProductNotes from "@/components/product/ProductNotes";
 import ProductSelectors from "@/components/product/ProductSelectors";
-import ProductTabs from "@/components/product/ProductTabs";
-import { getStore } from "@/services/storeService";
 import type { Product } from "@/types/product";
 import type { ProductPrice } from "@/types/productPrice";
-import { resolveProduct } from "@/services/productService";
+import { getAllCategories, resolveProduct } from "@/services/productService";
 import {
     getGuestProductPrices,
     getProductPrices,
 } from "@/services/pricingService";
-import { productFormat, productUnits } from "@/utils/productFormat";
+import { categoryPath } from "@/utils/categoryPath";
+import {
+    productFormat,
+    productQuantity,
+    productUnitNoun,
+    productUnits,
+} from "@/utils/productFormat";
+import { productCategoryPath } from "@/utils/productCategoryPath";
 import { productSelectors } from "@/utils/productSelectors";
 import { serializeJsonLd } from "@/utils/jsonLd";
 import { productJsonLd } from "@/utils/productJsonLd";
@@ -139,9 +145,9 @@ export default async function ProductPage(props: ProductPageProps) {
         permanentRedirect(productPath(product) + (query ? `?${query}` : ""));
     }
 
-    // Precio visible: el del usuario (con sesión) o el de invitado.
-    // Se pinta en streaming con <Price>, no se espera aquí.
-    // Una sola petición para el producto y sus upsells ("Te puede interesar").
+    // Precios del usuario (con sesión) o de invitado. No se espera aquí:
+    // la barra de compra, la tabla y los carruseles la leen en streaming.
+    // Una sola petición para el producto y sus upsells.
     const pricesPromise = getProductPrices([
         product.id,
         ...product.upsells.map((upsell) => upsell.id),
@@ -154,32 +160,43 @@ export default async function ProductPage(props: ProductPageProps) {
 
     const jsonLd = productJsonLd(product, guestPrices[product.id]);
     const format = productFormat(product);
+    const fullName = format ? `${product.title} ${format}` : product.title;
 
-    // Tienda › Marca › Producto (la marca solo si el producto la tiene).
+    // Ruta = la categoría del producto, nunca la marca (especificación):
+    // Bebidas › Agua natural › producto. La lista de categorías es la
+    // misma petición que la cabecera: Next la memoiza. Si falla, la
+    // ficha sale igual, solo con "‹ Volver" a la tienda.
+    const allCategories = await getAllCategories().catch(() => []);
+    const categories = productCategoryPath(product.categories, allCategories);
+
     const breadcrumbs: BreadcrumbItem[] = [
-        { name: "Tienda", href: "/tienda/" },
-        ...(product.brand
-            ? [{ name: product.brand.name, href: brandPath(product.brand.slug) }]
-            : []),
-        {
-            name: format ? `${product.title} ${format}` : product.title,
-            href: productPath(product),
-        },
+        ...categories.map((category, index) => ({
+            name: category.name,
+            href: categoryPath(categories.slice(0, index + 1)),
+        })),
+        { name: fullName, href: productPath(product) },
     ];
 
-    // Misma petición que el layout: Next la memoiza
-    const store = await getStore();
+    // "Volver" sin página anterior nuestra: a la categoría del producto
+    const backHref = categoryPath(categories);
 
     const units = productUnits(product);
     const selectors = productSelectors(product, product.groupProducts);
-
-    // Como en las tarjetas: la subcategoría ("Cerveza") antes que la de primer nivel
-    const category =
-        product.categories.find((item) => item.parentId !== 0) ??
-        product.categories[0];
-
     const isAlcohol = product.tags.some((tag) => tag.slug === "alcohol");
     const outOfStock = product.stock.status === "out_of_stock";
+
+    // Distintivos de la foto: arriba el de estado y debajo, con borde,
+    // las unidades de la caja. "Top ventas" llega con la API (bloque 5b).
+    const statusBadge = outOfStock ? "Agotado" : product.editorial.isNew ? "Nuevo" : null;
+
+    // Agotado: las alternativas suben justo debajo del aviso (estado 4b)
+    const alternatives = (
+        <ProductCarousel
+            title="Otros formatos y marcas"
+            products={product.upsells}
+            pricesPromise={pricesPromise}
+        />
+    );
 
     return (
         <main className={styles.page}>
@@ -191,108 +208,90 @@ export default async function ProductPage(props: ProductPageProps) {
             />
 
             <div className={styles.container}>
-                <Breadcrumbs items={breadcrumbs} />
+                <Breadcrumbs items={breadcrumbs} backHref={backHref} />
             </div>
 
-            {/* Franja azul claro: imagen, datos, selectores y compra */}
-            <section className={styles.hero}>
-                <div className={`${styles.container} ${styles.heroInner}`}>
-                    <div className={styles.media}>
-                        {units && (
-                            <span className={styles.unitsPill}>
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                                    <path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5v-9Z" strokeLinejoin="round" />
-                                    <path d="m3 7.5 9 4.5 9-4.5M12 12v9" strokeLinejoin="round" />
-                                </svg>
-                                La caja contiene {units}
-                            </span>
-                        )}
+            {/* .product: zona que se atenúa mientras llega otra
+                presentación (ver :has([data-pending]) en el CSS) */}
+            <div className={styles.product}>
+                <div className={styles.media}>
+                    {product.image ? (
+                        <ProductImage
+                            className={styles.image}
+                            src={product.image}
+                            alt={fullName}
+                        />
+                    ) : (
+                        <div className={styles.noImage} aria-hidden="true" />
+                    )}
 
-                        {product.image && (
-                            <ProductImage
-                                className={styles.image}
-                                src={product.image}
-                                alt={format ? `${product.title} ${format}` : product.title}
-                            />
-                        )}
-
-                        {product.sku && (
-                            <p className={styles.sku}>sku {product.sku}</p>
-                        )}
-                    </div>
-
-                    <div className={styles.content}>
-                        <div className={styles.info}>
-                            {category && (
-                                <p className={styles.category}>{category.name}</p>
-                            )}
-
-                            <h1 className={styles.title}>{product.title}</h1>
-
-                            {format && <p className={styles.format}>{format}</p>}
-
-                            <Price
-                                productId={product.id}
-                                pricesPromise={pricesPromise}
-                                // Precio de 1 caja: los tramos van en la tabla
-                                showFrom={false}
-                                showSaving
-                            />
-
-                            {product.brand && (
-                                <Link href={brandPath(product.brand.slug)} className={styles.brand}>
-                                    {product.brand.name}
-                                </Link>
-                            )}
+                    {(statusBadge || units) && (
+                        <div className={styles.badges}>
+                            {statusBadge && <Badge label={statusBadge} />}
+                            {units && <Badge label={`Caja de ${units}`} variant="outline" />}
                         </div>
-
-                        <ProductSelectors selectors={selectors} group={product.group} />
-
-                        <BulkPrices productId={product.id} pricesPromise={pricesPromise} />
-
-                        <div className={styles.buy}>
-                            <AddToCartForm
-                                // Otro producto = formulario nuevo (cantidad a 1)
-                                key={product.id}
-                                productId={product.id}
-                                title={product.title}
-                                image={product.image}
-                                outOfStock={outOfStock}
-                                pricesPromise={pricesPromise}
-                            />
-                        </div>
-
-                        <div className={styles.notesRow}>
-                            <ProductNotes
-                                isAlcohol={isAlcohol}
-                                minOrder={store.minOrder}
-                            />
-                        </div>
-                    </div>
+                    )}
                 </div>
-            </section>
 
-            <div className={styles.container}>
-                <ProductTabs
-                    key={product.id}
-                    attributes={product.attributes}
-                    descriptionHtml={product.description}
-                    brand={
-                        product.brand
-                            ? {
-                                name: product.brand.name,
-                                descriptionHtml: product.brand.description,
-                            }
-                            : null
-                    }
-                />
+                <div className={styles.container}>
+                    <div className={styles.info}>
+                        {product.brand && (
+                            <Link href={brandPath(product.brand.slug)} className={styles.brand}>
+                                {product.brand.name}
+                                <span aria-hidden="true"> ›</span>
+                            </Link>
+                        )}
 
-                <ProductCarousel
-                    title="Te puede interesar"
-                    products={product.upsells}
-                    pricesPromise={pricesPromise}
-                />
+                        <h1 className={styles.title}>{product.title}</h1>
+
+                        {format && <p className={styles.format}>{format}</p>}
+
+                        <ProductNotes isAlcohol={isAlcohol} />
+                    </div>
+
+                    {outOfStock && (
+                        <>
+                            {/* role="status": se anuncia al llegar a la página */}
+                            <p className={styles.soldOutNotice} role="status">
+                                Agotado por ahora en esta presentación. Tienes alternativas justo debajo.
+                            </p>
+                            {alternatives}
+                        </>
+                    )}
+
+                    <ProductSelectors selectors={selectors} group={product.group} />
+
+                    <BulkPrices productId={product.id} pricesPromise={pricesPromise} />
+
+                    <ProductDetails
+                        attributes={product.attributes}
+                        sku={product.sku}
+                        descriptionHtml={product.description}
+                        brand={
+                            product.brand
+                                ? {
+                                    name: product.brand.name,
+                                    descriptionHtml: product.brand.description,
+                                }
+                                : null
+                        }
+                    />
+
+                    {!outOfStock && alternatives}
+                </div>
             </div>
+
+            <ProductBuyBar
+                // Otro producto = barra nueva (sin estado del anterior)
+                key={product.id}
+                productId={product.id}
+                title={product.title}
+                image={product.image}
+                units={productQuantity(product)}
+                unitNoun={productUnitNoun(product)}
+                outOfStock={outOfStock}
+                pricesPromise={pricesPromise}
+            />
         </main>
     );
 }

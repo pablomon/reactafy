@@ -2,8 +2,11 @@
 
 import { Suspense, use } from "react";
 
+import { useSafePrices } from "@/components/PricedCartCard";
+import { useCartQuantity } from "@/hooks/useCartLine";
 import type { ProductPrice } from "@/types/productPrice";
 import { formatPrice } from "@/utils/formatPrice";
+import { nextTier } from "@/utils/productCardData";
 import { savingPercent, tierLabel } from "@/utils/priceTiers";
 import styles from "./Product.module.css";
 
@@ -12,37 +15,48 @@ type BulkPricesProps = {
     pricesPromise: Promise<Record<number, ProductPrice>>;
 };
 
-// Tabla "Precio por volumen" con los tramos de ADP. Lee la MISMA promesa
-// que <Price> (una sola petición). Tiene su propio <Suspense> para no
-// frenar el resto de la ficha; sin tramos no pinta nada, por eso el
-// fallback es null (no reserva hueco en productos sin tabla).
-export default function BulkPrices(props: BulkPricesProps) {
+// "Precio por cantidad" (especificación, pantalla 4, punto 6): tabla de
+// los tramos de ADP en una tarjeta con fondo suave y, debajo, cuánto
+// falta para el siguiente tramo ("Añade 13 para bajar a $120").
+//
+// Lee la MISMA promesa que la barra de compra (una sola petición). Tiene
+// su propio <Suspense> para no frenar el resto de la ficha; sin tramos no
+// pinta nada, por eso el fallback es null.
+export default function BulkPrices({ productId, pricesPromise }: BulkPricesProps) {
+    const safePrices = useSafePrices(pricesPromise);
+
     return (
         <Suspense fallback={null}>
-            <BulkPricesContent {...props} />
+            <BulkPricesContent productId={productId} pricesPromise={safePrices} />
         </Suspense>
     );
 }
 
 function BulkPricesContent({ productId, pricesPromise }: BulkPricesProps) {
     const tiers = use(pricesPromise)[productId]?.tiers ?? [];
+    // Hooks antes de cualquier return: React exige el mismo orden siempre
+    const quantityInCart = useCartQuantity(productId);
 
     if (tiers.length < 2) {
         return null;
     }
 
     const base = tiers[0].price;
+    const next = nextTier(tiers, Math.max(quantityInCart, 1));
 
     return (
-        <div className={styles.bulk}>
-            <p className={styles.bulkTitle}>Precio por volumen</p>
+        <section className={styles.bulk} aria-labelledby="bulk-prices-title">
+            {/* Título solo para lectores de pantalla: en el diseño la
+                tabla no lleva título visible, pero la sección necesita nombre */}
+            <h2 id="bulk-prices-title" className={styles.visuallyHidden}>
+                Precio por cantidad
+            </h2>
 
             <table className={styles.bulkTable}>
                 <thead>
                     <tr>
-                        <th scope="col">Cajas</th>
+                        <th scope="col">Cantidad de cajas</th>
                         <th scope="col">Precio por caja</th>
-                        <th scope="col">Ahorro</th>
                     </tr>
                 </thead>
 
@@ -52,16 +66,28 @@ function BulkPricesContent({ productId, pricesPromise }: BulkPricesProps) {
 
                         return (
                             <tr key={tier.from}>
-                                <td>{tierLabel(tier)}</td>
-                                <td>{formatPrice(tier.price)}</td>
-                                <td className={styles.bulkSaving}>
-                                    {saving > 0 ? `-${saving}%` : "—"}
+                                {/* El ahorro va en la misma celda que el
+                                    rango: se lee junto ("15–39, ahorras 8%") */}
+                                <td>
+                                    {tierLabel(tier)}
+                                    {saving > 0 && (
+                                        <span className={styles.bulkSaving}>ahorras {saving}%</span>
+                                    )}
                                 </td>
+                                <td>{formatPrice(tier.price)}</td>
                             </tr>
                         );
                     })}
                 </tbody>
             </table>
-        </div>
+
+            {next && (
+                // aria-live: al añadir cajas desde la barra, el número
+                // cambia y el lector de pantalla lo anuncia
+                <p className={styles.bulkNotice} aria-live="polite">
+                    Añade {next.from - quantityInCart} para bajar a {formatPrice(next.price)}
+                </p>
+            )}
+        </section>
     );
 }
