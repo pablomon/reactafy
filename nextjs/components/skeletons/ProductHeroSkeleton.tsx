@@ -41,10 +41,8 @@ export default function ProductHeroSkeleton() {
                     </div>
 
                     <div className={page.buy}>
-                        <div className={product.addForm}>
-                            <SkeletonPill width={130} height={38} />
-                            <SkeletonPill width={220} height={42} />
-                        </div>
+                        {/* Hueco del botón "+ Añadir al carrito" */}
+                        <SkeletonPill width={300} height={48} />
                     </div>
 
                     <div className={page.notesRow}>

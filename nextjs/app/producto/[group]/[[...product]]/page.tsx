@@ -256,7 +256,9 @@ export default async function ProductPage(props: ProductPageProps) {
                                 key={product.id}
                                 productId={product.id}
                                 title={product.title}
+                                image={product.image}
                                 outOfStock={outOfStock}
+                                pricesPromise={pricesPromise}
                             />
                         </div>
 

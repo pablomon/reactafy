@@ -150,6 +150,12 @@
     border-bottom: 1px solid #b5b5b5;
 }
 
+/* "+ Añadir al carrito" / Stepper: a lo ancho en móvil, sin pasar de
+   360 px en escritorio (la fila ocupa las dos columnas). */
+.buy > * {
+    max-width: 360px;
+}
+
 /* ============ Cambiando de producto dentro del grupo ============
    Al pulsar un chip del selector, OptionPending marca data-pending="true"
    mientras llega el producto nuevo (useLinkStatus). Con :has() la franja

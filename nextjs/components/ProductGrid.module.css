@@ -1,26 +1,21 @@
+/* Tarjetas lista (a lo ancho), como el buscador.
+   Móvil: una columna (especificación). Escritorio aún sin diseño
+   (Figma "Wireframe escritorio"): de momento 2 y 3 columnas. */
 .grid {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 27px 12px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-md);
 }
 
 @media (min-width: 768px) {
     .grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 40px 15px;
-    }
-}
-
-@media (min-width: 992px) {
-    .grid {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 50px 15px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
 
 @media (min-width: 1280px) {
     .grid {
-        grid-template-columns: repeat(5, minmax(0, 1fr));
+        grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 }
 

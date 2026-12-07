@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 
 import type { Product } from "@/types/product";
 import type { ProductPrice } from "@/types/productPrice";
-import ProductCard from "@/components/ProductCard";
+import PricedCartCard, { useSafePrices } from "@/components/PricedCartCard";
 import styles from "./Product.module.css";
 
 type ProductCarouselProps = {
@@ -51,6 +51,7 @@ export default function ProductCarousel({ title, products, pricesPromise }: Prod
     }
 
     const router = useRouter();
+    const safePrices = useSafePrices(pricesPromise);
 
     // Al pulsar una tarjeta queremos subir arriba con scroll SUAVE.
     // Si lo dejamos al <Link>, Next hace su propio scroll (instantáneo) al
@@ -112,7 +113,8 @@ export default function ProductCarousel({ title, products, pricesPromise }: Prod
                 <ul ref={trackRef} className={styles.carouselTrack} onClickCapture={handleClickCapture}>
                     {products.map((product) => (
                         <li key={product.id} className={styles.carouselItem}>
-                            <ProductCard product={product} pricesPromise={pricesPromise} />
+                            {/* La mini tarjeta de los carruseles de la home */}
+                            <PricedCartCard product={product} pricesPromise={safePrices} variant="mini" />
                         </li>
                     ))}
                 </ul>

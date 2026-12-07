@@ -114,85 +114,6 @@
     font-weight: 700;
 }
 
-/* ============ Cantidad + añadir ============ */
-.addForm {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--spacing-lg);
-}
-
-.quantity {
-    display: inline-flex;
-    align-items: center;
-    padding: 4px 18px;
-    border-radius: 9990px;
-    background: var(--color-background);
-}
-
-.quantityButton {
-    padding: 0 4px;
-    border: 0;
-    background: none;
-    color: var(--color-main);
-    font: inherit;
-    font-size: var(--text-lg);
-    cursor: pointer;
-}
-
-.quantityButton:disabled {
-    opacity: 0.3;
-    cursor: default;
-}
-
-.quantityInput {
-    width: 40px;
-    margin: 0 var(--spacing-xs);
-    border: 0;
-    background: none;
-    color: var(--color-main);
-    font: inherit;
-    text-align: center;
-    -moz-appearance: textfield;
-}
-
-.quantityInput::-webkit-outer-spin-button,
-.quantityInput::-webkit-inner-spin-button {
-    -webkit-appearance: none;
-    margin: 0;
-}
-
-.addButton {
-    min-width: 220px;
-    padding: 8px 40px;
-    border: 0;
-    border-radius: 9990px;
-    background: var(--color-accent);
-    color: #fff;
-    font: inherit;
-    cursor: pointer;
-    transition: opacity 0.15s ease;
-}
-
-.addButton:disabled {
-    opacity: 0.5;
-    cursor: default;
-}
-
-.addButton[data-state="error"] {
-    background: #d63638;
-}
-
-.srOnly {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
-}
-
 /* ============ Avisos ============ */
 .notes {
     display: flex;
@@ -315,8 +236,8 @@
 .carouselTrack {
     display: grid;
     grid-auto-flow: column;
-    /* 2 tarjetas en móvil, 3 en tablet, 4 en escritorio */
-    grid-auto-columns: calc((100% - 12px) / 2);
+    /* Mini tarjetas de 150 px, como los carruseles de la home */
+    grid-auto-columns: 150px;
     gap: 12px;
     margin: 0;
     padding: 0 0 var(--spacing-sm);
@@ -331,18 +252,6 @@
     display: none;
 }
 
-@media (min-width: 768px) {
-    .carouselTrack {
-        grid-auto-columns: calc((100% - 2 * 15px) / 3);
-        gap: 15px;
-    }
-}
-
-@media (min-width: 992px) {
-    .carouselTrack {
-        grid-auto-columns: calc((100% - 3 * 15px) / 4);
-    }
-}
 
 .carouselItem {
     scroll-snap-align: start;

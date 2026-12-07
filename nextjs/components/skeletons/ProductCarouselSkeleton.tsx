@@ -2,8 +2,8 @@ import product from "@/components/product/Product.module.css";
 import SkeletonCards from "./SkeletonCards";
 import SkeletonText from "./SkeletonText";
 
-// "Te puede interesar": el título y la misma pista del carrusel, así las
-// tarjetas vacías tienen el ancho de las reales (2 / 3 / 4 por fila).
+// "Te puede interesar": el título y la misma pista del carrusel, con
+// mini tarjetas vacías de 150 px como las reales.
 export default function ProductCarouselSkeleton() {
     return (
         <section className={product.carousel} aria-hidden="true">
@@ -12,7 +12,7 @@ export default function ProductCarouselSkeleton() {
             </p>
 
             <div className={product.carouselTrack}>
-                <SkeletonCards count={4} />
+                <SkeletonCards count={4} variant="mini" />
             </div>
         </section>
     );

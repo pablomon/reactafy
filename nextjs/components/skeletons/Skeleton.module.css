@@ -46,8 +46,54 @@
     margin-bottom: var(--spacing-2xl);
 }
 
+/* Marco de la tarjeta: el mismo borde que las reales (ui/card) */
+.skeletonCard {
+    display: flex;
+    min-width: 0;
+    background: var(--color-surface);   /* como las tarjetas reales, sin borde */
+}
+
+/* Dentro de la tarjeta azul, el brillo va al revés (blanco con un toque
+   azul); con el degradado normal los bloques no se verían. */
+.skeletonCard .block {
+    background-image: linear-gradient(
+        90deg,
+        var(--color-background) 25%,
+        var(--color-surface) 50%,
+        var(--color-background) 75%
+    );
+}
+
+/* Tarjeta lista: imagen a la izquierda, información a la derecha */
+.skeletonList {
+    align-items: center;
+    gap: var(--spacing-md);
+    padding: var(--spacing-md);
+    border-radius: var(--radius-md);
+}
+
+.listImage {
+    flex: 0 0 124px;
+    height: 140px;
+    border-radius: var(--radius-sm);
+}
+
+.skeletonInfo {
+    flex: 1;
+    min-width: 0;
+}
+
+/* Mini tarjeta: columna de 150 px */
+.skeletonMini {
+    flex-direction: column;
+    width: 150px;
+    padding: var(--spacing-sm);
+    border-radius: var(--radius-sm);
+}
+
 .cardImage {
     aspect-ratio: 1 / 1;
+    border-radius: var(--radius-sm);
 }
 
 .cardLine {
@@ -57,6 +103,19 @@
 
 .cardLineShort {
     width: 55%;
+}
+
+.cardPrice {
+    width: 40%;
+    height: 20px;
+    margin-top: var(--spacing-sm);
+}
+
+/* Hueco del botón "+ Añadir" (44 px, como el Stepper) */
+.cardButton {
+    height: 44px;
+    margin-top: var(--spacing-sm);
+    border-radius: var(--radius-sm);
 }
 
 /* ---------- Piezas genéricas ---------- */

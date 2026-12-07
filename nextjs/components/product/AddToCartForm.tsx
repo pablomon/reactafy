@@ -1,112 +1,92 @@
 "use client";
 
-import { useContext, useState } from "react";
+import { Suspense, use } from "react";
 
-import { CartContext } from "@/app/context/CartContext";
-import styles from "./Product.module.css";
+import Button from "@/components/ui/Button";
+import { CardPurchase } from "@/components/ui/card/CardParts";
+import { useSafePrices } from "@/components/PricedCartCard";
+import { useCartLine } from "@/hooks/useCartLine";
+import type { ProductPrice } from "@/types/productPrice";
 
 type AddToCartFormProps = {
     productId: number;
     title: string;
+    image: string;
     outOfStock: boolean;
+    // Para la línea provisional del carrito (añadido optimista)
+    pricesPromise: Promise<Record<number, ProductPrice>>;
 };
 
-type AddState = "idle" | "adding" | "added" | "error";
+type BuyControlProps = {
+    productId: number;
+    title: string;
+    image: string;
+    price?: ProductPrice;
+};
 
-const MAX_QUANTITY = 99;
+// Añadir desde la ficha: el mismo patrón que las tarjetas. "+ Añadir"
+// y, ya en el carrito, el Stepper con la cantidad REAL del carrito
+// (antes se elegía una cantidad aparte y no se veía lo que ya tenías).
+// Aquí el número se puede escribir, como en el carrito.
+// La barra fija de abajo de la especificación llega con el bloque 5.
+export default function AddToCartForm({ productId, title, image, outOfStock, pricesPromise }: AddToCartFormProps) {
+    const safePrices = useSafePrices(pricesPromise);
 
-// Selector de cantidad (− 1 +) y "Añadir al carrito".
-export default function AddToCartForm({ productId, title, outOfStock }: AddToCartFormProps) {
-    const { addItem } = useContext(CartContext);
-
-    // Lo que se escribe en el input (puede estar vacío mientras se teclea)
-    const [draft, setDraft] = useState("1");
-    const [addState, setAddState] = useState<AddState>("idle");
-
-    // Cantidad válida derivada del borrador: entre 1 y 99
-    const quantity = Math.min(MAX_QUANTITY, Math.max(1, Number(draft) || 1));
-
-    function change(delta: number) {
-        setDraft(String(Math.min(MAX_QUANTITY, Math.max(1, quantity + delta))));
+    // Agotado: botón desactivado. (La especificación pide "Avisarme
+    // cuando vuelva"; llega con el bloque 5.)
+    if (outOfStock) {
+        return (
+            <Button disabled fullWidth>
+                Agotado
+            </Button>
+        );
     }
 
-    async function handleSubmit(event: React.FormEvent) {
-        event.preventDefault();
-
-        if (addState === "adding" || outOfStock) return;
-
-        setAddState("adding");
-
-        try {
-            await addItem(productId, quantity);
-            setAddState("added");
-        } catch {
-            setAddState("error");
-        }
-
-        setTimeout(() => setAddState("idle"), 2000);
-    }
-
-    const label = outOfStock
-        ? "Agotado"
-        : {
-            idle: "Añadir al carrito",
-            adding: "Añadiendo…",
-            added: "Añadido ✓",
-            error: "Error, inténtalo de nuevo",
-        }[addState];
+    const product = { productId, title, image };
 
     return (
-        <form className={styles.addForm} onSubmit={handleSubmit}>
-            <div className={styles.quantity}>
-                <button
-                    type="button"
-                    className={styles.quantityButton}
-                    onClick={() => change(-1)}
-                    disabled={quantity <= 1 || outOfStock}
-                    aria-label="Quitar una unidad"
-                >
-                    −
-                </button>
+        // Mientras llegan los precios ya se puede añadir; el precio solo
+        // hace falta para la línea provisional del carrito.
+        <Suspense fallback={<BuyControl {...product} />}>
+            {/* ↑ {...product}: "spread", pasa cada campo como una prop */}
+            <BuyControlWithPrice {...product} pricesPromise={safePrices} />
+        </Suspense>
+    );
+}
 
-                <input
-                    className={styles.quantityInput}
-                    type="number"
-                    inputMode="numeric"
-                    min={1}
-                    max={MAX_QUANTITY}
-                    value={draft}
-                    onChange={(event) => setDraft(event.target.value)}
-                    // Al salir del campo, se corrige a un valor válido
-                    onBlur={() => setDraft(String(quantity))}
-                    disabled={outOfStock}
-                    aria-label={`Cantidad de ${title}`}
-                />
+function BuyControlWithPrice(props: Omit<BuyControlProps, "price"> & {
+    pricesPromise: Promise<Record<number, ProductPrice>>;
+}) {
+    // ↑ Omit<T, "price">: el tipo T sin la prop price.
+    const prices = use(props.pricesPromise);
 
-                <button
-                    type="button"
-                    className={styles.quantityButton}
-                    onClick={() => change(1)}
-                    disabled={quantity >= MAX_QUANTITY || outOfStock}
-                    aria-label="Añadir una unidad"
-                >
-                    +
-                </button>
-            </div>
+    return (
+        <BuyControl
+            productId={props.productId}
+            title={props.title}
+            image={props.image}
+            price={prices[props.productId]}
+        />
+    );
+}
 
-            <button
-                type="submit"
-                className={styles.addButton}
-                data-state={addState}
-                disabled={outOfStock || addState === "adding"}
-            >
-                {label}
-            </button>
+function BuyControl({ productId, title, image, price }: BuyControlProps) {
+    // El mismo hook que las tarjetas: busca la línea en el carrito y
+    // sabe añadir (optimista) o cambiar la cantidad.
+    const { quantity, changeQuantity } = useCartLine({ id: productId, title, image }, price);
 
-            {/* Anuncia el resultado a los lectores de pantalla */}
-            <span className={styles.srOnly} role="status">
-                {addState === "added" ? `${title} añadido al carrito` : ""}
-            </span>
-        </form>
+    return (
+        <CardPurchase
+            quantity={quantity}
+            onQuantityChange={changeQuantity}
+            addLabel="+ Añadir al carrito"
+            addQuantity={1}
+            soldOut={false}
+            name={title}
+            size="large"
+            editable
+            // Fondo blanco: sin línea el Stepper no se vería como control
+            bordered
+        />
     );
 }
