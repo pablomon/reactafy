@@ -35,6 +35,10 @@
 .slide {
     flex: 0 0 calc(100% - var(--spacing-xl));
     scroll-snap-align: start;
+    /* Un deslizamiento rápido avanza UN banner, no varios. Sin esto, el
+       impulso del dedo puede pasar de largo el siguiente y quedarse en el
+       de después (el imán solo frena donde termina la inercia). */
+    scroll-snap-stop: always;
     aspect-ratio: var(--ratio-mobile);
     overflow: hidden;
     border-radius: var(--radius-md);
