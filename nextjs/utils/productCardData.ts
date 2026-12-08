@@ -119,15 +119,17 @@ export function toCardData(
         data.showFrom = true;
         data.price = formatPrice(price.fromPrice);
 
+        // Mismo formato que las líneas del carrito: "($16.21 por botella)"
+        // (armonización con el carrito, Pablo 2026-12-08)
         const boxText = `1 caja ${formatPrice(price.price)}`;
         data.unitPrice = units
-            ? `${boxText} · ${formatPrice(unitPrice(price.price, units))}/${noun}`
+            ? `${boxText} (${formatPrice(unitPrice(price.price, units))} por ${noun})`
             : boxText;
     } else {
         data.price = formatPrice(currentPrice);
 
         if (units) {
-            data.unitPrice = `${formatPrice(unitPrice(currentPrice, units))}/${noun}`;
+            data.unitPrice = `(${formatPrice(unitPrice(currentPrice, units))} por ${noun})`;
         }
     }
 

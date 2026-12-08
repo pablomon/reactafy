@@ -101,7 +101,7 @@ export function productUnits(product: Product): string {
 }
 
 // Nombre de UNA unidad de la caja: "botella", "lata"… Para el precio
-// por unidad de las tarjetas ("$16.21/botella").
+// por unidad de las tarjetas ("($16.21 por botella)").
 export function productUnitNoun(product: Product): string {
     if (product.unitNoun) {
         return product.unitNoun.one;

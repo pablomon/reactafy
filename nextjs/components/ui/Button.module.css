@@ -38,7 +38,9 @@
 .small {
     composes: etiqueta from "./typography.module.css";
     padding: var(--spacing-sm) var(--spacing-md);
-    border-radius: var(--radius-sm);
+    /* Pastilla, como el Stepper de las tarjetas que lo sustituye al
+       añadir (armonización con el carrito, Pablo 2026-12-08) */
+    border-radius: var(--radius-pill);
 }
 
 /* ---- Variantes ---- */

@@ -5,6 +5,7 @@ import { useContext, useEffect, useRef, useState } from "react";
 
 import type { CartLine } from "@/types/cart";
 import { CartContext } from "@/app/context/CartContext";
+import NoticeChip from "@/components/ui/NoticeChip";
 import Stepper from "@/components/ui/Stepper";
 import TrashIcon from "@/components/ui/TrashIcon";
 import { useClientPrices } from "@/hooks/useClientPrices";
@@ -150,14 +151,9 @@ export default function CartLines({ titleId }: CartLinesProps) {
         return (
             <div className={styles.lineNotices}>
                 {notices.map(({ text, oneLine }) => (
-                    // Chip con icono de etiqueta (maqueta de Pablo, 2026-12-08)
-                    <p
-                        key={text}
-                        className={oneLine ? `${styles.lineNotice} ${styles.oneLine}` : styles.lineNotice}
-                    >
-                        <TagIcon />
-                        {text}
-                    </p>
+                    // Chip con icono de etiqueta (maqueta de Pablo, 2026-12-08),
+                    // compartido con las tarjetas y la ficha
+                    <NoticeChip key={text} text={text} oneLine={oneLine} />
                 ))}
             </div>
         );
@@ -290,18 +286,3 @@ export default function CartLines({ titleId }: CartLinesProps) {
     );
 }
 
-// Icono de etiqueta de precio para los avisos de la línea. Decorativo:
-// el texto del aviso ya lo dice todo (aria-hidden).
-function TagIcon() {
-    return (
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path
-                d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9-9-9z"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinejoin="round"
-            />
-            <circle cx="8" cy="8" r="1.5" fill="currentColor" />
-        </svg>
-    );
-}

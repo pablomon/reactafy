@@ -1,0 +1,28 @@
+/* ============ Chip de aviso ============
+   Fondo azul suave, texto azul e icono de etiqueta. Nació en las
+   líneas del carrito (maqueta de Pablo, 2026-12-08) y se comparte con
+   las tarjetas y la ficha para que un aviso se vea igual en toda la web.
+   Etiqueta: 12 semibold. */
+
+.chip {
+    margin: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: var(--spacing-xs) 10px;
+    border-radius: var(--radius-pill);
+    background: var(--color-surface);
+    color: var(--color-accent);
+    font-size: var(--text-xs);
+    font-weight: 600;
+}
+
+/* El icono no se encoge aunque el texto ocupe dos líneas */
+.chip svg {
+    flex-shrink: 0;
+}
+
+/* Avisos cortos (el del tramo): en una sola línea */
+.oneLine {
+    white-space: nowrap;
+}

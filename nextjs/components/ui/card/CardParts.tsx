@@ -109,6 +109,9 @@ type CardPurchaseProps = {
     size?: "small" | "large";
     editable?: boolean;
     bordered?: boolean;          // Stepper con línea (la ficha, fondo blanco)
+    // Stepper con relleno azul suave: para tarjetas sobre fondo blanco,
+    // como las líneas del carrito. Sobre fondo azul va en blanco (false).
+    filled?: boolean;
 };
 
 export function CardPurchase({
@@ -121,6 +124,7 @@ export function CardPurchase({
     size = "small",
     editable = false,
     bordered = false,
+    filled = false,
 }: CardPurchaseProps) {
     const addButtonRef = useRef<HTMLButtonElement>(null);
     const increaseButtonRef = useRef<HTMLButtonElement>(null);
@@ -173,6 +177,9 @@ export function CardPurchase({
                 increaseRef={increaseButtonRef}
                 editable={editable}
                 bordered={bordered}
+                filled={filled}
+                // Pastilla en todas partes, como en el carrito (Pablo, 2026-12-08)
+                large
                 fullWidth
             />
         );
