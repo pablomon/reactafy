@@ -1,8 +1,18 @@
-/* Páginas de acceso: login, registro, recuperar y nueva contraseña.
-   Una tarjeta centrada; los campos usan components/forms/Form.module.css */
+/* ============ Páginas de acceso ============
+   Login, registro, recuperar y nueva contraseña.
+   Figma "20 · Acceso" y "21 · Recuperar contraseña": sin tarjeta ni
+   borde, título grande a la izquierda y el formulario a todo el ancho.
+   Los campos son los de components/ui (TextField, PasswordField). */
+
 .page {
-    padding: var(--spacing-2xl) var(--spacing-md) 76px;
-    color: var(--color-main);
+    padding: var(--spacing-lg-xl) var(--spacing-lg-xl) 76px;
+    color: var(--color-text);
+}
+
+/* En pantallas anchas el formulario no se estira: 440 px centrado */
+.column {
+    max-width: 440px;
+    margin: 0 auto;
 }
 
 @media (min-width: 992px) {
@@ -11,42 +21,61 @@
     }
 }
 
-.card {
-    max-width: 440px;
-    margin: 0 auto;
-    padding: var(--spacing-xl);
-    border: 1px solid #e3e8f2;
-    border-radius: var(--radius-xl);
-    background: var(--color-background);
-}
-
-@media (min-width: 576px) {
-    .card {
-        padding: var(--spacing-2xl);
-    }
+/* "‹ Volver" encima del título (Figma 21) */
+.back {
+    composes: etiqueta from "@/components/ui/typography.module.css";
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin: calc(var(--spacing-md) * -1) 0 var(--spacing-xs);
+    color: var(--color-text);
+    text-decoration: none;
 }
 
 .title {
-    margin: 0 0 var(--spacing-sm);
-    font-size: var(--text-2xl);
-    line-height: var(--line-height-2xl);
+    composes: display from "@/components/ui/typography.module.css";
+    margin: 0 0 var(--spacing-lg-xl);
 }
 
 .intro {
-    margin: 0 0 var(--spacing-xl);
+    composes: texto from "@/components/ui/typography.module.css";
+    margin: calc(var(--spacing-md) * -1) 0 var(--spacing-lg-xl);
     color: var(--color-muted);
-    font-size: var(--text-sm);
 }
 
-/* Enlaces bajo el formulario ("¿Has olvidado tu contraseña?") */
+/* Formulario: una columna, 16 px entre campos */
+.form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+}
+
+/* "¿Olvidaste tu contraseña?": a la izquierda, bajo la contraseña */
+.aside {
+    composes: etiqueta from "@/components/ui/typography.module.css";
+    margin: 0;
+}
+
+.aside a {
+    display: inline-flex;
+    align-items: center;
+    /* Zona táctil de 44 px sin separar más el botón */
+    min-height: 44px;
+    margin: -12px 0;
+    color: var(--color-text);
+}
+
+/* Enlaces bajo el formulario ("¿Primera vez?…", "¿Ya tienes cuenta?") */
 .links {
+    composes: texto from "@/components/ui/typography.module.css";
     display: flex;
     flex-direction: column;
     gap: var(--spacing-sm);
-    margin: var(--spacing-xl) 0 0;
-    padding-top: var(--spacing-lg);
-    border-top: 1px solid #e3e8f2;
-    font-size: var(--text-sm);
+    margin-top: var(--spacing-xl);
+}
+
+.links p {
+    margin: 0;
 }
 
 .links a,
@@ -55,27 +84,29 @@
     font-weight: 700;
 }
 
-/* Enlace pequeño junto a un campo ("¿Has olvidado…?") */
-.aside {
-    grid-column: 1 / -1;
-    margin: -6px 0 0;
-    font-size: var(--text-xs);
-    text-align: right;
+/* "o crea tu cuenta ahora": segunda opción, en pequeño */
+.secondary {
+    composes: pequeno from "@/components/ui/typography.module.css";
+    color: var(--color-muted);
 }
 
-.aside a {
-    color: var(--color-accent);
+/* Bloque informativo del cliente nuevo: azul suave sin borde, como los
+   bloques informativos de la home (armonización con el carrito) */
+.newCustomer {
+    padding: var(--spacing-md);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
 }
 
-/* Error general del formulario */
+/* Error general del formulario. Los colores de error los definen los
+   diseñadores; de momento, los mismos que ya había. */
 .alert {
-    grid-column: 1 / -1;
+    composes: texto from "@/components/ui/typography.module.css";
     margin: 0;
     padding: 10px 14px;
-    border-radius: var(--radius-lg);
+    border-radius: var(--radius-sm);
     background: #fdecec;
     color: #b42323;
-    font-size: var(--text-sm);
     /* Se vuelve a montar en cada intento fallido, así que la animación
        se repite: refuerza que ha llegado una respuesta nueva */
     animation: alert-in 200ms ease-out;
@@ -97,9 +128,9 @@
 
 /* Mensaje final ("te hemos enviado un enlace") */
 .done {
-    margin: 0 0 var(--spacing-lg);
-    padding: 12px 16px;
-    border-radius: var(--radius-lg);
+    composes: texto from "@/components/ui/typography.module.css";
+    margin: 0 0 var(--spacing-md);
+    padding: var(--spacing-md);
+    border-radius: var(--radius-md);
     background: var(--color-surface);
-    font-size: var(--text-sm);
 }

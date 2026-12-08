@@ -17,10 +17,10 @@ test.describe("Login y logout", () => {
         await page.goto("/login/");
         await fillLogin(page, env.userEmail, "esta-no-es-la-clave");
 
-        await expect(page.getByRole("alert")).toHaveText("El email o la contraseña no son correctos.");
+        await expect(page.getByRole("alert")).toHaveText("El correo o la contraseña no son correctos.");
         await expect(page).toHaveURL(/\/login\//);
         // El email se conserva; la contraseña no
-        await expect(page.getByLabel("Email")).toHaveValue(env.userEmail);
+        await expect(page.getByLabel("Correo electrónico")).toHaveValue(env.userEmail);
         await expect(page.getByLabel("Contraseña")).toHaveValue("");
         await expect(loginLink(page)).toBeVisible();
     });
@@ -29,12 +29,12 @@ test.describe("Login y logout", () => {
         await page.goto("/login/");
         await fillLogin(page, "no-existe-nadie-asi@example.com", "loquesea123");
 
-        await expect(page.getByRole("alert")).toHaveText("El email o la contraseña no son correctos.");
+        await expect(page.getByRole("alert")).toHaveText("El correo o la contraseña no son correctos.");
     });
 
     test("campos vacíos: avisa sin enviar", async ({ page }) => {
         await page.goto("/login/");
-        await page.getByRole("button", { name: "Iniciar sesión" }).click();
+        await page.getByRole("button", { name: "Entrar" }).click();
 
         await expect(page.getByText("Escribe tu email.")).toBeVisible();
         await expect(page.getByText("Escribe tu contraseña.")).toBeVisible();

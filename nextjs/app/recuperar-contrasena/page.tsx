@@ -1,22 +1,23 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 
-import AuthCard from "@/components/auth/AuthCard";
+import AuthLayout from "@/components/auth/AuthLayout";
 import ForgotPasswordForm from "@/components/auth/ForgotPasswordForm";
 
 export const metadata: Metadata = {
-    title: "Recuperar contraseña",
+    title: "Recupera tu contraseña",
     robots: { index: false, follow: false },
 };
 
+// Figma "21 · Recuperar contraseña". Sirve también a quien nunca creó
+// contraseña (la cuenta se creó con su primer pedido).
 export default function ForgotPasswordPage() {
     return (
-        <AuthCard
+        <AuthLayout
             title="Recupera tu contraseña"
-            intro="Escribe el email de tu cuenta y te enviaremos un enlace para elegir una contraseña nueva."
-            links={<Link href="/login/">Volver a iniciar sesión</Link>}
+            intro="Te enviamos un enlace para crear una contraseña nueva."
+            back={{ href: "/login/", label: "Volver" }}
         >
             <ForgotPasswordForm />
-        </AuthCard>
+        </AuthLayout>
     );
 }

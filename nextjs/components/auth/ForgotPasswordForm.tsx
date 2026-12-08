@@ -2,9 +2,8 @@
 
 import { useActionState } from "react";
 
-import FormField from "@/components/forms/FormField";
 import SubmitButton from "@/components/forms/SubmitButton";
-import form from "@/components/forms/Form.module.css";
+import TextField from "@/components/ui/TextField";
 import { forgotPassword, type AuthFormState } from "@/services/authActions";
 import styles from "./Auth.module.css";
 import { visibleErrors } from "./visibleErrors";
@@ -21,16 +20,19 @@ export default function ForgotPasswordForm() {
     const errors = visibleErrors(state, isPending);
 
     return (
-        <form action={formAction} className={`${form.form} ${form.stack}`} noValidate>
+        <form action={formAction} className={styles.form} noValidate>
             {errors.message && (
                 <p role="alert" className={styles.alert}>{errors.message}</p>
             )}
 
-            <FormField
-                label="Email"
+            <TextField
+                label="Correo electrónico"
                 name="email"
                 type="email"
                 autoComplete="email"
+                autoCapitalize="none"
+                spellCheck={false}
+                placeholder="compras@tunegocio.mx"
                 defaultValue={state.values?.email}
                 error={errors.fields.email}
                 required

@@ -13,7 +13,7 @@ import {
 // Cada ejecución crea una cuenta nueva en staging (E2E_NEW_EMAIL).
 
 async function fillRegister(page: import("@playwright/test").Page, email: string, password: string, confirm = password) {
-    await page.getByLabel("Email").fill(email);
+    await page.getByLabel("Correo electrónico").fill(email);
     await page.getByLabel("Contraseña", { exact: true }).fill(password);
     await page.getByLabel("Repite la contraseña").fill(confirm);
     await page.getByRole("button", { name: "Crear cuenta" }).click();
@@ -54,7 +54,7 @@ test.describe.serial("registro de una cuenta nueva", () => {
         await page.goto("/registro/");
         await fillRegister(page, email, NEW_ACCOUNT_PASSWORD);
 
-        await expect(page.getByLabel("Email")).toHaveAttribute("aria-invalid", "true");
+        await expect(page.getByLabel("Correo electrónico")).toHaveAttribute("aria-invalid", "true");
         await expect(page).toHaveURL(/\/registro\//);
         await expect(accountLink(page)).toHaveCount(0);
     });

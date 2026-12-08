@@ -58,9 +58,9 @@ export async function expectCartCount(page: Page, count: number) {
 // ---------- Sesión ----------
 
 export async function fillLogin(page: Page, email: string, password: string) {
-    await page.getByLabel("Email").fill(email);
+    await page.getByLabel("Correo electrónico").fill(email);
     await page.getByLabel("Contraseña").fill(password);
-    await page.getByRole("button", { name: "Iniciar sesión" }).click();
+    await page.getByRole("button", { name: "Entrar" }).click();
 }
 
 // Login por la interfaz. Termina cuando la cabecera ya sabe quién es.

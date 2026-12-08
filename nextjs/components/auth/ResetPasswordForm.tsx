@@ -3,9 +3,8 @@
 import Link from "next/link";
 import { useActionState } from "react";
 
-import FormField from "@/components/forms/FormField";
 import SubmitButton from "@/components/forms/SubmitButton";
-import form from "@/components/forms/Form.module.css";
+import PasswordField from "@/components/ui/PasswordField";
 import { resetPassword, type AuthFormState } from "@/services/authActions";
 import styles from "./Auth.module.css";
 import { visibleErrors } from "./visibleErrors";
@@ -31,7 +30,7 @@ export default function ResetPasswordForm({ resetKey, login }: ResetPasswordForm
         return (
             <div role="status">
                 <p className={styles.done}>{state.message}</p>
-                <Link href="/login/" className={styles.inlineLink}>Iniciar sesión</Link>
+                <Link href="/login/" className={styles.inlineLink}>Entrar</Link>
             </div>
         );
     }
@@ -40,32 +39,30 @@ export default function ResetPasswordForm({ resetKey, login }: ResetPasswordForm
     const errors = visibleErrors(state, isPending);
 
     return (
-        <form action={formAction} className={`${form.form} ${form.stack}`} noValidate>
+        <form action={formAction} className={styles.form} noValidate>
             {errors.message && (
                 <p role="alert" className={styles.alert}>
                     {errors.message}{" "}
                     {state.invalidLink && (
                         <Link href="/recuperar-contrasena/" className={styles.inlineLink}>
-                            Solicitar un enlace nuevo
+                            Pedir un enlace nuevo
                         </Link>
                     )}
                 </p>
             )}
 
-            <FormField
+            <PasswordField
                 label="Contraseña nueva"
                 name="password"
-                type="password"
                 autoComplete="new-password"
                 help="Mínimo 8 caracteres, sin acentos, eñes ni emojis."
                 error={errors.fields.password}
                 required
             />
 
-            <FormField
+            <PasswordField
                 label="Repite la contraseña"
                 name="confirm"
-                type="password"
                 autoComplete="new-password"
                 error={errors.fields.confirm}
                 required

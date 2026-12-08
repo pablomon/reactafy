@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { useActionState } from "react";
 
-import FormField from "@/components/forms/FormField";
 import SubmitButton from "@/components/forms/SubmitButton";
-import form from "@/components/forms/Form.module.css";
+import PasswordField from "@/components/ui/PasswordField";
+import TextField from "@/components/ui/TextField";
 import { register, type AuthFormState } from "@/services/authActions";
 import styles from "./Auth.module.css";
 import { visibleErrors } from "./visibleErrors";
@@ -24,7 +24,7 @@ export default function RegisterForm({ next }: { next: string }) {
             <div role="status">
                 <p className={styles.done}>{state.message}</p>
                 <Link href={`/login/?next=${encodeURIComponent(next)}`} className={styles.inlineLink}>
-                    Iniciar sesión
+                    Entrar
                 </Link>
             </div>
         );
@@ -34,37 +34,38 @@ export default function RegisterForm({ next }: { next: string }) {
     const errors = visibleErrors(state, isPending);
 
     return (
-        <form action={formAction} className={`${form.form} ${form.stack}`} noValidate>
+        <form action={formAction} className={styles.form} noValidate>
             <input type="hidden" name="next" value={next} />
 
             {errors.message && (
                 <p role="alert" className={styles.alert}>{errors.message}</p>
             )}
 
-            <FormField
-                label="Email"
+            <TextField
+                label="Correo electrónico"
                 name="email"
                 type="email"
                 autoComplete="email"
+                autoCapitalize="none"
+                spellCheck={false}
+                placeholder="compras@tunegocio.mx"
                 defaultValue={state.values?.email}
                 error={errors.fields.email}
                 required
             />
 
-            <FormField
+            <PasswordField
                 label="Contraseña"
                 name="password"
-                type="password"
                 autoComplete="new-password"
                 help={PASSWORD_HELP}
                 error={errors.fields.password}
                 required
             />
 
-            <FormField
+            <PasswordField
                 label="Repite la contraseña"
                 name="confirm"
-                type="password"
                 autoComplete="new-password"
                 error={errors.fields.confirm}
                 required

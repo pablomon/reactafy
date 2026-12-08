@@ -2,7 +2,7 @@
 
 import { useFormStatus } from "react-dom";
 
-import form from "./Form.module.css";
+import Button from "@/components/ui/Button";
 
 type SubmitButtonProps = {
     children: string;       // "Guardar"
@@ -16,17 +16,16 @@ type SubmitButtonProps = {
 // Botón de envío que se desactiva mientras la Server Action trabaja.
 // useFormStatus solo funciona DENTRO del <form>: por eso es su propio
 // componente.
+//
+// Por fuera es el botón principal de components/ui (pastilla azul),
+// igual que el resto de la web desde el bloque 7.
 export default function SubmitButton({ children, pendingText, wide, busy }: SubmitButtonProps) {
     const { pending: sending } = useFormStatus();
     const pending = sending || busy;
 
     return (
-        <button
-            type="submit"
-            className={wide ? `${form.submit} ${form.submitWide}` : form.submit}
-            disabled={pending}
-        >
+        <Button type="submit" disabled={pending} fullWidth={wide}>
             {pending ? pendingText : children}
-        </button>
+        </Button>
     );
 }
