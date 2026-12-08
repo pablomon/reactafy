@@ -227,11 +227,12 @@ export default function CartLines({ titleId }: CartLinesProps) {
                                 <p className={styles.lineName}>{line.name}</p>
                                 <p className={styles.lineMeta}>{describe(line)}</p>
 
-                                {/* Promoción y siguiente tramo (el texto del
-                                    tramo es el mismo que en las tarjetas) */}
-                                {renderNotices(line)}
-
                                 {renderActions(line)}
+
+                                {/* Promoción y siguiente tramo, debajo del
+                                    Stepper (Pablo): responden a la cantidad y
+                                    se leen justo después de tocar + o −. */}
+                                {renderNotices(line)}
                             </div>
                         </li>
                     ))}
