@@ -110,10 +110,12 @@ export default function CartLines({ titleId }: CartLinesProps) {
             return null;
         }
 
-        const notices: string[] = [];
+        // `oneLine`: el aviso de tramo es corto y va en una sola línea
+        // (maqueta de Pablo); el de la promo es largo y puede partirse.
+        const notices: { text: string; oneLine: boolean }[] = [];
 
         if (line.promo) {
-            notices.push(cartPromoText(line.promo, line.quantity));
+            notices.push({ text: cartPromoText(line.promo, line.quantity), oneLine: false });
         }
 
         // Tramos: solo cuando ya han llegado los precios
@@ -121,7 +123,7 @@ export default function CartLines({ titleId }: CartLinesProps) {
         const tierNotice = tiers ? nextTierNotice(tiers, line.quantity) : null;
 
         if (tierNotice) {
-            notices.push(tierNotice);
+            notices.push({ text: tierNotice, oneLine: true });
         }
 
         if (notices.length === 0) {
@@ -130,9 +132,12 @@ export default function CartLines({ titleId }: CartLinesProps) {
 
         return (
             <div className={styles.lineNotices}>
-                {notices.map((text) => (
+                {notices.map(({ text, oneLine }) => (
                     // Chip con icono de etiqueta (maqueta de Pablo, 2026-12-08)
-                    <p key={text} className={styles.lineNotice}>
+                    <p
+                        key={text}
+                        className={oneLine ? `${styles.lineNotice} ${styles.oneLine}` : styles.lineNotice}
+                    >
                         <TagIcon />
                         {text}
                     </p>

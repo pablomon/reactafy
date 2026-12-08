@@ -205,8 +205,9 @@
 
 .line {
     display: grid;
-    /* Medidas sacadas de la maqueta de Pablo (a 375 px): foto de 130 px */
-    grid-template-columns: 130px minmax(0, 1fr);
+    /* Proporción de la maqueta de Pablo: foto de 120 px (en 375 px deja
+       ~190 px al texto, lo justo para el aviso en una sola línea) */
+    grid-template-columns: 120px minmax(0, 1fr);
     gap: var(--spacing-lg);
     padding: var(--spacing-lg) 0;
     border-bottom: 1px solid var(--color-border);
@@ -297,18 +298,23 @@
 }
 
 /* Aviso como chip: fondo azul suave, texto azul y icono de etiqueta
-   (maqueta de Pablo). Etiqueta: 12, aquí en bold como en la maqueta. */
+   (maqueta de Pablo). Etiqueta: 12 semibold. */
 .lineNotice {
     margin: 0;
     display: inline-flex;
     align-items: center;
-    gap: var(--spacing-sm);
-    padding: 6px var(--spacing-md);
+    gap: 6px;
+    padding: var(--spacing-xs) 10px;
     border-radius: var(--radius-pill);
     background: var(--color-surface);
     color: var(--color-accent);
     font-size: var(--text-xs);
-    font-weight: 700;
+    font-weight: 600;
+}
+
+/* El aviso de tramo, en una sola línea como en la maqueta */
+.oneLine {
+    white-space: nowrap;
 }
 
 /* En la línea regalo, en lugar del Stepper */
