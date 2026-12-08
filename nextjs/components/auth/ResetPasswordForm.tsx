@@ -45,7 +45,7 @@ export default function ResetPasswordForm({ resetKey, login }: ResetPasswordForm
                     {errors.message}{" "}
                     {state.invalidLink && (
                         <Link href="/recuperar-contrasena/" className={styles.inlineLink}>
-                            Pedir un enlace nuevo
+                            Pedir una liga nueva
                         </Link>
                     )}
                 </p>

@@ -131,7 +131,7 @@ export default function MuestraPage() {
                     <Button>Añadir al carrito</Button>
                     <Button variant="outline">Ver detalle</Button>
                     <Button disabled>Continuar a envío y pago</Button>
-                    <Button href="/tienda">Enlace con aspecto de botón</Button>
+                    <Button href="/tienda">Liga con aspecto de botón</Button>
                 </div>
                 <div className={styles.row}>
                     <Button size="small">+ Añadir</Button>
@@ -200,7 +200,7 @@ export default function MuestraPage() {
                 <EmptyState
                     icon="search"
                     title="No encontramos esta página"
-                    text="Puede que el producto ya no se venda o que el enlace esté mal."
+                    text="Puede que el producto ya no se venda o que la liga esté mal."
                 >
                     <ul className={emptyStateStyles.chips}>
                         <li><Chip label="Bebidas" href="/tienda/bebidas/" /></li>

@@ -36,7 +36,7 @@ export default async function NotFound() {
                     icon="search"
                     titleAs="h1"
                     title="No encontramos esta página"
-                    text="Puede que el producto ya no se venda o que el enlace esté mal."
+                    text="Puede que el producto ya no se venda o que la liga esté mal."
                 >
                     {/* Ofertas falta a propósito hasta que exista su página */}
                     <ul className={emptyStateStyles.chips}>
