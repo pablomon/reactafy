@@ -38,16 +38,13 @@ export default async function UsualProducts() {
 
     return (
         <ProductRail title="Tus habituales" linkLabel="Mis pedidos" href="/zona-de-usuario/pedidos/">
-            {usuals.map(({ product, usualQuantity }) => (
-                // ↑ Destructuring en el parámetro: saca product y
-                // usualQuantity de cada elemento. En C# sería como
-                // foreach (var (product, usualQuantity) in usuals).
+            {usuals.map(({ product }) => (
+                // ↑ Destructuring en el parámetro: saca product de cada
+                // elemento. En C# sería como foreach (var (product, _) in usuals).
+                // usualQuantity no se usa: "+ Añadir" siempre añade 1 caja
+                // (decisión de Pablo, 2026-12-08).
                 <li key={product.id}>
-                    <CartMiniCard
-                        product={product}
-                        price={prices[product.id]}
-                        addQuantity={usualQuantity}
-                    />
+                    <CartMiniCard product={product} price={prices[product.id]} />
                 </li>
             ))}
         </ProductRail>

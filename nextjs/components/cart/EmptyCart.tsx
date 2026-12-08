@@ -114,13 +114,10 @@ function SuggestionRails({ suggestions }: { suggestions: CartSuggestions }) {
 
             {usuals.length > 0 && (
                 <ProductRail title="Tus habituales" linkLabel="Mis pedidos" href="/zona-de-usuario/pedidos/">
-                    {usuals.map(({ product, usualQuantity }) => (
+                    {usuals.map(({ product }) => (
                         <li key={product.id}>
-                            <CartMiniCard
-                                product={product}
-                                price={prices[product.id]}
-                                addQuantity={usualQuantity}
-                            />
+                            {/* Siempre añade 1 caja, como en la home */}
+                            <CartMiniCard product={product} price={prices[product.id]} />
                         </li>
                     ))}
                 </ProductRail>

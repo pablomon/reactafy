@@ -12,9 +12,6 @@ type Props = {
     product: Product;
     // undefined si falló la petición de precios
     price?: ProductPrice;
-    // Cajas que añade "+ Añadir". En "Tus habituales" es su cantidad
-    // habitual ("+ Añadir 10"); en el resto, 1.
-    addQuantity?: number;
 };
 
 // Une la MiniCard del bloque 1 (que solo pinta) con el carrito.
@@ -24,7 +21,7 @@ type Props = {
 // que sabe de dónde salen los datos. En C# sería parecido a separar la
 // vista (MiniCard) de su ViewModel (esto). La lógica del carrito está en
 // useCartLine, compartida con CartListCard.
-export default function CartMiniCard({ product, price, addQuantity = 1 }: Props) {
+export default function CartMiniCard({ product, price }: Props) {
     const { quantity, changeQuantity } = useCartLine(product, price);
 
     // Se recalcula en cada render: si cambias la cantidad, cambian el
@@ -36,8 +33,6 @@ export default function CartMiniCard({ product, price, addQuantity = 1 }: Props)
             {...card}
             quantity={quantity}
             onQuantityChange={changeQuantity}
-            addQuantity={addQuantity}
-            addLabel={addQuantity > 1 ? `+ Añadir ${addQuantity}` : "+ Añadir"}
         />
     );
 }
