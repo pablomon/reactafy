@@ -14,7 +14,7 @@ export default function ForgotPasswordPage() {
     return (
         <AuthLayout
             title="Recupera tu contraseña"
-            intro="Te enviamos una liga para crear una contraseña nueva."
+            intro="Te enviamos un link para crear una contraseña nueva."
             back={{ href: "/login/", label: "Volver" }}
         >
             <ForgotPasswordForm />

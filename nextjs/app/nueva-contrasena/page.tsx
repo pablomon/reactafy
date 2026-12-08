@@ -25,9 +25,9 @@ export default async function ResetPasswordPage({ searchParams }: ResetPasswordP
     if (!key || !login) {
         return (
             <AuthLayout
-                title="Liga no válida"
-                intro="La liga para crear una contraseña nueva no es válida o está incompleta."
-                links={<Link href="/recuperar-contrasena/">Pedir una liga nueva</Link>}
+                title="Link no válido"
+                intro="El link para crear una contraseña nueva no es válido o está incompleto."
+                links={<Link href="/recuperar-contrasena/">Pedir un link nuevo</Link>}
             >
                 {null}
             </AuthLayout>

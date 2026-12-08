@@ -39,7 +39,7 @@ export default function ForgotPasswordForm() {
             />
 
             <SubmitButton pendingText="Enviando…" wide>
-                Enviar liga
+                Enviar link
             </SubmitButton>
         </form>
     );

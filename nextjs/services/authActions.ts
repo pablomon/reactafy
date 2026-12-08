@@ -183,7 +183,7 @@ export async function register(_previous: AuthFormState, formData: FormData): Pr
 
 // Igual exista o no la cuenta: no se revela qué emails están registrados
 const FORGOT_SENT =
-    "Si existe una cuenta con ese correo, te enviamos una liga para crear una contraseña nueva.";
+    "Si existe una cuenta con ese correo, te enviamos un link para crear una contraseña nueva.";
 
 export async function forgotPassword(_previous: AuthFormState, formData: FormData): Promise<AuthFormState> {
     const email = text(formData, "email");
