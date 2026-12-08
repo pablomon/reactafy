@@ -10,16 +10,6 @@
     padding: var(--spacing-lg);
 }
 
-/* Fecha a la izquierda y estado a la derecha; si no caben, el estado
-   baja a la línea siguiente */
-.header {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--spacing-xs) var(--spacing-md);
-}
-
 /* 16 bold, como el nombre de una línea del carrito */
 .date {
     composes: subtitulo from "@/components/ui/typography.module.css";

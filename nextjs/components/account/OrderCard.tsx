@@ -4,7 +4,6 @@ import RepeatOrderButton, { type RepeatLine } from "@/components/home/RepeatOrde
 import type { OrderSummary } from "@/types/account";
 import { formatDate, formatShortDate } from "@/utils/formatDate";
 import { formatPrice } from "@/utils/formatPrice";
-import OrderStatus from "./OrderStatus";
 import styles from "./OrderCard.module.css";
 
 type OrderCardProps = {
@@ -14,8 +13,8 @@ type OrderCardProps = {
     timeZone: string;
 };
 
-// Un pedido de "Mis pedidos" (spec, pantalla 23): fecha, estado,
-// productos, total, [Repetir] y "Ver detalle".
+// Un pedido de "Mis pedidos" (spec, pantalla 23): fecha, productos,
+// total, [Repetir] y "Ver detalle".
 //
 // Server Component: solo pinta. Lo interactivo (Repetir) es el
 // RepeatOrderButton de la home, que sí es de cliente.
@@ -38,10 +37,9 @@ export default function OrderCard({ order, timeZone }: OrderCardProps) {
 
     return (
         <article className={styles.card}>
-            <div className={styles.header}>
-                <h2 className={styles.date}>{formatDate(order.date, timeZone)}</h2>
-                <OrderStatus status={order.status} label={order.statusLabel} />
-            </div>
+            {/* Sin estado por ahora (Pablo, 2026-12-08). Para volver a
+                ponerlo: <OrderStatus status={order.status} label={order.statusLabel} /> */}
+            <h2 className={styles.date}>{formatDate(order.date, timeZone)}</h2>
 
             <p className={styles.meta}>
                 {order.itemCount} {order.itemCount === 1 ? "producto" : "productos"} ·{" "}
