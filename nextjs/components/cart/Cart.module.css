@@ -316,3 +316,10 @@
         align-items: start;
     }
 }
+
+/* Enlace dentro de un texto del resumen (teléfono del pedido máximo) */
+.inlineLink {
+    color: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+}

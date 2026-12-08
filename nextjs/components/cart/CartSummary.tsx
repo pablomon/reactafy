@@ -85,8 +85,23 @@ export default function CartSummary() {
 
                 {exceedsMaximum && store.maxOrder && (
                     <p className={styles.progressText} role="alert">
-                        El pedido máximo es de {formatPrice(store.maxOrder)}.
-                        Quita algún producto para poder continuar.
+                        {/* Importe y teléfono salen de los ajustes de la tienda en
+                            Woo: si cambian allí, el aviso cambia solo. */}
+                        Para pedidos superiores a {formatPrice(store.maxOrder)}{" "}
+                        {store.phone ? (
+                            <>
+                                favor de llamar al{" "}
+                                <a
+                                    className={styles.inlineLink}
+                                    href={`tel:${store.callingCode}${store.phone}`}
+                                >
+                                    {store.phone}
+                                </a>
+                            </>
+                        ) : (
+                            // Sin teléfono en los ajustes de Woo: sin enlace roto
+                            "favor de contactarnos."
+                        )}
                     </p>
                 )}
 
