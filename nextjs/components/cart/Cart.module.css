@@ -323,3 +323,51 @@
     font-weight: 600;
     text-decoration: underline;
 }
+
+/* ---------- Importes mientras Woo recalcula ----------
+ *
+ * El carrito es optimista: la cantidad cambia al momento, pero los
+ * totales los calcula Woo (con los tramos de ADP) y llegan después.
+ * Mientras tanto (isSyncing → data-pending="true") el importe viejo se
+ * queda, atenuado, y un brillo lo recorre (decisión de Pablo: no se
+ * sustituye por un spinner, así el total no parpadea ni cambia de ancho).
+ */
+.amount {
+    position: relative;
+    transition: opacity 0.2s ease;
+}
+
+.amount[data-pending="true"] {
+    opacity: 0.45;
+}
+
+/* El brillo: una franja clara que cruza el importe de izquierda a
+   derecha. Va en ::after para no tocar el texto ni el diseño. */
+.amount[data-pending="true"]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-sm);
+    background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgb(255 255 255 / 0.7) 50%,
+        transparent 100%
+    );
+    background-size: 200% 100%;
+    animation: amount-shimmer 1.2s linear infinite;
+    pointer-events: none;
+}
+
+@keyframes amount-shimmer {
+    from { background-position: 150% 0; }
+    to   { background-position: -50% 0; }
+}
+
+/* Quien pide menos movimiento en su sistema: solo el atenuado. */
+@media (prefers-reduced-motion: reduce) {
+    .amount[data-pending="true"]::after {
+        animation: none;
+        background: none;
+    }
+}

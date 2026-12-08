@@ -42,14 +42,20 @@ export default function CartSummary() {
                 <p className={styles.empty}>Tu carrito está vacío.</p>
             ) : (
                 <>
-                    <dl className={styles.totals}>
+                    {/* aria-busy: mientras Woo recalcula, el lector de pantalla
+                        espera al importe nuevo en vez de leer el viejo. */}
+                    <dl className={styles.totals} aria-busy={isSyncing}>
                         <div className={styles.totalRow}>
                             <dt>Subtotal</dt>
-                            <dd>{formatPrice(totals.total_items)}</dd>
+                            <dd className={styles.amount} data-pending={isSyncing}>
+                                {formatPrice(totals.total_items)}
+                            </dd>
                         </div>
                         <div className={styles.totalRow}>
                             <dt>Tasas</dt>
-                            <dd>{formatPrice(totals.total_tax)}</dd>
+                            <dd className={styles.amount} data-pending={isSyncing}>
+                                {formatPrice(totals.total_tax)}
+                            </dd>
                         </div>
                     </dl>
 
@@ -78,7 +84,12 @@ export default function CartSummary() {
                 </div>
 
                 {/* aria-live: el lector lee el texto nuevo al cambiar */}
-                <p className={styles.progressText} aria-live="polite">
+                <p
+                    className={`${styles.progressText} ${styles.amount}`}
+                    data-pending={isSyncing}
+                    aria-live="polite"
+                    aria-busy={isSyncing}
+                >
                     {reachesMinimum
                         ? "¡Listo! Ya puedes hacer tu pedido · Envío sin costo"
                         : `Te faltan ${remainingText} para el pedido mínimo de ${formatPrice(store.minOrder)}.`}
@@ -108,11 +119,14 @@ export default function CartSummary() {
                 )}
 
                 {!isEmpty && (
-                    <p className={styles.barTotal}>
+                    <p className={styles.barTotal} aria-busy={isSyncing}>
                         <span>
                             Total <span className={styles.barTotalNote}>· IVA incluido</span>
                         </span>
-                        <strong className={styles.barTotalAmount}>
+                        <strong
+                            className={`${styles.barTotalAmount} ${styles.amount}`}
+                            data-pending={isSyncing}
+                        >
                             {formatPrice(totals.total_price)}
                         </strong>
                     </p>
