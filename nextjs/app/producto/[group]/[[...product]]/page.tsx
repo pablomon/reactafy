@@ -131,6 +131,15 @@ export async function generateMetadata(
     };
 }
 
+// Distintivo relleno de la foto, o null si no toca ninguno
+function topBadge(outOfStock: boolean, product: Product): string | null {
+    if (outOfStock) return "Agotado";
+    if (product.editorial.isTopSeller) return "Top ventas";
+    if (product.editorial.isNew) return "Nuevo";
+
+    return null;
+}
+
 export default async function ProductPage(props: ProductPageProps) {
     const { requested, resolved: product, legacy, rest } =
         await loadProduct(props);
@@ -145,12 +154,16 @@ export default async function ProductPage(props: ProductPageProps) {
         permanentRedirect(productPath(product) + (query ? `?${query}` : ""));
     }
 
+    // "?? []": una respuesta vieja de la caché puede no traer crossSells
+    const crossSells = product.crossSells ?? [];
+
     // Precios del usuario (con sesión) o de invitado. No se espera aquí:
     // la barra de compra, la tabla y los carruseles la leen en streaming.
-    // Una sola petición para el producto y sus upsells.
+    // Una sola petición para el producto y los dos carruseles.
     const pricesPromise = getProductPrices([
         product.id,
-        ...product.upsells.map((upsell) => upsell.id),
+        ...crossSells.map((item) => item.id),
+        ...product.upsells.map((item) => item.id),
     ]);
 
     // Precio para el JSON-LD: siempre el de invitado. Si falla, la
@@ -185,9 +198,10 @@ export default async function ProductPage(props: ProductPageProps) {
     const isAlcohol = product.tags.some((tag) => tag.slug === "alcohol");
     const outOfStock = product.stock.status === "out_of_stock";
 
-    // Distintivos de la foto: arriba el de estado y debajo, con borde,
-    // las unidades de la caja. "Top ventas" llega con la API (bloque 5b).
-    const statusBadge = outOfStock ? "Agotado" : product.editorial.isNew ? "Nuevo" : null;
+    // Distintivos de la foto: arriba uno relleno y debajo, con borde,
+    // las unidades de la caja. Si hay varios candidatos para el de
+    // arriba, gana el más útil para decidir: Agotado > Top ventas > Nuevo.
+    const statusBadge = topBadge(outOfStock, product);
 
     // Agotado: las alternativas suben justo debajo del aviso (estado 4b)
     const alternatives = (
@@ -272,9 +286,16 @@ export default async function ProductPage(props: ProductPageProps) {
                                 ? {
                                     name: product.brand.name,
                                     descriptionHtml: product.brand.description,
+                                    image: product.brand.image ?? null,
                                 }
                                 : null
                         }
+                    />
+
+                    <ProductCarousel
+                        title="Suelen pedirse juntos"
+                        products={crossSells}
+                        pricesPromise={pricesPromise}
                     />
 
                     {!outOfStock && alternatives}

@@ -1,3 +1,5 @@
+import Image from "next/image";
+
 import type { ProductAttribute } from "@/types/product";
 import { toTrustedWpHtml } from "@/utils/security/toTrustedWpHtml";
 import styles from "./Product.module.css";
@@ -7,7 +9,8 @@ type ProductDetailsProps = {
     sku: string;
     // HTML ya limpio en WordPress (ver toTrustedWpHtml)
     descriptionHtml: string;
-    brand: { name: string; descriptionHtml: string } | null;
+    // image: logo de la marca (null si no tiene)
+    brand: { name: string; descriptionHtml: string; image: string | null } | null;
 };
 
 // "Características" y "Sobre la marca" (especificación, pantalla 4,
@@ -54,7 +57,17 @@ export default function ProductDetails({ attributes, sku, descriptionHtml, brand
                 <details className={styles.disclosure}>
                     <summary className={styles.summary}>Sobre la marca</summary>
 
-                    <div className={styles.disclosureBody}>
+                    <div className={`${styles.disclosureBody} ${styles.brandBody}`}>
+                        {brand.image && (
+                            <Image
+                                src={brand.image}
+                                alt={`Logo de ${brand.name}`}
+                                width={80}
+                                height={80}
+                                className={styles.brandLogo}
+                            />
+                        )}
+
                         <div
                             className={styles.richText}
                             dangerouslySetInnerHTML={toTrustedWpHtml(brand.descriptionHtml)}

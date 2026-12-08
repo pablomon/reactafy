@@ -38,6 +38,16 @@ export type ProductEditorial = {
     isFeatured: boolean;
     isNew: boolean;
     isLowStock: boolean;
+    // Entre los 20 más vendidos del último año (calculado en la API).
+    // "?": opcional, porque una respuesta vieja de la caché no lo trae.
+    isTopSeller?: boolean;
+};
+
+// Cómo se llama una unidad de la caja: { one: "botella", many: "botellas" }.
+// Sale de ACF en el término de envase de Woo.
+export type UnitNoun = {
+    one: string;
+    many: string;
 };
 
 export type ProductStock = {
@@ -60,6 +70,9 @@ export type Product = {
     tags: ProductTag[];
     editorial: ProductEditorial;
     attributes: ProductAttribute[];
+    // null si el envase no tiene los campos ACF (se usa el texto por
+    // defecto); undefined en respuestas viejas de la caché.
+    unitNoun?: UnitNoun | null;
     stock: ProductStock;
     // SEO de Yoast (del grupo). Solo llega en /products/resolve.
     seo?: Seo;
@@ -116,7 +129,11 @@ export type ProductDetail = Omit<Product, "brand"> & {
     // HTML limpio (wp_kses_post en WordPress)
     description: string;
     groupProducts: GroupProduct[];
-    // "Te puede interesar"
+    // "Suelen pedirse juntos" (cross-sells del grupo en Woo).
+    // Opcional: una respuesta vieja de la caché no lo trae.
+    crossSells?: Product[];
+    // "Otros formatos y marcas" (upsells)
     upsells: Product[];
-    brand: (ProductBrand & { description: string }) | null;
+    // image: logo de la marca o null
+    brand: (ProductBrand & { description: string; image?: string | null }) | null;
 };
