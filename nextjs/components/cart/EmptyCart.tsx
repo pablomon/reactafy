@@ -7,6 +7,7 @@ import CartMiniCard from "@/components/home/CartMiniCard";
 import ProductRail from "@/components/home/ProductRail";
 import RepeatOrderButton from "@/components/home/RepeatOrderButton";
 import Chip from "@/components/ui/Chip";
+import EmptyState, { emptyStateStyles } from "@/components/ui/EmptyState";
 import type { CartSuggestions } from "@/types/cartSuggestions";
 import { formatPrice } from "@/utils/formatPrice";
 import styles from "./Cart.module.css";
@@ -58,43 +59,23 @@ export default function EmptyCart({ visible }: EmptyCartProps) {
     }, [shouldLoad]);
 
     return (
-        <div className={styles.emptyState}>
-            {/* Icono dentro de un círculo azul suave (Pablo, 2026-12-08) */}
-            <div className={styles.emptyIcon}>
-                <svg
-                    width="40"
-                    height="40"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                >
-                    <circle cx="8" cy="21" r="1" />
-                    <circle cx="19" cy="21" r="1" />
-                    <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12" />
-                </svg>
-            </div>
-
-            <p className={styles.emptyTitle}>Tu carrito está vacío</p>
-
-            {/* El importe sale de los ajustes de la tienda en Woo */}
-            <p className={styles.emptyText}>
-                Pedido mínimo {formatPrice(store.minOrder)}. CDMX y Zona
-                Metropolitana con envío sin costo.
-            </p>
-
+        <EmptyState
+            icon="cart"
+            title="Tu carrito está vacío"
+            text={
+                // El importe sale de los ajustes de la tienda en Woo
+                `Pedido mínimo ${formatPrice(store.minOrder)}. CDMX y Zona Metropolitana con envío sin costo.`
+            }
+        >
             {/* Ofertas falta a propósito: se oculta en toda la web hasta
                 que exista su página (decisión del bloque 2) */}
-            <ul className={styles.emptyChips}>
+            <ul className={emptyStateStyles.chips}>
                 <li><Chip label="Bebidas" href="/tienda/bebidas/" /></li>
                 <li><Chip label="Alimentos" href="/tienda/alimentos/" /></li>
             </ul>
 
             {suggestions && <SuggestionRails suggestions={suggestions} />}
-        </div>
+        </EmptyState>
     );
 }
 
@@ -102,7 +83,7 @@ function SuggestionRails({ suggestions }: { suggestions: CartSuggestions }) {
     const { popular, usuals, lastOrder, prices } = suggestions;
 
     return (
-        <div className={styles.emptyRails}>
+        <div className={emptyStateStyles.rails}>
             {lastOrder && (
                 <section className={styles.emptyRepeat}>
                     <h3 className={styles.emptyRepeatTitle}>
