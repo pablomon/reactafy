@@ -1,0 +1,16 @@
+/* ============ Página no encontrada (404) ============ */
+
+/* Una columna como la home: el estado vacío lleva sus 16 px laterales,
+   el carrusel llega hasta el borde para que se vea que hay más. */
+.page {
+    max-width: var(--container-main);
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-lg);
+    padding: 0 0 var(--spacing-3xl);
+}
+
+.state {
+    padding: 0 var(--spacing-lg);
+}

@@ -11,11 +11,13 @@ const RAIL_SIZE = 10;
 type Props = {
     title: string;
     linkLabel: string;
-    // Slug de la categoría: "bebidas"
-    category: string;
+    // Slug de la categoría: "bebidas". Sin categoría, lo más pedido de
+    // toda la tienda (página 404). El "?" la hace opcional, como un
+    // parámetro string? category = null en C#.
+    category?: string;
 };
 
-// "Bebidas más pedidas", "Alimentos más pedidos"…
+// "Bebidas más pedidas", "Alimentos más pedidos", "Lo más pedido"…
 //
 // Es un Server Component ASÍNCRONO: puede hacer "await" directamente,
 // como un método async de C#. La home lo envuelve en <Suspense>, así que
@@ -33,7 +35,7 @@ export default async function PopularProducts({ title, linkLabel, category }: Pr
         products = response.products;
     } catch (error) {
         // Si WordPress falla, la home sigue sin este carrusel
-        console.error(`Home: no se pudieron cargar los productos de ${category}`, error);
+        console.error(`Más pedidos: no se pudieron cargar los productos de ${category ?? "toda la tienda"}`, error);
         return null;
     }
 
@@ -50,11 +52,11 @@ export default async function PopularProducts({ title, linkLabel, category }: Pr
     try {
         prices = await getProductPrices(products.map((product) => product.id));
     } catch (error) {
-        console.error("Home: no se pudieron cargar los precios", error);
+        console.error("Más pedidos: no se pudieron cargar los precios", error);
     }
 
     return (
-        <ProductRail title={title} linkLabel={linkLabel} href={`/tienda/${category}/`}>
+        <ProductRail title={title} linkLabel={linkLabel} href={category ? `/tienda/${category}/` : "/tienda/"}>
             {products.map((product) => (
                 <li key={product.id}>
                     <CartMiniCard product={product} price={prices[product.id]} />
