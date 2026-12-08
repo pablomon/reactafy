@@ -49,25 +49,33 @@
     line-height: var(--line-height-base);
 }
 
-/* ---- Tarjeta lista: igual que una línea del carrito ----
-   Armonización con el carrito (Pablo, 2026-12-08): sobre blanco, con
-   una raya debajo que la separa de la siguiente, y la foto de 120 px
-   sobre un cuadrado azul suave. Las medidas son las de .line en
-   cart/Cart.module.css. */
+/* ---- Tarjeta lista ----
+   Captura de Pablo (2026-12-08): cada tarjeta en su caja blanca con
+   borde fino, esquinas de 16 px y una sombra muy suave; entre una y
+   otra, 12 px de hueco (lo pone el listado). Dentro, el estilo de las
+   líneas del carrito: foto sobre azul, nombre 16 bold, precio 20 bold. */
 
 .list {
     display: grid;
-    grid-template-columns: 120px minmax(0, 1fr);
+    /* 116 px de foto: en un móvil de 375 px deja ~177 px a la
+       información, lo justo para el Stepper y la papelera en una fila */
+    grid-template-columns: 116px minmax(0, 1fr);
     gap: var(--spacing-lg);
     width: 100%;
-    padding: var(--spacing-lg) 0;
-    border-bottom: 1px solid var(--color-border);
+    padding: var(--spacing-lg);
+    /* Borde azul muy suave: separa la caja del blanco de la página sin
+       marcarla tanto como --color-border */
+    border: 1px solid var(--color-surface);
+    border-radius: var(--radius-lg);
+    background: var(--color-background);
+    box-shadow: 0 2px 8px rgb(0 13 57 / 0.06);
 }
 
 /* El fondo azul va en la foto (no en la tarjeta): con multiply, el
-   blanco de la foto se funde con él (ver .photo). */
+   blanco de la foto se funde con él (ver .photo). Algo más ancha que
+   alta, en la proporción de la captura (132 × 118). */
 .listImage {
-    aspect-ratio: 1 / 1;
+    aspect-ratio: 132 / 118;
     border-radius: var(--radius-md);
     background: var(--color-surface);
 }
@@ -125,10 +133,50 @@
     left: var(--spacing-sm);
 }
 
-/* "+ Añadir" y Stepper del ancho del Stepper del carrito (150 px) */
+/* "+ Añadir" y Stepper a todo el ancho de la columna */
 .listActions .purchase {
-    width: 150px;
+    align-self: stretch;
     padding-top: 0;
+}
+
+/* Stepper a lo ancho y la papelera en su círculo a la derecha */
+.purchaseRow {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+}
+
+/* El Stepper ocupa lo que deja la papelera. Su width: 100% (fullWidth)
+   la empujaba fuera de la tarjeta; flex: 1 con min-width: 0 reparte el
+   espacio. Sin hueco entre − número +: la columna es estrecha y cada
+   botón ya tiene su zona táctil de 44 px. */
+.purchaseRow > [role="group"] {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+    gap: 0;
+}
+
+/* Círculo blanco de 44 px (zona táctil) con borde suave y sombra, como
+   en la captura */
+.trashButton {
+    flex: 0 0 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid var(--color-surface);
+    border-radius: 50%;
+    background: var(--color-background);
+    box-shadow: 0 2px 6px rgb(0 13 57 / 0.08);
+    color: var(--color-text);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.trashButton:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
 }
 
 /* ---- Piezas comunes ---- */

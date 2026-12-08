@@ -53,18 +53,20 @@
 }
 
 
-/* Tarjeta lista: como la real (estilo de la línea del carrito), sobre
-   blanco con raya debajo y foto cuadrada de 120 px */
+/* Tarjeta lista: como la real, caja blanca con borde suave y foto de
+   116 × 104 */
 .skeletonList {
     align-items: flex-start;
     gap: var(--spacing-lg);
-    padding: var(--spacing-lg) 0;
-    border-bottom: 1px solid var(--color-border);
+    padding: var(--spacing-lg);
+    border: 1px solid var(--color-surface);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 2px 8px rgb(0 13 57 / 0.06);
 }
 
 .listImage {
-    flex: 0 0 120px;
-    height: 120px;
+    flex: 0 0 116px;
+    height: 104px;   /* 116 × 118 / 132: la proporción de la real */
     border-radius: var(--radius-md);
 }
 
@@ -106,9 +108,9 @@
     border-radius: var(--radius-pill);   /* pastilla, como el botón y el Stepper */
 }
 
-/* En la tarjeta lista, el botón mide 150 px (como el Stepper del carrito) */
+/* En la tarjeta lista, el botón va a todo el ancho de la columna */
 .skeletonList .cardButton {
-    width: 150px;
+    width: 100%;
 }
 
 /* ---------- Piezas genéricas ---------- */

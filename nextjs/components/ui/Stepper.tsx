@@ -43,6 +43,12 @@ type StepperProps = {
     large?: boolean;
 
     fullWidth?: boolean;
+
+    // true: la papelera va FUERA del Stepper, en su propio botón (tarjeta
+    // lista, captura de Pablo 2026-12-08). Entonces con 1 caja el − no
+    // se convierte en papelera (nunca dos papeleras a la vez); se queda
+    // como − y, al pulsarlo, la tarjeta vuelve a "+ Añadir" (Pablo).
+    trashOutside?: boolean;
 };
 
 export default function Stepper({
@@ -56,6 +62,7 @@ export default function Stepper({
     filled = false,
     large = false,
     fullWidth = false,
+    trashOutside = false,
 }: StepperProps) {
     function decrease() {
         // Al llegar a 0 el padre quita el producto (o vuelve a "+ Añadir")
@@ -100,8 +107,9 @@ export default function Stepper({
             >
                 {/* Con 1 caja, papelera: se ve ANTES de pulsar que ese
                     toque quita el producto del carrito. En todos los
-                    Stepper igual, por consistencia. */}
-                {quantity === 1 ? <TrashIcon /> : "−"}
+                    Stepper igual, por consistencia; salvo si la papelera
+                    ya está fuera (trashOutside). */}
+                {quantity === 1 && !trashOutside ? <TrashIcon /> : "−"}
             </button>
 
             {editable ? (

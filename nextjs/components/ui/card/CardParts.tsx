@@ -6,6 +6,7 @@ import { useEffect, useRef } from "react";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import Stepper from "@/components/ui/Stepper";
+import TrashIcon from "@/components/ui/TrashIcon";
 import type { CardBadge } from "./types";
 import styles from "./Card.module.css";
 
@@ -111,6 +112,11 @@ type CardPurchaseProps = {
     // Stepper con relleno azul suave: para tarjetas sobre fondo blanco,
     // como las líneas del carrito. Sobre fondo azul va en blanco (false).
     filled?: boolean;
+    // Papelera en un círculo a la derecha del Stepper (tarjeta lista,
+    // captura de Pablo 2026-12-08). El Stepper deja entonces de poner la
+    // papelera en el − con 1 caja; el − sigue funcionando y vuelve a
+    // "+ Añadir", igual que la papelera con cualquier cantidad.
+    separateTrash?: boolean;
 };
 
 export function CardPurchase({
@@ -124,6 +130,7 @@ export function CardPurchase({
     editable = false,
     bordered = false,
     filled = false,
+    separateTrash = false,
 }: CardPurchaseProps) {
     const addButtonRef = useRef<HTMLButtonElement>(null);
     const increaseButtonRef = useRef<HTMLButtonElement>(null);
@@ -168,7 +175,7 @@ export function CardPurchase({
     }
 
     if (quantity > 0) {
-        return (
+        const stepper = (
             <Stepper
                 quantity={quantity}
                 onChange={changeFromStepper}
@@ -180,7 +187,29 @@ export function CardPurchase({
                 // Pastilla en todas partes, como en el carrito (Pablo, 2026-12-08)
                 large
                 fullWidth
+                trashOutside={separateTrash}
             />
+        );
+
+        if (!separateTrash) {
+            return stepper;
+        }
+
+        // Stepper a lo ancho y, a su derecha, la papelera en su círculo.
+        // Quitar pasa por changeFromStepper(0): así el foco vuelve a
+        // "+ Añadir", igual que al bajar a 0 con el −.
+        return (
+            <div className={styles.purchaseRow}>
+                {stepper}
+                <button
+                    type="button"
+                    className={styles.trashButton}
+                    onClick={() => changeFromStepper(0)}
+                    aria-label={`Quitar ${name} del carrito`}
+                >
+                    <TrashIcon size={20} />
+                </button>
+            </div>
         );
     }
 
