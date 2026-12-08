@@ -3,7 +3,8 @@
 // Cliente: el botón y el stepper reciben funciones (onClick), que solo
 // existen en el navegador.
 import Link from "next/link";
-import { CardImage, CardNote, CardNotice, CardPrice, CardPurchase } from "./CardParts";
+import NoticeChip from "@/components/ui/NoticeChip";
+import { CardImage, CardNote, CardPrice, CardPurchase } from "./CardParts";
 import type { ProductCardProps } from "./types";
 import styles from "./Card.module.css";
 
@@ -40,7 +41,7 @@ export default function MiniCard(props: ProductCardProps) {
 
             <CardPrice price={price} showFrom={showFrom} previousPrice={previousPrice} unitPrice={unitPrice} />
 
-            {notice && <CardNotice text={notice} />}
+            {notice && <NoticeChip text={notice} />}
             {note && <CardNote text={note} />}
 
             {/* .purchase empuja el botón al fondo: todas las tarjetas de una
@@ -53,6 +54,9 @@ export default function MiniCard(props: ProductCardProps) {
                     addQuantity={addQuantity}
                     soldOut={soldOut}
                     name={name}
+                    // Sobre blanco: Stepper con relleno azul suave,
+                    // como en el carrito
+                    filled
                 />
             </div>
         </article>

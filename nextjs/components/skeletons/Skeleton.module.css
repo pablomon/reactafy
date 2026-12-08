@@ -52,16 +52,6 @@
     min-width: 0;
 }
 
-/* Dentro de la mini tarjeta azul, el brillo va al revés (blanco con un
-   toque azul); con el degradado normal los bloques no se verían. */
-.skeletonMini .block {
-    background-image: linear-gradient(
-        90deg,
-        var(--color-background) 25%,
-        var(--color-surface) 50%,
-        var(--color-background) 75%
-    );
-}
 
 /* Tarjeta lista: como la real (estilo de la línea del carrito), sobre
    blanco con raya debajo y foto cuadrada de 120 px */
@@ -85,16 +75,13 @@
 
 /* Mini tarjeta: columna de --card-mini-width, como la real */
 .skeletonMini {
-    background: var(--color-surface);
     flex-direction: column;
     width: var(--card-mini-width);
-    padding: var(--spacing-sm);
-    border-radius: var(--radius-sm);
 }
 
 .cardImage {
     aspect-ratio: 1 / 1;
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius-md);
 }
 
 .cardLine {

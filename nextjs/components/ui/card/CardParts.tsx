@@ -87,9 +87,8 @@ export function CardPrice({ price, showFrom = false, previousPrice, unitPrice }:
 
 // ---------- Avisos ----------
 
-export function CardNotice({ text }: { text: string }) {
-    return <p className={styles.notice}>{text}</p>;
-}
+// El aviso resaltado ("$120 añadiendo 15 más") es ui/NoticeChip,
+// compartido con el carrito y la ficha.
 
 export function CardNote({ text }: { text: string }) {
     return <p className={styles.secondary}>{text}</p>;

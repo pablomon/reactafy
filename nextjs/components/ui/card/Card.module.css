@@ -8,34 +8,45 @@
     color: var(--color-text);
 }
 
-/* ---- Mini tarjeta: columna de --card-mini-width (188 px) ---- */
+/* ---- Mini tarjeta: columna de --card-mini-width (188 px) ----
+   Armonización con el carrito (Pablo, 2026-12-08): sin fondo; el azul
+   suave va solo en la foto, con radio 12, como en las líneas del
+   carrito. El texto queda sobre blanco. Las letras, un punto más
+   pequeñas que en la tarjeta lista porque la columna es estrecha. */
 
 .mini {
     flex-direction: column;
     gap: var(--spacing-sm);
     flex: 0 0 var(--card-mini-width);  /* en un carrusel no se encoge */
-    width: var(--card-mini-width);             /* misma altura que las demás de la fila */
-    padding: var(--spacing-sm);
-    border-radius: var(--radius-sm);
-    /* Sin borde: el fondo azul ya separa la tarjeta de la página. */
-    /* Azul suave (fondo/suave). Contraste comprobado: texto principal
-       16.8:1 y texto secundario (#666) 5.1:1, ambos por encima del 4.5:1
-       de WCAG AA. */
+    width: var(--card-mini-width);     /* misma altura que las demás de la fila */
+}
+
+/* Foto cuadrada a todo el ancho: 188 × 188, el alto sale del ancho */
+.miniImage {
+    aspect-ratio: 1 / 1;
+    border-radius: var(--radius-md);
     background: var(--color-surface);
 }
 
-/* Foto cuadrada a todo el ancho de la tarjeta: el alto sale del ancho
-   (188 − 16 de relleno = 172 × 172) */
-.miniImage {
-    aspect-ratio: 1 / 1;
+/* Sin relleno alrededor de la foto: los badges van por dentro */
+.miniImage .badges {
+    top: var(--spacing-sm);
+    left: var(--spacing-sm);
 }
 
+/* Nombre: 14 bold, en una línea */
 .miniName {
-    composes: etiqueta from "../typography.module.css";
+    composes: destacado from "../typography.module.css";
     margin: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+}
+
+/* Precio: 16 bold (en la tarjeta lista, 20) */
+.mini .price {
+    font-size: var(--text-base);
+    line-height: var(--line-height-base);
 }
 
 /* ---- Tarjeta lista: igual que una línea del carrito ----
@@ -206,15 +217,6 @@
     composes: pequeno from "../typography.module.css";
     margin: 0;
     color: var(--color-muted);
-}
-
-.notice {
-    composes: etiqueta from "../typography.module.css";
-    margin: 0;
-    padding: var(--spacing-xs) var(--spacing-sm);
-    border-radius: var(--radius-sm);
-    /* Blanco: con la tarjeta azul, un aviso azul no se distinguiría */
-    background: var(--color-background);
 }
 
 .purchase {
