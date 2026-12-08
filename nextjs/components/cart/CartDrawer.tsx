@@ -6,6 +6,7 @@ import { useContext, useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 
 import { CartContext } from "@/app/context/CartContext";
+import CartCrossSells from "./CartCrossSells";
 import CartLines from "./CartLines";
 import EmptyCart from "./EmptyCart";
 import RepeatNotice from "./RepeatNotice";
@@ -95,6 +96,7 @@ export default function CartDrawer() {
                         "quitado del carrito" al lector de pantalla. */}
                     <RepeatNotice />
                     <CartLines titleId="cart-drawer-title" />
+                    <CartCrossSells />
                     {isEmpty && <EmptyCart visible={isOpen} />}
                     <CartSummary />
                 </div>

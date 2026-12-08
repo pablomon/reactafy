@@ -3,6 +3,7 @@
 import { useContext } from "react";
 
 import { CartContext } from "@/app/context/CartContext";
+import CartCrossSells from "@/components/cart/CartCrossSells";
 import CartLines from "@/components/cart/CartLines";
 import EmptyCart from "@/components/cart/EmptyCart";
 import RepeatNotice from "@/components/cart/RepeatNotice";
@@ -28,12 +29,18 @@ export default function CartPage() {
             </h1>
 
             <div className={styles.pageLayout}>
-                {/* CartLines se queda montado aunque no haya productos: al
-                    quitar el último, es quien lleva el foco al título y anuncia
-                    "quitado del carrito" al lector de pantalla. */}
-                <RepeatNotice />
-                <CartLines titleId="cart-page-title" />
-                {isEmpty && <EmptyCart visible />}
+                {/* Columna principal (en escritorio, el resumen va al lado).
+                    min-width: 0 en el CSS para que los carruseles no la
+                    ensanchen. */}
+                <div className={styles.pageMain}>
+                    <RepeatNotice />
+                    {/* CartLines se queda montado aunque no haya productos:
+                        al quitar el último, es quien lleva el foco al título
+                        y anuncia "quitado del carrito" al lector de pantalla. */}
+                    <CartLines titleId="cart-page-title" />
+                    <CartCrossSells />
+                    {isEmpty && <EmptyCart visible />}
+                </div>
                 <CartSummary />
             </div>
         </main>

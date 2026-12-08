@@ -224,11 +224,21 @@
     font-weight: 600;
 }
 
-/* Caja del aviso de tramo: lo separa del formato y evita que se
-   estire a todo el ancho */
-.lineNotice {
+/* Avisos de promoción y de tramo: separados del formato, uno debajo
+   de otro y sin estirarse a todo el ancho */
+.lineNotices {
     margin-top: var(--spacing-xs);
     display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-xs);
+}
+
+/* En la línea regalo, en lugar del Stepper */
+.giftLabel {
+    margin: 0;
+    font-size: var(--text-xs);
+    font-weight: 600;
 }
 
 /* Total de la línea (grande) y precio por caja (pequeño), a la derecha
@@ -408,6 +418,10 @@
     gap: var(--spacing-2xl);
 }
 
+.pageMain {
+    min-width: 0;
+}
+
 /* En móvil, lo mismo que en el panel (ver .drawerBody .summary) para
    que la barra fija abarque toda la página. En escritorio el resumen es
    una columna aparte y se queda como caja. */
@@ -511,4 +525,10 @@
     color: inherit;
     font-size: var(--text-base);
     cursor: pointer;
+}
+
+/* "Suelen pedirse juntos": separado de las líneas como las demás
+   secciones (32 px) */
+.crossSells {
+    margin-top: var(--spacing-2xl);
 }

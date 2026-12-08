@@ -27,7 +27,10 @@ export function useCartLine(product: Pick<Product, "id" | "title" | "image">, pr
     // porque no cambia nada de lo que se ve.
     const adding = useRef(false);
 
-    const line = cart?.items.find((item) => item.id === product.id);
+    // La línea PAGADA: si hay promo, ADP añade otra línea del mismo
+    // producto con el regalo, y esa no es la que el cliente controla
+    // (la web de WordPress tuvo justo ese fallo: "+" cogía el regalo).
+    const line = cart?.items.find((item) => item.id === product.id && !item.isGift);
     const quantity = line?.quantity ?? 0;
 
     async function changeQuantity(newQuantity: number) {
@@ -67,7 +70,8 @@ export function useCartLine(product: Pick<Product, "id" | "title" | "image">, pr
 // ficha ("Añade 13 para bajar a $120").
 export function useCartQuantity(productId: number): number {
     const { cart } = useContext(CartContext);
-    const line = cart?.items.find((item) => item.id === productId);
+    // La línea pagada, no la del regalo (ver useCartLine)
+    const line = cart?.items.find((item) => item.id === productId && !item.isGift);
 
     return line?.quantity ?? 0;
 }

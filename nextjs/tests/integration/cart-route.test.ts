@@ -63,7 +63,7 @@ describe("GET /api/cart", () => {
 
         const response = await GET();
 
-        expect(await response.json()).toEqual({ items: [], items_count: 0, totals: null });
+        expect(await response.json()).toEqual({ items: [], items_count: 0, crossSells: [], totals: null });
         expect(response.headers.get("Cache-Control")).toBe("private, no-store");
         expect(fetchMock).not.toHaveBeenCalled();
     });
@@ -81,6 +81,54 @@ describe("GET /api/cart", () => {
         expect(cart).not.toHaveProperty("coupons");
         expect(cart.items[0].prices.price).toEqual({ amount: "100000", currency: "MXN", minorUnit: 2 });
         expect(cart.totals.total_price).toEqual({ amount: "232000", currency: "MXN", minorUnit: 2 });
+    });
+
+    it("datos del plugin (extensions.aguafy): solo pasan los que encajan", async () => {
+        state.cookies = createCookieStore({ cartToken: "c" });
+        const product = { id: 900, title: "Perrier", extra: "x" };
+        mockFetch(() =>
+            jsonResponse({
+                ...wooCart,
+                items: [
+                    {
+                        ...wooCart.items[0],
+                        extensions: { aguafy: { isGift: false, promo: { buy: 4, get: 1, html: "<b>x</b>" } } },
+                    },
+                    {
+                        ...wooCart.items[0],
+                        key: "regalo",
+                        extensions: { aguafy: { isGift: true, promo: null } },
+                    },
+                    {
+                        ...wooCart.items[0],
+                        key: "rara",
+                        extensions: { aguafy: { isGift: "sí", promo: { buy: -1, get: "1" } } },
+                    },
+                ],
+                extensions: { aguafy: { crossSells: [product, { id: "1" }, "basura"] } },
+            })
+        );
+
+        const cart = await (await GET()).json();
+
+        // La promo pasa con solo buy y get (el resto se queda fuera)
+        expect(cart.items[0].promo).toEqual({ buy: 4, get: 1 });
+        expect(cart.items[0].isGift).toBe(false);
+        expect(cart.items[1].isGift).toBe(true);
+        // Valores con otro tipo: como si no hubiera promo ni regalo
+        expect(cart.items[2]).toMatchObject({ isGift: false, promo: null });
+        // Solo las tarjetas con id y título válidos
+        expect(cart.crossSells).toEqual([product]);
+    });
+
+    it("sin datos del plugin: sin promo, sin regalo, sin sugerencias", async () => {
+        state.cookies = createCookieStore({ cartToken: "c" });
+        mockFetch(() => wooResponse());
+
+        const cart = await (await GET()).json();
+
+        expect(cart.items[0]).toMatchObject({ isGift: false, promo: null });
+        expect(cart.crossSells).toEqual([]);
     });
 
     it("un invitado nunca manda cabecera Authorization", async () => {

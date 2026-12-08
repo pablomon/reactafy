@@ -1,4 +1,12 @@
 import { Money } from "./money";
+import type { Product } from "./product";
+
+// Regla de regalo de ADP de un producto: "Paga 4, llévate 5" es
+// { buy: 4, get: 1 }. Viene del plugin (extensions.aguafy de la Store API).
+export type CartPromo = {
+    buy: number;
+    get: number;
+};
 
 export type CartLine = {
     key: string;
@@ -23,11 +31,18 @@ export type CartLine = {
         line_subtotal: Money;
         line_total: Money;
     };
+    // La unidad que regala ADP: precio 0 y sin Stepper
+    isGift: boolean;
+    // Promoción de regalo del producto; null si no tiene
+    promo: CartPromo | null;
 };
 
 export type Cart = {
     items: CartLine[];
     items_count: number;
+    // "Suelen pedirse juntos" (cross-sells de Woo de lo que hay en el
+    // carrito), como las tarjetas de la tienda
+    crossSells: Product[];
     // null cuando no existe sesión de carrito en WooCommerce (invitado
     // sin cartToken): no se le pregunta a Woo, así que no hay importes
     // ni moneda que mostrar.

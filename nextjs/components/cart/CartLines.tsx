@@ -7,9 +7,10 @@ import type { CartLine } from "@/types/cart";
 import { CartContext } from "@/app/context/CartContext";
 import Stepper from "@/components/ui/Stepper";
 import { CardNotice } from "@/components/ui/card/CardParts";
-import { useCartPrices } from "@/hooks/useCartPrices";
+import { useClientPrices } from "@/hooks/useClientPrices";
 import { formatPrice } from "@/utils/formatPrice";
 import { moneyToNumber, numberToMoney } from "@/utils/money";
+import { cartPromoText } from "@/utils/cartPromoText";
 import { nextTierNotice } from "@/utils/productCardData";
 import { cartLineFormat } from "@/utils/productFormat";
 import styles from "./Cart.module.css";
@@ -33,9 +34,9 @@ export default function CartLines({ titleId }: CartLinesProps) {
     const { cart, setQuantity, isSyncing } = useContext(CartContext);
 
     // Tramos de cada producto, para el aviso "$120 añadiendo 15 más".
-    // "?? []": el hook se llama SIEMPRE, también sin carrito (regla de
-    // los hooks: mismo orden en cada render, nunca dentro de un if).
-    const prices = useCartPrices(cart?.items ?? []);
+    // "?.map … ?? []": sin carrito, lista vacía. El hook se llama SIEMPRE
+    // (regla de los hooks: mismo orden en cada render, nunca en un if).
+    const prices = useClientPrices(cart?.items.map((line) => line.id) ?? []);
 
     // Las <li> de cada línea, por su key. useRef guarda un valor entre
     // renders sin volver a pintar (como un campo privado de la clase).
@@ -101,23 +102,87 @@ export default function CartLines({ titleId }: CartLinesProps) {
         return numberToMoney(total, line.prices.price);
     }
 
-    // Devuelve el aviso o null (React no pinta nada con null)
-    function renderTierNotice(line: CartLine) {
-        const price = prices[line.id];
-
-        // Aún no han llegado los precios (o la petición falló): sin aviso
-        if (!price?.tiers) {
+    // Avisos de la línea: la promoción de regalo y el siguiente tramo.
+    // Devuelve null si no hay ninguno (React no pinta nada con null).
+    function renderNotices(line: CartLine) {
+        // La línea regalo no lleva avisos: el de la promo va en la pagada
+        if (line.isGift) {
             return null;
         }
 
-        const notice = nextTierNotice(price.tiers, line.quantity);
-        if (!notice) {
+        const notices: string[] = [];
+
+        if (line.promo) {
+            notices.push(cartPromoText(line.promo, line.quantity));
+        }
+
+        // Tramos: solo cuando ya han llegado los precios
+        const tiers = prices[line.id]?.tiers;
+        const tierNotice = tiers ? nextTierNotice(tiers, line.quantity) : null;
+
+        if (tierNotice) {
+            notices.push(tierNotice);
+        }
+
+        if (notices.length === 0) {
             return null;
         }
 
         return (
-            <div className={styles.lineNotice}>
-                <CardNotice text={notice} />
+            <div className={styles.lineNotices}>
+                {notices.map((text) => (
+                    <CardNotice key={text} text={text} />
+                ))}
+            </div>
+        );
+    }
+
+    // Abajo de la línea: Stepper y precios. La línea regalo de ADP no
+    // tiene Stepper: su cantidad la decide la regla, no el cliente (si
+    // la cambiara, ADP la volvería a poner como estaba).
+    function renderActions(line: CartLine) {
+        if (line.isGift) {
+            return (
+                <div className={styles.lineActions}>
+                    <p className={styles.giftLabel}>
+                        Regalo de la promoción · {line.quantity}{" "}
+                        {line.quantity === 1 ? "caja" : "cajas"}
+                    </p>
+                    <p className={styles.linePrice}>
+                        <span className={styles.lineTotal}>Gratis</span>
+                    </p>
+                </div>
+            );
+        }
+
+        return (
+            <div className={styles.lineActions}>
+                {/* Sin botón "Eliminar": bajar a 0 quita el producto */}
+                <Stepper
+                    quantity={line.quantity}
+                    onChange={(newQuantity) => changeLineQuantity(line, newQuantity)}
+                    unitName="unidad"
+                    itemName={line.name}
+                    editable
+                    bordered
+                />
+
+                {/* Grande, lo que suma la línea al pedido; pequeño, el
+                    precio de cada caja (decisión de Pablo). */}
+                <p className={styles.linePrice}>
+                    <span
+                        className={`${styles.lineTotal} ${styles.amount}`}
+                        data-pending={isSyncing}
+                    >
+                        {formatPrice(lineTotal(line))}
+                    </span>
+                    <span
+                        className={`${styles.lineBoxPrice} ${styles.amount}`}
+                        data-pending={isSyncing}
+                    >
+                        {formatPrice(line.prices.price)} por caja
+                    </span>
+                </p>
             </div>
         );
     }
@@ -161,38 +226,11 @@ export default function CartLines({ titleId }: CartLinesProps) {
                                 <p className={styles.lineName}>{line.name}</p>
                                 <p className={styles.lineMeta}>{describe(line)}</p>
 
-                                {/* Aviso del siguiente tramo, el mismo texto que en
-                                    las tarjetas de la tienda */}
-                                {renderTierNotice(line)}
+                                {/* Promoción y siguiente tramo (el texto del
+                                    tramo es el mismo que en las tarjetas) */}
+                                {renderNotices(line)}
 
-                                {/* Sin botón "Eliminar": bajar a 0 quita el producto */}
-                                <div className={styles.lineActions}>
-                                    <Stepper
-                                        quantity={line.quantity}
-                                        onChange={(newQuantity) => changeLineQuantity(line, newQuantity)}
-                                        unitName="unidad"
-                                        itemName={line.name}
-                                        editable
-                                        bordered
-                                    />
-
-                                    {/* Grande, lo que suma la línea al pedido; pequeño,
-                                        el precio de cada caja (decisión de Pablo). */}
-                                    <p className={styles.linePrice}>
-                                        <span
-                                            className={`${styles.lineTotal} ${styles.amount}`}
-                                            data-pending={isSyncing}
-                                        >
-                                            {formatPrice(lineTotal(line))}
-                                        </span>
-                                        <span
-                                            className={`${styles.lineBoxPrice} ${styles.amount}`}
-                                            data-pending={isSyncing}
-                                        >
-                                            {formatPrice(line.prices.price)} por caja
-                                        </span>
-                                    </p>
-                                </div>
+                                {renderActions(line)}
                             </div>
                         </li>
                     ))}

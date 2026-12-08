@@ -5,9 +5,10 @@ import styles from "./ProductRail.module.css";
 
 type Props = {
     title: string;
-    // "Ver todas las bebidas"
-    linkLabel: string;
-    href: string;
+    // "Ver todas las bebidas". Opcionales: "Suelen pedirse juntos" en el
+    // carrito no lleva enlace.
+    linkLabel?: string;
+    href?: string;
     // Las tarjetas, cada una dentro de su <li>
     children: ReactNode;
 };
@@ -21,9 +22,11 @@ export default function ProductRail({ title, linkLabel, href, children }: Props)
         <section className={styles.rail}>
             <div className={styles.header}>
                 <h2 className={styles.title}>{title}</h2>
-                <Link href={href} className={styles.link}>
-                    {linkLabel} <span aria-hidden="true">→</span>
-                </Link>
+                {href && linkLabel && (
+                    <Link href={href} className={styles.link}>
+                        {linkLabel} <span aria-hidden="true">→</span>
+                    </Link>
+                )}
             </div>
 
             <ul className={styles.track}>{children}</ul>

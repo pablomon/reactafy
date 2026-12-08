@@ -123,7 +123,9 @@ function withAddedItem(
     quantity: number,
     preview: CartItemPreview | undefined
 ): Cart {
-    const existing = cart.items.find((item) => item.id === id);
+    // La línea pagada: la del regalo de ADP (mismo id) no se toca
+    const isPaidLine = (item: CartLine) => item.id === id && !item.isGift;
+    const existing = cart.items.find(isPaidLine);
 
     // Ya está en el carrito: Woo sumará la cantidad, aquí también.
     if (existing) {
@@ -131,7 +133,7 @@ function withAddedItem(
             ...cart,
             items_count: cart.items_count + quantity,
             items: cart.items.map((item) =>
-                item.id === id
+                isPaidLine(item)
                     ? { ...item, quantity: item.quantity + quantity }
                     : item
             ),
@@ -160,6 +162,9 @@ function withAddedItem(
             line_subtotal: lineTotal,
             line_total: lineTotal,
         },
+        // Lo que no sabemos hasta que conteste Woo
+        isGift: false,
+        promo: null,
     };
 
     return {
@@ -266,7 +271,7 @@ export default function CartProvider(props: CartProviderProps) {
 
         const id = Number(key.slice(PROVISIONAL_KEY_PREFIX.length));
         const line = serverCartRef.current?.items.find(
-            (item) => item.id === id
+            (item) => item.id === id && !item.isGift
         );
 
         return line?.key ?? null;

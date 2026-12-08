@@ -2,34 +2,34 @@
 
 import { useEffect, useState } from "react";
 
-import type { CartLine } from "@/types/cart";
 import type { ProductPrice } from "@/types/productPrice";
 import { getProductPricesClient } from "@/services/pricingClient";
 
-// Tramos de precio de los productos del carrito, para el aviso
-// "$120 añadiendo 15 más" de cada línea.
+// Precios (con sus tramos) de unos productos, pedidos desde el navegador.
+// Lo usan el carrito (aviso "$120 añadiendo 15 más" de cada línea) y
+// su carrusel "Suelen pedirse juntos".
 //
 // Solo se piden cuando cambia QUÉ productos hay, no cuántas cajas: los
-// tramos dependen del producto y del rol del usuario, no de la cantidad.
-// Así, pulsar + o − no lanza ninguna petición; el texto del aviso se
-// recalcula en local con los tramos ya guardados (en C#, como cachear un
+// precios dependen del producto y del rol del usuario, no de la cantidad.
+// Así, pulsar + o − no lanza ninguna petición; los textos se recalculan
+// en local con los precios ya guardados (en C#, como cachear un
 // Dictionary<int, ProductPrice> y recalcular solo la cadena).
 //
-// Si la petición falla, devuelve {} y las líneas salen sin aviso: el
-// aviso es una ayuda, no algo de lo que dependa la compra.
-export function useCartPrices(lines: CartLine[]): Record<number, ProductPrice> {
+// Si la petición falla, devuelve {} y todo sale sin precio ni aviso: es
+// una ayuda, no algo de lo que dependa la compra.
+export function useClientPrices(productIds: number[]): Record<number, ProductPrice> {
     const [prices, setPrices] = useState<Record<number, ProductPrice>>({});
 
     // La "huella" de la lista: ids únicos y ordenados, en un string.
     // useEffect compara sus dependencias con ===; un array nuevo en cada
     // render sería siempre distinto, un string con el mismo contenido no.
-    const idsKey = [...new Set(lines.map((line) => line.id))]
+    const idsKey = [...new Set(productIds)]
         .sort((a, b) => a - b)
         .join(",");
 
     useEffect(() => {
-        // Carrito vacío: nada que pedir. Los precios viejos se quedan
-        // guardados, pero no se pintan porque no hay líneas.
+        // Sin productos: nada que pedir. Los precios viejos se quedan
+        // guardados, pero no se pintan porque no hay nada que pintar.
         if (idsKey === "") {
             return;
         }

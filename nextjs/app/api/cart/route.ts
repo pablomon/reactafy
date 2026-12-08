@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import type { Cart } from "@/types/cart";
 import type { Money } from "@/types/money";
 import { siteConfig } from "@/config/site";
+import { readCartItemExtension, readCrossSells } from "@/utils/security/readCartExtensions";
 import { sessionCookieOptions } from "@/utils/security/sessionCookieOptions";
 
 const WORDPRESS_URL = siteConfig.WORDPRESS_URL;
@@ -129,14 +130,19 @@ type WooMoneyFields = {
     currency_minor_unit: number;
 };
 
-type WooCart = Omit<Cart, "items" | "totals"> & {
-    items: (Omit<Cart["items"][number], "prices" | "totals"> & {
+// `extensions`: lo que añade el plugin aguafy-core a la Store API
+// (includes/backend/API/cart-extension.php). Se tipa como unknown a
+// propósito: no nos fiamos de su forma y lo valida readCartExtensions.
+type WooCart = Omit<Cart, "items" | "totals" | "crossSells"> & {
+    items: (Omit<Cart["items"][number], "prices" | "totals" | "isGift" | "promo"> & {
         prices: WooMoneyFields & { price: string };
         totals: WooMoneyFields & {
             line_subtotal: string;
             line_total: string;
         };
+        extensions?: { aguafy?: unknown };
     })[];
+    extensions?: { aguafy?: unknown };
     totals: WooMoneyFields & {
         total_items: string;
         total_price: string;
@@ -176,7 +182,11 @@ function normalizeCart(data: WooCart): Cart {
                 line_subtotal: toMoney(item.totals.line_subtotal, item.totals),
                 line_total: toMoney(item.totals.line_total, item.totals),
             },
+            ...readCartItemExtension(item.extensions?.aguafy),
+            // ↑ Spread: añade isGift y promo ya validados
         })),
+
+        crossSells: readCrossSells(data.extensions?.aguafy),
 
         totals: {
             total_items: toMoney(data.totals.total_items, data.totals),
@@ -285,6 +295,7 @@ export async function GET() {
         const emptyCart: Cart = {
             items: [],
             items_count: 0,
+            crossSells: [],
             totals: null,
         };
 
