@@ -22,6 +22,29 @@ export class CartError extends Error {
     }
 }
 
+// Código propio (no de Woo) para "no hubo respuesta": sin conexión, o
+// el servidor no contesta. toSafeCartMessage lo traduce a "Sin conexión".
+export const OFFLINE_CODE = "aguafy_offline";
+
+// fetch con el error de red traducido. Sin conexión, fetch no devuelve
+// una respuesta con status: lanza un TypeError ("Failed to fetch"). Lo
+// convertimos en un CartError con status 0 (el mismo que da el
+// navegador cuando no hay respuesta), así CartContext lo trata como
+// cualquier otro error y el aviso dice lo que pasa de verdad (bloque 9,
+// decisión 7). Como envolver un HttpRequestException en una excepción
+// propia en C#.
+async function cartFetch(init?: RequestInit): Promise<Response> {
+    try {
+        return await fetch(CART_API_URL, init);
+    } catch (error) {
+        if (error instanceof TypeError) {
+            throw new CartError(0, OFFLINE_CODE);
+        }
+
+        throw error;
+    }
+}
+
 // Lee el cuerpo de una respuesta de error de /api/cart ({ code }).
 // Si no es JSON o no trae code, se queda en null: el error sigue
 // llevando el status.
@@ -50,7 +73,7 @@ function sendJson(
     method: "POST" | "PUT" | "DELETE",
     body: Record<string, unknown>
 ): Promise<Response> {
-    return fetch(CART_API_URL, {
+    return cartFetch({
         method,
         headers: {
             "Content-Type": "application/json",
@@ -60,7 +83,7 @@ function sendJson(
 }
 
 export async function getCart(): Promise<Cart> {
-    const response = await fetch(CART_API_URL);
+    const response = await cartFetch();
     return readCart(response);
 }
 

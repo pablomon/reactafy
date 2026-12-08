@@ -40,6 +40,12 @@ const CART_MESSAGES = new Map<string, string>([
         "woocommerce_rest_cart_product_sold_individually",
         "Solo se puede comprar una unidad de este producto.",
     ],
+    // Este no es de Woo: lo pone cartService cuando no hubo respuesta
+    // (sin conexión). Ver OFFLINE_CODE.
+    [
+        "aguafy_offline",
+        "Sin conexión. Revisa tu internet y vuelve a intentarlo.",
+    ],
 ]);
 
 const GENERIC_MESSAGE =
