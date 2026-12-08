@@ -106,7 +106,7 @@ function SuggestionRails({ suggestions }: { suggestions: CartSuggestions }) {
                     <h3 className={styles.emptyRepeatTitle}>
                         Repetir tu último pedido · {lastOrder.date}
                     </h3>
-                    <RepeatOrderButton lines={lastOrder.lines} />
+                    <RepeatOrderButton lines={lastOrder.lines} orderDate={lastOrder.date} />
                 </section>
             )}
 

@@ -124,7 +124,10 @@ async function LastOrderCard({ order }: { order: OrderDetail }) {
             <p className={styles.orderItems}>{summary}</p>
 
             <div className={styles.orderActions}>
-                <RepeatOrderButton lines={repeatLines} />
+                <RepeatOrderButton
+                    lines={repeatLines}
+                    orderDate={formatShortDate(order.date, store.timezone)}
+                />
 
                 <Link href={`/zona-de-usuario/pedidos/${order.id}/`} className={styles.orderLink}>
                     Ver detalle

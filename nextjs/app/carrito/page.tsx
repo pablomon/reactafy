@@ -5,6 +5,7 @@ import { useContext } from "react";
 import { CartContext } from "@/app/context/CartContext";
 import CartLines from "@/components/cart/CartLines";
 import EmptyCart from "@/components/cart/EmptyCart";
+import RepeatNotice from "@/components/cart/RepeatNotice";
 import CartSummary from "@/components/cart/CartSummary";
 import styles from "@/components/cart/Cart.module.css";
 
@@ -30,6 +31,7 @@ export default function CartPage() {
                 {/* CartLines se queda montado aunque no haya productos: al
                     quitar el último, es quien lleva el foco al título y anuncia
                     "quitado del carrito" al lector de pantalla. */}
+                <RepeatNotice />
                 <CartLines titleId="cart-page-title" />
                 {isEmpty && <EmptyCart visible />}
                 <CartSummary />

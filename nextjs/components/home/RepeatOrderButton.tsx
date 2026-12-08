@@ -29,11 +29,17 @@ type Status = "idle" | "adding";
 // las cambiara en el navegador, solo cambiaría lo que añade a SU propio
 // carrito, que es lo mismo que puede hacer con cualquier botón "+ Añadir".
 // Cada línea pasa por /api/cart/, que ya valida id y cantidad.
-export default function RepeatOrderButton({ lines }: { lines: RepeatLine[] }) {
-    const { addItem, openCart } = useContext(CartContext);
+type RepeatOrderButtonProps = {
+    lines: RepeatLine[];
+    // Fecha del pedido ya formateada ("12 nov") para el aviso del carrito
+    orderDate?: string;
+};
+
+export default function RepeatOrderButton({ lines, orderDate }: RepeatOrderButtonProps) {
+    const { addItem, openCart, showRepeatNotice } = useContext(CartContext);
     const [status, setStatus] = useState<Status>("idle");
-    // Resultado para quien no lo ve (lector de pantalla) y para todos si
-    // algo no se pudo añadir
+    // Solo si no se pudo añadir nada (el carrito no se abre). Si se
+    // añadió algo, el resultado va arriba del carrito (RepeatNotice).
     const [message, setMessage] = useState("");
 
     async function repeat() {
@@ -64,13 +70,15 @@ export default function RepeatOrderButton({ lines }: { lines: RepeatLine[] }) {
         );
 
         const added = results.filter((result) => result.status === "fulfilled").length;
-        const missing = lines.length - added;
+        const text = repeatOrderMessage(added, lines.length, orderDate);
 
-        setMessage(repeatOrderMessage(added, missing));
         setStatus("idle");
 
         if (added > 0) {
+            showRepeatNotice(text);
             openCart();
+        } else {
+            setMessage(text);
         }
     }
 

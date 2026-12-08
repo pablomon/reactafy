@@ -8,6 +8,7 @@ import { usePathname } from "next/navigation";
 import { CartContext } from "@/app/context/CartContext";
 import CartLines from "./CartLines";
 import EmptyCart from "./EmptyCart";
+import RepeatNotice from "./RepeatNotice";
 import CartSummary from "./CartSummary";
 import styles from "./Cart.module.css";
 
@@ -92,6 +93,7 @@ export default function CartDrawer() {
                     {/* CartLines se queda montado aunque no haya productos: al
                         quitar el último, es quien lleva el foco al título y anuncia
                         "quitado del carrito" al lector de pantalla. */}
+                    <RepeatNotice />
                     <CartLines titleId="cart-drawer-title" />
                     {isEmpty && <EmptyCart visible={isOpen} />}
                     <CartSummary />

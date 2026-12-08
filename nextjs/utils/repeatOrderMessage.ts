@@ -1,20 +1,29 @@
 // Texto del resultado de "Repetir pedido" (RepeatOrderButton).
 // Función pura aparte para poder testearla sin navegador.
-// "Añadimos 5 productos. 1 ya no está disponible."
-export function repeatOrderMessage(added: number, missing: number): string {
-    const addedText =
-        added === 0
-            ? "No se pudo añadir ningún producto."
-            : `Añadimos ${added} ${added === 1 ? "producto" : "productos"}.`;
+//
+// Si se añadió algo, va arriba del carrito (especificación, pantalla 25):
+// "✓ Hemos añadido 5 de los 6 productos de tu pedido del 12 nov. Revisa
+// las cantidades antes de pagar."
+// Si no se añadió nada, el carrito no se abre y el texto sale bajo el
+// botón.
+//
+// `orderDate` es opcional ("12 nov"): sin fecha dice "tu último pedido".
+// El "?" de `orderDate?` es como un parámetro opcional de C#
+// (string? orderDate = null).
+export function repeatOrderMessage(added: number, total: number, orderDate?: string): string {
+    const order = orderDate ? `tu pedido del ${orderDate}` : "tu último pedido";
 
-    if (missing === 0) {
-        return addedText;
+    if (added === 0) {
+        return `No se pudo añadir ningún producto de ${order}.`;
     }
 
-    const missingText =
-        missing === 1
-            ? "1 ya no está disponible."
-            : `${missing} ya no están disponibles.`;
+    let what: string;
 
-    return `${addedText} ${missingText}`;
+    if (added === total) {
+        what = total === 1 ? "el producto" : `los ${total} productos`;
+    } else {
+        what = `${added} de los ${total} productos`;
+    }
+
+    return `✓ Hemos añadido ${what} de ${order}. Revisa las cantidades antes de pagar.`;
 }

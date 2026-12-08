@@ -61,10 +61,15 @@ type CartContextType = {
     // null si no hay nada que avisar.
     notice: CartNoticeMessage | null;
     dismissNotice: () => void;
-    // Panel "Cesta"
+    // Panel del carrito
     isOpen: boolean;
     openCart: () => void;
     closeCart: () => void;
+    // Aviso de arriba del carrito tras "Repetir pedido" (especificación,
+    // pantalla 25). null si no hay. Se borra al cerrar el carrito.
+    repeatNotice: string | null;
+    showRepeatNotice: (text: string) => void;
+    dismissRepeatNotice: () => void;
 };
 
 type CartProviderProps = {
@@ -92,6 +97,9 @@ export const CartContext = createContext<CartContextType>({
     isOpen: false,
     openCart: () => { },
     closeCart: () => { },
+    repeatNotice: null,
+    showRepeatNotice: () => { },
+    dismissRepeatNotice: () => { },
 });
 
 // Importe de una línea provisional: precio de 1 caja × cantidad. Es
@@ -165,13 +173,21 @@ export default function CartProvider(props: CartProviderProps) {
     const [cart, setCart] = useState<Cart | null>(null);
     const [isOpen, setIsOpen] = useState(false);
     const [notice, setNotice] = useState<CartNoticeMessage | null>(null);
+    const [repeatNotice, setRepeatNotice] = useState<string | null>(null);
 
     // useCallback: la misma función en cada render. CartDrawer las usa
     // en las dependencias de sus efectos; si cambiaran en cada render,
     // esos efectos se repetirían sin parar.
     const openCart = useCallback(() => setIsOpen(true), []);
-    const closeCart = useCallback(() => setIsOpen(false), []);
+    const closeCart = useCallback(() => {
+        setIsOpen(false);
+        // El aviso de "Repetir pedido" es de ESE momento: si vuelves a
+        // abrir el carrito más tarde, ya no tiene sentido
+        setRepeatNotice(null);
+    }, []);
     const dismissNotice = useCallback(() => setNotice(null), []);
+    const showRepeatNotice = useCallback((text: string) => setRepeatNotice(text), []);
+    const dismissRepeatNotice = useCallback(() => setRepeatNotice(null), []);
     // Cambios pendientes: peticiones en la cola + clics en debounce.
     const [pending, setPending] = useState(0);
 
@@ -418,6 +434,9 @@ export default function CartProvider(props: CartProviderProps) {
                 isOpen,
                 openCart,
                 closeCart,
+                repeatNotice,
+                showRepeatNotice,
+                dismissRepeatNotice,
             }}
         >
             {props.children}
