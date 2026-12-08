@@ -288,7 +288,14 @@
 }
 
 
+/* display: flex hace que la tarjeta llene el alto del <li>. El grid ya
+   estira cada <li> al alto de la fila (la tarjeta más alta), pero un <li>
+   normal no estira a su hijo; un flex sí (align-items: stretch por
+   defecto). Con .purchase { margin-top: auto } el botón queda abajo y
+   alineado en todas. Sin JS: no hay saltos al cargar y se recalcula solo
+   si una tarjeta crece (aviso de tramo). */
 .carouselItem {
+    display: flex;
     scroll-snap-align: start;
     min-width: 0;
 }
