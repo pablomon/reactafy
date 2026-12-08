@@ -63,7 +63,37 @@ export default function CheckoutButton(props: CheckoutButtonProps) {
             onClick={handleCheckout}
             disabled={props.disabled || redirecting}
         >
-            {label}
+            {/* Icono de tarjeta y "›" (Pablo, 2026-12-08). Decorativos:
+                el nombre del botón es el texto. */}
+            <svg
+                className={styles.icon}
+                width="26"
+                height="26"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.75"
+                strokeLinecap="round"
+                aria-hidden="true"
+            >
+                <rect x="2.5" y="5" width="19" height="14" rx="2" />
+                <path d="M2.5 10h19M6 15h3M11 15h2" />
+            </svg>
+            <span>{label}</span>
+            <svg
+                className={styles.icon}
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+            >
+                <path d="M9 6l6 6-6 6" />
+            </svg>
         </button>
     );
 }
