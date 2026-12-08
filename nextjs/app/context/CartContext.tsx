@@ -165,6 +165,7 @@ function withAddedItem(
         // Lo que no sabemos hasta que conteste Woo
         isGift: false,
         promo: null,
+        unitNoun: null,
     };
 
     return {

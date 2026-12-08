@@ -1,5 +1,5 @@
 import { Money } from "./money";
-import type { Product } from "./product";
+import type { Product, UnitNoun } from "./product";
 
 // Regla de regalo de ADP de un producto: "Paga 4, llévate 5" es
 // { buy: 4, get: 1 }. Viene del plugin (extensions.aguafy de la Store API).
@@ -35,6 +35,9 @@ export type CartLine = {
     isGift: boolean;
     // Promoción de regalo del producto; null si no tiene
     promo: CartPromo | null;
+    // "botella"/"botellas" del envase (ACF, vía el plugin); null si no
+    // la tiene y entonces se usa la lista de reserva de productFormat
+    unitNoun: UnitNoun | null;
 };
 
 export type Cart = {

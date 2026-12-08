@@ -92,7 +92,13 @@ describe("GET /api/cart", () => {
                 items: [
                     {
                         ...wooCart.items[0],
-                        extensions: { aguafy: { isGift: false, promo: { buy: 4, get: 1, html: "<b>x</b>" } } },
+                        extensions: {
+                            aguafy: {
+                                isGift: false,
+                                promo: { buy: 4, get: 1, html: "<b>x</b>" },
+                                unitNoun: { one: "botella", many: "botellas" },
+                            },
+                        },
                     },
                     {
                         ...wooCart.items[0],
@@ -102,7 +108,9 @@ describe("GET /api/cart", () => {
                     {
                         ...wooCart.items[0],
                         key: "rara",
-                        extensions: { aguafy: { isGift: "sí", promo: { buy: -1, get: "1" } } },
+                        extensions: {
+                            aguafy: { isGift: "sí", promo: { buy: -1, get: "1" }, unitNoun: { one: "x".repeat(40), many: "y" } },
+                        },
                     },
                 ],
                 extensions: { aguafy: { crossSells: [product, { id: "1" }, "basura"] } },
@@ -114,9 +122,10 @@ describe("GET /api/cart", () => {
         // La promo pasa con solo buy y get (el resto se queda fuera)
         expect(cart.items[0].promo).toEqual({ buy: 4, get: 1 });
         expect(cart.items[0].isGift).toBe(false);
+        expect(cart.items[0].unitNoun).toEqual({ one: "botella", many: "botellas" });
         expect(cart.items[1].isGift).toBe(true);
         // Valores con otro tipo: como si no hubiera promo ni regalo
-        expect(cart.items[2]).toMatchObject({ isGift: false, promo: null });
+        expect(cart.items[2]).toMatchObject({ isGift: false, promo: null, unitNoun: null });
         // Solo las tarjetas con id y título válidos
         expect(cart.crossSells).toEqual([product]);
     });
@@ -127,7 +136,7 @@ describe("GET /api/cart", () => {
 
         const cart = await (await GET()).json();
 
-        expect(cart.items[0]).toMatchObject({ isGift: false, promo: null });
+        expect(cart.items[0]).toMatchObject({ isGift: false, promo: null, unitNoun: null });
         expect(cart.crossSells).toEqual([]);
     });
 

@@ -125,15 +125,30 @@ export function productQuantity(product: Product): number | null {
     return Number.isFinite(quantity) && quantity > 0 ? quantity : null;
 }
 
-// Líneas del carrito (Store API de Woo: los atributos llegan como
-// "attribute_pa_cantidad" / "pa_cantidad").
-export function cartLineFormat(line: CartLine): string {
-    const get = (slug: string) =>
-        line.variation.find((v) => v.raw_attribute.endsWith(slug))?.value;
+// Valor de un atributo de una línea del carrito (Store API de Woo: los
+// atributos llegan como "attribute_pa_cantidad" / "pa_cantidad").
+function cartLineAttribute(line: CartLine, slug: string) {
+    return line.variation.find((v) => v.raw_attribute.endsWith(slug))?.value;
+}
 
+// Líneas del carrito. La palabra del envase llega del plugin
+// (line.unitNoun); si no, la de la lista de reserva.
+export function cartLineFormat(line: CartLine): string {
     return formatParts({
-        quantity: get("cantidad"),
-        container: get("envase"),
-        volume: get("volumen"),
+        quantity: cartLineAttribute(line, "cantidad"),
+        container: cartLineAttribute(line, "envase"),
+        volume: cartLineAttribute(line, "volumen"),
+        noun: line.unitNoun,
     });
+}
+
+// Unidades de la caja de una línea (24). null si no tiene cantidad.
+export function cartLineQuantity(line: CartLine): number | null {
+    const quantity = Number(cartLineAttribute(line, "cantidad"));
+    return Number.isFinite(quantity) && quantity > 0 ? quantity : null;
+}
+
+// Nombre de UNA unidad de la caja de una línea: "botella"…
+export function cartLineUnitNoun(line: CartLine): string {
+    return line.unitNoun?.one ?? fallbackNoun(cartLineAttribute(line, "envase")).one;
 }

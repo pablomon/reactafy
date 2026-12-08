@@ -134,7 +134,7 @@ type WooMoneyFields = {
 // (includes/backend/API/cart-extension.php). Se tipa como unknown a
 // propósito: no nos fiamos de su forma y lo valida readCartExtensions.
 type WooCart = Omit<Cart, "items" | "totals" | "crossSells"> & {
-    items: (Omit<Cart["items"][number], "prices" | "totals" | "isGift" | "promo"> & {
+    items: (Omit<Cart["items"][number], "prices" | "totals" | "isGift" | "promo" | "unitNoun"> & {
         prices: WooMoneyFields & { price: string };
         totals: WooMoneyFields & {
             line_subtotal: string;
@@ -183,7 +183,7 @@ function normalizeCart(data: WooCart): Cart {
                 line_total: toMoney(item.totals.line_total, item.totals),
             },
             ...readCartItemExtension(item.extensions?.aguafy),
-            // ↑ Spread: añade isGift y promo ya validados
+            // ↑ Spread: añade isGift, promo y unitNoun ya validados
         })),
 
         crossSells: readCrossSells(data.extensions?.aguafy),

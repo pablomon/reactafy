@@ -11,8 +11,8 @@ import { useClientPrices } from "@/hooks/useClientPrices";
 import { formatPrice } from "@/utils/formatPrice";
 import { moneyToNumber, numberToMoney } from "@/utils/money";
 import { cartPromoText } from "@/utils/cartPromoText";
-import { nextTierNotice } from "@/utils/productCardData";
-import { cartLineFormat } from "@/utils/productFormat";
+import { nextTierNotice, unitPrice } from "@/utils/productCardData";
+import { cartLineFormat, cartLineQuantity, cartLineUnitNoun } from "@/utils/productFormat";
 import styles from "./Cart.module.css";
 
 // "24 latas de 500 ml"; si el producto no tiene esos atributos, sus
@@ -102,6 +102,20 @@ export default function CartLines({ titleId }: CartLinesProps) {
         return numberToMoney(total, line.prices.price);
     }
 
+    // " ($6.29 por botella)": precio de una unidad de la caja, con la
+    // palabra del envase (Pablo, 2026-12-08). Nada si la línea no dice
+    // cuántas unidades trae.
+    function renderUnitPrice(line: CartLine) {
+        const units = cartLineQuantity(line);
+
+        if (!units) {
+            return null;
+        }
+
+        const price = formatPrice(unitPrice(line.prices.price, units));
+        return ` (${price} por ${cartLineUnitNoun(line)})`;
+    }
+
     // Avisos de la línea: la promoción de regalo y el siguiente tramo.
     // Devuelve null si no hay ninguno (React no pinta nada con null).
     function renderNotices(line: CartLine) {
@@ -181,6 +195,7 @@ export default function CartLines({ titleId }: CartLinesProps) {
                         data-pending={isSyncing}
                     >
                         {formatPrice(line.prices.price)} por caja
+                        {renderUnitPrice(line)}
                     </span>
                 </p>
 

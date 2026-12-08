@@ -1,5 +1,5 @@
 import type { CartLine, CartPromo } from "@/types/cart";
-import type { Product } from "@/types/product";
+import type { Product, UnitNoun } from "@/types/product";
 
 // Lee lo que el plugin aguafy-core añade al carrito de la Store API
 // (`extensions.aguafy`, ver includes/backend/API/cart-extension.php).
@@ -24,18 +24,38 @@ function isPositiveInteger(value: unknown): value is number {
     return Number.isInteger(value) && (value as number) > 0;
 }
 
-// isGift y promo de una línea. Si falta o no encaja: sin regalo ni promo.
-export function readCartItemExtension(value: unknown): Pick<CartLine, "isGift" | "promo"> {
-    // Pick<CartLine, "isGift" | "promo">: un tipo con solo esos dos
-    // campos de CartLine (como una interfaz "recortada")
+// isGift, promo y unitNoun de una línea. Si falta o no encaja: sin
+// regalo, sin promo y sin palabra (Next usa la de reserva).
+export function readCartItemExtension(value: unknown): Pick<CartLine, "isGift" | "promo" | "unitNoun"> {
+    // Pick<CartLine, …>: un tipo con solo esos campos de CartLine (como
+    // una interfaz "recortada")
     if (!isRecord(value)) {
-        return { isGift: false, promo: null };
+        return { isGift: false, promo: null, unitNoun: null };
     }
 
     return {
         isGift: value.isGift === true,
         promo: readPromo(value.promo),
+        unitNoun: readUnitNoun(value.unitNoun),
     };
+}
+
+// Longitud máxima razonable de la palabra ("botella", "tetra paks"…).
+// Lo escribe el equipo en un campo ACF: si alguien pega un texto
+// enorme, no se pinta. React ya escapa el HTML, así que el riesgo no es
+// de inyección sino de romper el diseño.
+const MAX_NOUN_LENGTH = 30;
+
+function isShortText(value: unknown): value is string {
+    return typeof value === "string" && value.trim() !== "" && value.length <= MAX_NOUN_LENGTH;
+}
+
+function readUnitNoun(value: unknown): UnitNoun | null {
+    if (!isRecord(value) || !isShortText(value.one) || !isShortText(value.many)) {
+        return null;
+    }
+
+    return { one: value.one.trim(), many: value.many.trim() };
 }
 
 function readPromo(value: unknown): CartPromo | null {
