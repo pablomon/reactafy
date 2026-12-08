@@ -34,7 +34,7 @@
 }
 
 /* ---- Cuenta ----
-   Móvil: solo icono, en un cuadrado de 44 × 44 (mínimo táctil, WCAG 2.5.5).
+   Móvil: solo icono (o inicial con sesión), en un cuadrado de 44 × 44 (mínimo táctil, WCAG 2.5.5).
    Escritorio: icono + "Accede" / "Mi cuenta". */
 
 .account {
@@ -62,8 +62,24 @@
     display: flex;
 }
 
-/* Punto de sesión iniciada: arriba a la derecha del icono. El borde del
-   color del fondo lo separa del trazo del icono. */
+/* Con sesión: inicial del nombre en un círculo de acento (28 px, dentro
+   de la zona táctil de 44 × 44 del enlace) */
+.accountInitial {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1;
+}
+
+/* Respaldo si hay sesión pero no nombre: punto de acento arriba a la
+   derecha del icono. El borde del color del fondo lo separa del trazo. */
 .accountDot {
     position: absolute;
     top: -2px;
