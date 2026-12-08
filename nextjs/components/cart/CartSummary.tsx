@@ -40,7 +40,7 @@ export default function CartSummary() {
 
     // Arriba (hace scroll con los productos): el resumen de pedido.
     // Abajo, la barra fija de la especificación: progreso hasta el mínimo,
-    // "Total · IVA incluido" y el botón para pagar.
+    // "Total · Tasas incluidas" y el botón para pagar.
     return (
         <div className={styles.summary}>
             {/* Resumen de pedido (especificación). aria-busy: mientras
@@ -141,7 +141,8 @@ export default function CartSummary() {
 
                 <p className={styles.barTotal} aria-busy={isSyncing}>
                     <span>
-                        Total <span className={styles.barTotalNote}>· IVA incluido</span>
+                        {/* "Tasas", como en el resumen (Pablo, 2026-12-08) */}
+                        Total <span className={styles.barTotalNote}>· Tasas incluidas</span>
                     </span>
                     <strong
                         className={`${styles.barTotalAmount} ${styles.amount}`}
