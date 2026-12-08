@@ -65,6 +65,6 @@
 }
 
 .skeletonCard {
-    flex: 0 0 150px;
-    height: 300px;
+    flex: 0 0 var(--card-mini-width);
+    height: 390px;             /* alto aproximado de una mini tarjeta */
 }

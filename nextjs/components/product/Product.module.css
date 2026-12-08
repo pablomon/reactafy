@@ -271,8 +271,8 @@
 .carouselTrack {
     display: grid;
     grid-auto-flow: column;
-    /* Mini tarjetas de 150 px, como los carruseles de la home */
-    grid-auto-columns: 150px;
+    /* Mini tarjetas del mismo ancho que los carruseles de la home */
+    grid-auto-columns: var(--card-mini-width);
     gap: 12px;
     margin: 0;
     padding: 0 0 var(--spacing-sm);

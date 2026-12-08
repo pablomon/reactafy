@@ -13,19 +13,21 @@
     color: var(--color-text);
 }
 
-/* ---- Mini tarjeta: columna de 150 px ---- */
+/* ---- Mini tarjeta: columna de --card-mini-width (188 px) ---- */
 
 .mini {
     flex-direction: column;
     gap: var(--spacing-sm);
-    flex: 0 0 150px;           /* en un carrusel no se encoge */
-    width: 150px;              /* misma altura que las demás de la fila */
+    flex: 0 0 var(--card-mini-width);  /* en un carrusel no se encoge */
+    width: var(--card-mini-width);             /* misma altura que las demás de la fila */
     padding: var(--spacing-sm);
     border-radius: var(--radius-sm);
 }
 
+/* Foto cuadrada a todo el ancho de la tarjeta: el alto sale del ancho
+   (188 − 16 de relleno = 172 × 172) */
 .miniImage {
-    height: 88px;
+    aspect-ratio: 1 / 1;
 }
 
 .miniName {

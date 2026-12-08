@@ -50,6 +50,11 @@
   --radius-pill: 22px;   /* radio/pastilla: botón principal, chips, buscador */
   --radius-lg: 16px;
   --radius-xl: 24px;
+
+  /* Mini tarjeta de los carruseles (especificación móvil): en un móvil
+     de 375 px se ve una entera y casi toda la siguiente. Lo usan la
+     tarjeta, los dos carruseles y sus esqueletos. */
+  --card-mini-width: 188px;
   --radius-2xl: 32px;
 
   /* Layout */

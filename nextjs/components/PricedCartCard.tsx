@@ -9,7 +9,7 @@ import type { ProductPrice } from "@/types/productPrice";
 
 type Prices = Record<number, ProductPrice>;
 
-// "mini": carruseles (150 px). "list": listados, a lo ancho.
+// "mini": carruseles (188 px). "list": listados, a lo ancho.
 // Union type: solo admite esos dos textos, como un enum de C#.
 type CardVariant = "mini" | "list";
 

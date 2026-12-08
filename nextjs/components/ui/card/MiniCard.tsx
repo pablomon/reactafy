@@ -7,7 +7,7 @@ import { CardImage, CardNote, CardNotice, CardPrice, CardPurchase } from "./Card
 import type { ProductCardProps } from "./types";
 import styles from "./Card.module.css";
 
-// Mini tarjeta (carruseles, 150 px de ancho). Figma: "Mini tarjeta".
+// Mini tarjeta (carruseles, 188 px de ancho: --card-mini-width). Figma: "Mini tarjeta".
 export default function MiniCard(props: ProductCardProps) {
     const {
         name, format, href, imageUrl, badges, price, showFrom, previousPrice,
@@ -25,7 +25,9 @@ export default function MiniCard(props: ProductCardProps) {
                 name={name}
                 badges={badges}
                 soldOut={soldOut}
-                sizes="150px"
+                // Ancho real de la foto: el navegador elige el archivo de
+                // ese tamaño. Si cambia --card-mini-width, cambiar aquí.
+                sizes="188px"
                 className={styles.miniImage}
             />
 

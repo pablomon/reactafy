@@ -3,7 +3,7 @@ import SkeletonCards from "./SkeletonCards";
 import SkeletonText from "./SkeletonText";
 
 // "Te puede interesar": el título y la misma pista del carrusel, con
-// mini tarjetas vacías de 150 px como las reales.
+// mini tarjetas vacías de 188 px como las reales.
 export default function ProductCarouselSkeleton() {
     return (
         <section className={product.carousel} aria-hidden="true">

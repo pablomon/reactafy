@@ -83,10 +83,10 @@
     min-width: 0;
 }
 
-/* Mini tarjeta: columna de 150 px */
+/* Mini tarjeta: columna de --card-mini-width, como la real */
 .skeletonMini {
     flex-direction: column;
-    width: 150px;
+    width: var(--card-mini-width);
     padding: var(--spacing-sm);
     border-radius: var(--radius-sm);
 }
