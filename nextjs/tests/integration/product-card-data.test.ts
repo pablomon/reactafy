@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { Product } from "@/types/product";
 import type { ProductPrice } from "@/types/productPrice";
-import { nextTier, tierForQuantity, toCardData } from "@/utils/productCardData";
+import { nextTier, nextTierNotice, tierForQuantity, toCardData } from "@/utils/productCardData";
 
 // Importes en centavos, como los manda Woo: 389 → "38900"
 function mxn(pesos: number) {
@@ -105,5 +105,24 @@ describe("toCardData", () => {
 
         expect(card.soldOut).toBe(true);
         expect(card.badges).toEqual([{ label: "Nuevo", variant: "outline" }]);
+    });
+});
+
+// Aviso de tramo de las líneas del carrito (y de las tarjetas)
+describe("nextTierNotice", () => {
+    it("cuenta lo que falta desde las cajas que ya hay", () => {
+        expect(nextTierNotice(tiered.tiers, 2)).toBe("$356.34 añadiendo 13 más");
+    });
+
+    it("con 0 cajas busca el tramo como si hubiera 1", () => {
+        expect(nextTierNotice(tiered.tiers, 0)).toBe("$356.34 añadiendo 15 más");
+    });
+
+    it("en el último tramo no hay aviso", () => {
+        expect(nextTierNotice(tiered.tiers, 30)).toBeNull();
+    });
+
+    it("sin tramos no hay aviso", () => {
+        expect(nextTierNotice([], 3)).toBeNull();
     });
 });

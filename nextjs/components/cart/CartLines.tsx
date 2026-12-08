@@ -6,7 +6,11 @@ import { useContext, useEffect, useRef, useState } from "react";
 import type { CartLine } from "@/types/cart";
 import { CartContext } from "@/app/context/CartContext";
 import Stepper from "@/components/ui/Stepper";
+import { CardNotice } from "@/components/ui/card/CardParts";
+import { useCartPrices } from "@/hooks/useCartPrices";
 import { formatPrice } from "@/utils/formatPrice";
+import { moneyToNumber, numberToMoney } from "@/utils/money";
+import { nextTierNotice } from "@/utils/productCardData";
 import { cartLineFormat } from "@/utils/productFormat";
 import styles from "./Cart.module.css";
 
@@ -26,7 +30,12 @@ type CartLinesProps = {
 };
 
 export default function CartLines({ titleId }: CartLinesProps) {
-    const { cart, setQuantity } = useContext(CartContext);
+    const { cart, setQuantity, isSyncing } = useContext(CartContext);
+
+    // Tramos de cada producto, para el aviso "$120 añadiendo 15 más".
+    // "?? []": el hook se llama SIEMPRE, también sin carrito (regla de
+    // los hooks: mismo orden en cada render, nunca dentro de un if).
+    const prices = useCartPrices(cart?.items ?? []);
 
     // Las <li> de cada línea, por su key. useRef guarda un valor entre
     // renders sin volver a pintar (como un campo privado de la clase).
@@ -81,6 +90,38 @@ export default function CartLines({ titleId }: CartLinesProps) {
         setQuantity(line.key, newQuantity);
     }
 
+    // Precio de la caja (de Woo, ya con el tramo de ADP) × cajas.
+    // Se calcula aquí y no con line_total de Woo porque en la Store API
+    // line_total va siempre SIN impuestos, mientras que el precio de la
+    // caja sigue el ajuste de Woo "mostrar precios en el carrito" (con
+    // impuestos). Mezclarlos daría una línea que no cuadra con "$X por
+    // caja". Además, así el total cambia al momento al pulsar + o −.
+    function lineTotal(line: CartLine) {
+        const total = moneyToNumber(line.prices.price) * line.quantity;
+        return numberToMoney(total, line.prices.price);
+    }
+
+    // Devuelve el aviso o null (React no pinta nada con null)
+    function renderTierNotice(line: CartLine) {
+        const price = prices[line.id];
+
+        // Aún no han llegado los precios (o la petición falló): sin aviso
+        if (!price?.tiers) {
+            return null;
+        }
+
+        const notice = nextTierNotice(price.tiers, line.quantity);
+        if (!notice) {
+            return null;
+        }
+
+        return (
+            <div className={styles.lineNotice}>
+                <CardNotice text={notice} />
+            </div>
+        );
+    }
+
     return (
         <>
             <ul className={styles.lines}>
@@ -116,9 +157,10 @@ export default function CartLines({ titleId }: CartLinesProps) {
                         <div className={styles.lineInfo}>
                             <p className={styles.lineName}>{line.name}</p>
                             <p className={styles.lineMeta}>{describe(line)}</p>
-                            <p className={styles.linePrice}>
-                                {formatPrice(line.prices.price)}
-                            </p>
+
+                            {/* Aviso del siguiente tramo, el mismo texto que en
+                                las tarjetas de la tienda */}
+                            {renderTierNotice(line)}
 
                             {/* Sin botón "Eliminar": bajar a 0 quita el producto */}
                             <div className={styles.lineActions}>
@@ -130,6 +172,23 @@ export default function CartLines({ titleId }: CartLinesProps) {
                                     editable
                                     bordered
                                 />
+
+                                {/* Grande, lo que suma la línea al pedido; pequeño,
+                                    el precio de cada caja (decisión de Pablo). */}
+                                <p className={styles.linePrice}>
+                                    <span
+                                        className={`${styles.lineTotal} ${styles.amount}`}
+                                        data-pending={isSyncing}
+                                    >
+                                        {formatPrice(lineTotal(line))}
+                                    </span>
+                                    <span
+                                        className={`${styles.lineBoxPrice} ${styles.amount}`}
+                                        data-pending={isSyncing}
+                                    >
+                                        {formatPrice(line.prices.price)} por caja
+                                    </span>
+                                </p>
                             </div>
                         </div>
                     </li>

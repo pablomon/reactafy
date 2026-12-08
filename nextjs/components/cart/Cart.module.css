@@ -169,24 +169,31 @@
 }
 
 /* ---------- Líneas ---------- */
+/* Líneas como tarjetas (especificación): mismo aspecto que la "Tarjeta
+   lista" de la tienda (ui/card): fondo azul suave, sin borde, esquinas
+   de 12 px y 8 px entre tarjetas. */
 .lines {
     list-style: none;
-    margin: 0;
+    margin: var(--spacing-lg) 0 0;
     padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-sm);
 }
 
 .line {
     display: grid;
-    grid-template-columns: 128px minmax(0, 1fr);
-    gap: var(--spacing-lg);
-    padding: var(--spacing-lg) 0;
-    border-bottom: 1px solid #c9ccd4;
+    grid-template-columns: 88px minmax(0, 1fr);
+    gap: var(--spacing-md);
+    padding: var(--spacing-md);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
 }
 
 .lineImage {
     aspect-ratio: 1 / 1;
-    background: var(--color-surface);
-    border-radius: var(--radius-lg);
+    background: var(--color-background);
+    border-radius: var(--radius-sm);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -212,15 +219,43 @@
     line-height: 1.6;
 }
 
+/* Texto fuerte: 14 semibold (nombres) */
+.lineName {
+    font-weight: 600;
+}
+
+/* Caja del aviso de tramo: lo separa del formato y evita que se
+   estire a todo el ancho */
+.lineNotice {
+    margin-top: var(--spacing-xs);
+    display: flex;
+}
+
+/* Total de la línea (grande) y precio por caja (pequeño), a la derecha
+   del Stepper */
 .linePrice {
-    margin: var(--spacing-xs) 0 0;
-    font-size: var(--text-lg);
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    text-align: right;
+}
+
+/* Destacado: 14 bold → aquí Subtítulo 16 bold, es el importe de la línea */
+.lineTotal {
+    font-size: var(--text-base);
     font-weight: 700;
+}
+
+/* Pequeño: 12 regular gris */
+.lineBoxPrice {
+    color: var(--color-muted);
+    font-size: var(--text-xs);
 }
 
 .lineActions {
     margin-top: auto;
-    padding-top: var(--spacing-sm);
+    padding-top: var(--spacing-md);
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -251,20 +286,31 @@
     margin: var(--spacing-xl) 0;
 }
 
+/* Resumen de pedido: 32 px de separación sobre el bloque (especificación) */
+.orderSummary {
+    margin: var(--spacing-2xl) 0 var(--spacing-xl);
+}
+
+/* Subtítulo: 16 bold (títulos de sección) */
+.orderSummaryTitle {
+    margin: 0 0 var(--spacing-md);
+    font-size: var(--text-base);
+    font-weight: 700;
+}
+
 .totals {
-    margin: var(--spacing-lg) 0 0;
+    margin: 0;
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: var(--spacing-sm);
 }
 
 .totalRow {
     display: flex;
     justify-content: space-between;
+    align-items: baseline;
     gap: var(--spacing-md);
-    padding: 6px var(--spacing-md);
     font-size: var(--text-sm);
-    background: var(--color-surface);
 }
 
 .totalRow dt,
@@ -272,12 +318,26 @@
     margin: 0;
 }
 
-.note {
-    margin: var(--spacing-lg) 0;
-    padding: 0 var(--spacing-md);
-    color: #8a8f9c;
-    font-size: 13px;
-    line-height: 1.6;
+.totalRow dd {
+    text-align: right;
+}
+
+/* El texto del envío ocupa varias líneas: alineado a la derecha y en gris */
+.shippingNote {
+    display: flex;
+    flex-direction: column;
+    max-width: 60%;
+}
+
+.shippingOther {
+    color: var(--color-muted);
+    font-size: var(--text-xs);
+}
+
+.totalRowFinal {
+    padding-top: var(--spacing-sm);
+    border-top: 1px solid var(--color-border);
+    font-weight: 700;
 }
 
 /* ---------- Página /carrito ---------- */

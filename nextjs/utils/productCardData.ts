@@ -37,6 +37,21 @@ export function nextTier(tiers: PriceTier[], quantity: number): PriceTier | null
     return found ?? null;
 }
 
+// Aviso del siguiente tramo: "$120 añadiendo 15 más". null si no hay un
+// tramo más barato por delante. Lo usan las tarjetas y las líneas del
+// carrito, así el texto es el mismo en toda la web.
+// 0 cajas cuenta como 1 para buscar el tramo (es lo que tendrías al
+// tocar "+ Añadir"), pero lo que falta se cuenta desde lo que ya hay.
+export function nextTierNotice(tiers: PriceTier[], quantityInCart: number): string | null {
+    const next = nextTier(tiers, Math.max(quantityInCart, 1));
+
+    if (!next) {
+        return null;
+    }
+
+    return `${formatPrice(next.price)} añadiendo ${next.from - quantityInCart} más`;
+}
+
 // Precio de una unidad de la caja: $389 / 24 botellas = $16.21
 // (también lo usa la barra de compra de la ficha)
 export function unitPrice(boxPrice: Money, units: number): Money {
@@ -117,10 +132,10 @@ export function toCardData(
     }
 
     // Aviso del siguiente tramo: "$120 añadiendo 15 más"
-    const next = nextTier(tiers, quantity);
+    const notice = nextTierNotice(tiers, quantityInCart);
 
-    if (next) {
-        data.notice = `${formatPrice(next.price)} añadiendo ${next.from - quantityInCart} más`;
+    if (notice) {
+        data.notice = notice;
     }
 
     return data;

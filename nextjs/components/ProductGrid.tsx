@@ -6,6 +6,7 @@ import type { ProductPrice } from "@/types/productPrice";
 import styles from "./ProductGrid.module.css";
 import ProductBatch from "@/components/ProductBatch";
 import SkeletonCards from "@/components/skeletons/SkeletonCards";
+import { getProductPricesClient } from "@/services/pricingClient";
 
 // Sin carga automática con el scroll: cada tanda (24) llega de golpe y
 // "Cargar más" trae la siguiente. Lo lento de cada tanda es la petición
@@ -39,26 +40,6 @@ type ProductGridProps = {
     category?: string;
     filters?: Record<string, string>;
 };
-
-async function getProductPricesClient(
-    productIds: number[]
-): Promise<Record<number, ProductPrice>> {
-    if (productIds.length === 0) {
-        return {};
-    }
-
-    const ids = productIds.join(",");
-
-    const response = await fetch(
-        `/api/products/pricing/?ids=${ids}`
-    );
-
-    if (!response.ok) {
-        throw new Error("Failed to fetch prices");
-    }
-
-    return response.json();
-}
 
 export default function ProductGrid({
                                         initialProducts,
