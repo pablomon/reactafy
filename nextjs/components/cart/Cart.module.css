@@ -82,7 +82,7 @@
     justify-content: space-between;
     min-height: calc(44px + 2 * var(--spacing-sm) + 1px);  /* + el borde de abajo */
     padding: var(--spacing-sm) var(--spacing-lg);
-    border-bottom: 1px solid #c9ccd4;
+    border-bottom: 1px solid var(--color-border);   /* color del sistema */
 }
 
 /* Título: 20 bold, con el icono y el globo en la misma línea */
@@ -327,6 +327,16 @@
     white-space: nowrap;
 }
 
+/* "Gratis" de la línea regalo: el mismo chip azul que los avisos */
+.giftChip {
+    margin: 0;
+    align-self: flex-start;
+    padding: var(--spacing-xs) var(--spacing-md);
+    border-radius: var(--radius-pill);
+    background: var(--color-surface);
+    color: var(--color-accent);
+}
+
 /* En la línea regalo, en lugar del Stepper */
 .giftLabel {
     margin: 0;
@@ -519,9 +529,9 @@
     padding: var(--spacing-xl) var(--spacing-md) 120px;
 }
 
+/* Envuelve el título compartido (CartTitle) en /carrito */
 .pageTitle {
     margin: 0 0 var(--spacing-lg);
-    font-size: var(--text-2xl);
 }
 
 .pageLayout {

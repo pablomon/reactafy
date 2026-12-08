@@ -167,9 +167,8 @@ export default function CartLines({ titleId }: CartLinesProps) {
         if (line.isGift) {
             return (
                 <div className={styles.lineActions}>
-                    <p className={styles.linePrice}>
-                        <span className={styles.lineTotal}>Gratis</span>
-                    </p>
+                    {/* En el chip azul de los avisos (Pablo, 2026-12-08) */}
+                    <p className={`${styles.lineTotal} ${styles.giftChip}`}>Gratis</p>
                     <p className={styles.giftLabel}>
                         Regalo de la promoción · {line.quantity}{" "}
                         {line.quantity === 1 ? "caja" : "cajas"}

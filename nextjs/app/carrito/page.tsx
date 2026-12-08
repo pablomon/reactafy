@@ -5,6 +5,7 @@ import { useContext } from "react";
 import { CartContext } from "@/app/context/CartContext";
 import CartCrossSells from "@/components/cart/CartCrossSells";
 import CartLines from "@/components/cart/CartLines";
+import CartTitle from "@/components/cart/CartTitle";
 import EmptyCart from "@/components/cart/EmptyCart";
 import RepeatNotice from "@/components/cart/RepeatNotice";
 import CartSummary from "@/components/cart/CartSummary";
@@ -19,14 +20,10 @@ export default function CartPage() {
 
     return (
         <main className={styles.page}>
-            <h1
-                id="cart-page-title"
-                className={styles.pageTitle}
-                // Recibe el foco si se quita el último producto
-                tabIndex={-1}
-            >
-                Carrito
-            </h1>
+            {/* El mismo título que el panel (Pablo, 2026-12-08) */}
+            <div className={styles.pageTitle}>
+                <CartTitle id="cart-page-title" as="h1" />
+            </div>
 
             <div className={styles.pageLayout}>
                 {/* Columna principal (en escritorio, el resumen va al lado).
