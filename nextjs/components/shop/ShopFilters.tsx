@@ -110,6 +110,7 @@ export default function ShopFilters({
                         aria-haspopup="dialog"
                         onClick={() => setIsOpen(true)}
                     >
+                        <FunnelIcon />
                         Filtros
                         {activeCount > 0 && (
                             <span className={styles.filterBadge}>
@@ -127,19 +128,23 @@ export default function ShopFilters({
 
                 <label className={styles.sort}>
                     <span className={styles.sortLabel}>Ordenar</span>
-                    <select
-                        className={styles.sortSelect}
-                        value={query.get("orderby") ?? ""}
-                        onChange={(event) =>
-                            navigate(setParam(query, "orderby", event.target.value))
-                        }
-                    >
-                        {SORT_OPTIONS.map((option) => (
-                            <option key={option.value} value={option.value}>
-                                {option.label}
-                            </option>
-                        ))}
-                    </select>
+                    <span className={styles.sortControl}>
+                        <SortIcon />
+                        <select
+                            className={styles.sortSelect}
+                            value={query.get("orderby") ?? ""}
+                            onChange={(event) =>
+                                navigate(setParam(query, "orderby", event.target.value))
+                            }
+                        >
+                            {SORT_OPTIONS.map((option) => (
+                                <option key={option.value} value={option.value}>
+                                    {option.label}
+                                </option>
+                            ))}
+                        </select>
+                        <CaretIcon />
+                    </span>
                 </label>
             </div>
 
@@ -254,5 +259,44 @@ export default function ShopFilters({
                 </footer>
             </aside>
         </>
+    );
+}
+
+// ---------- Iconos ----------
+// Decorativos (aria-hidden): el texto del botón y la etiqueta "Ordenar"
+// ya dicen qué hace cada control. currentColor: toman el color del texto.
+
+function FunnelIcon() {
+    return (
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path
+                d="M3 4h18l-7 8.5V19l-4 2v-8.5L3 4z"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinejoin="round"
+            />
+        </svg>
+    );
+}
+
+function SortIcon() {
+    return (
+        <svg className={styles.sortIcon} width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path
+                d="M8 4v15M8 4L4.5 7.5M8 4l3.5 3.5M16 20V5M16 20l-3.5-3.5M16 20l3.5-3.5"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+            />
+        </svg>
+    );
+}
+
+function CaretIcon() {
+    return (
+        <svg className={styles.sortCaret} width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+            <path d="M2 4h8L6 9z" fill="currentColor" />
+        </svg>
     );
 }
