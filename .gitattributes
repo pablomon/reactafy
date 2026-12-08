@@ -1,0 +1,17 @@
+# Finales de línea siempre LF en el repositorio (Pablo, 2026-12-08).
+# Si un editor guarda un fichero en CRLF (Windows), git lo convierte a
+# LF al hacer commit, así un cambio de finales de línea nunca vuelve a
+# colarse como "fichero entero cambiado".
+* text=auto eol=lf
+
+# Binarios: no tocar
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.gif binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.svg text
+*.pdf binary
