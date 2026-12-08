@@ -25,7 +25,7 @@
     display: inline-flex;
     align-items: center;
     min-height: 44px;
-    color: var(--color-text);
+    color: var(--color-accent);   /* azul de acento: se ve que es un enlace (Pablo) */
     text-decoration: none;
     white-space: nowrap;
 }
