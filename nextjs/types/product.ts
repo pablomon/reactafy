@@ -38,7 +38,7 @@ export type ProductEditorial = {
     isFeatured: boolean;
     isNew: boolean;
     isLowStock: boolean;
-    // Entre los 20 más vendidos del último año (calculado en la API).
+    // "Top ventas": lo marca a mano el equipo de ventas (ACF top_ventas).
     // "?": opcional, porque una respuesta vieja de la caché no lo trae.
     isTopSeller?: boolean;
 };
