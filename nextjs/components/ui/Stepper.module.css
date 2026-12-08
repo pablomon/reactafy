@@ -31,6 +31,19 @@
     border-radius: var(--radius-pill);
 }
 
+/* Letra más grande en la pastilla (Pablo, 2026-12-08): número a 16 bold
+   (Subtítulo, antes 14) y − / + a 20 (Título, antes 16). Sin
+   "composes": en selectores de dos clases da error con Turbopack. */
+.large .quantity,
+.large .quantityInput {
+    font-size: var(--text-base);
+    font-weight: 700;
+}
+
+.large .button {
+    font-size: var(--text-lg);
+}
+
 .fullWidth {
     display: flex;
     width: 100%;
