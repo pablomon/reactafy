@@ -40,31 +40,35 @@
     margin: 0;
 }
 
+/* Bloque azul suave sin borde, como el de "Repetir tu último pedido"
+   del carrito vacío (armonización con el carrito, Pablo 2026-12-08) */
 .orderCard {
     display: flex;
     flex-direction: column;
     gap: var(--spacing-xs);
-    padding: var(--spacing-md) var(--spacing-lg);
-    border: 1px solid var(--color-border);
+    padding: var(--spacing-lg);
     border-radius: var(--radius-md);
+    background: var(--color-surface);
 }
 
 .orderCard p {
     margin: 0;
 }
 
+/* 16 bold, como el nombre de una línea del carrito */
 .orderTitle {
-    composes: textoFuerte from "@/components/ui/typography.module.css";
+    composes: subtitulo from "@/components/ui/typography.module.css";
 }
 
+/* 14 gris, como el formato de una línea del carrito */
 .orderMeta {
-    composes: pequeno from "@/components/ui/typography.module.css";
+    composes: texto from "@/components/ui/typography.module.css";
     color: var(--color-muted);
 }
 
 /* El resumen de productos, como mucho en dos líneas */
 .orderItems {
-    composes: pequeno from "@/components/ui/typography.module.css";
+    composes: texto from "@/components/ui/typography.module.css";
     color: var(--color-muted);
     display: -webkit-box;
     -webkit-line-clamp: 2;
