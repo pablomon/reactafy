@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 
 import OrderCard from "@/components/account/OrderCard";
 import Button from "@/components/ui/Button";
+import EmptyState from "@/components/ui/EmptyState";
 import { getMyOrders } from "@/services/accountService";
 import { getStore } from "@/services/storeService";
 import styles from "../account.module.css";
@@ -29,12 +30,14 @@ export default async function OrdersPage({ searchParams }: OrdersPageProps) {
             <h1 className={styles.title}>Mis pedidos</h1>
 
             {orders.length === 0 ? (
-                // Bloque informativo: azul suave sin borde, como "Repetir
-                // tu último pedido" del carrito vacío
-                <div className={styles.emptyOrders}>
-                    <p className={styles.emptyOrdersText}>Todavía no tienes pedidos.</p>
+                // Mismo molde que el resto de estados vacíos (bloque 9)
+                <EmptyState
+                    icon="box"
+                    title="Todavía no tienes pedidos"
+                    text="Cuando hagas tu primer pedido, aquí podrás repetirlo en un toque."
+                >
                     <Button href="/tienda/">Ir a la tienda</Button>
-                </div>
+                </EmptyState>
             ) : (
                 <ul className={styles.orderList}>
                     {orders.map((order) => (

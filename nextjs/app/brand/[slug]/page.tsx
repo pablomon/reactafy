@@ -3,6 +3,8 @@ import { notFound, permanentRedirect } from "next/navigation";
 
 import Breadcrumbs from "@/components/Breadcrumbs";
 import ProductGrid from "@/components/ProductGrid";
+import Button from "@/components/ui/Button";
+import EmptyState from "@/components/ui/EmptyState";
 import { getBrand, getProducts } from "@/services/productService";
 import { getProductPrices } from "@/services/pricingService";
 import { brandPath } from "@/utils/brandPath";
@@ -73,7 +75,12 @@ export default async function BrandPage(props: BrandPageProps) {
             <h1 className={styles.title}>Productos de {brand.name}</h1>
 
             {data.products.length === 0 ? (
-                <p>Ahora mismo no hay productos de {brand.name}.</p>
+                <EmptyState
+                    icon="box"
+                    title={`Ahora mismo no hay productos de ${brand.name}`}
+                >
+                    <Button href="/tienda/" variant="outline">Ver toda la tienda</Button>
+                </EmptyState>
             ) : (
                 <ProductGrid
                     initialProducts={data.products}

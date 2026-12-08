@@ -19,6 +19,12 @@
     composes: texto from "@/components/ui/typography.module.css";
 }
 
+/* "Lo más pedido" sin resultados: el carrusel llega hasta el borde de
+   la pantalla (anula el padding de .main), como en la home */
+.rail {
+    margin: var(--spacing-lg) calc(-1 * var(--spacing-lg)) 0;
+}
+
 .list {
     display: flex;
     flex-direction: column;

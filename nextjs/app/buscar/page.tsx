@@ -1,9 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
 
 import CartListCard from "@/components/CartListCard";
+import PopularProducts from "@/components/home/PopularProducts";
+import { ProductRailSkeleton } from "@/components/home/ProductRail";
+import Chip from "@/components/ui/Chip";
+import EmptyState, { emptyStateStyles } from "@/components/ui/EmptyState";
 import { getProductPrices } from "@/services/pricingService";
 import { searchProducts } from "@/services/searchService";
+import { getStore } from "@/services/storeService";
 import type { ProductPrice } from "@/types/productPrice";
 import type { SearchResponse } from "@/types/search";
 import { parsePage } from "@/utils/parsePage";
@@ -69,6 +75,12 @@ export default async function BuscarPage({ searchParams }: BuscarPageProps) {
     }
 
     const total = results?.pagination.total ?? 0;
+
+    // WhatsApp solo hace falta si no hay resultados. Sin ajustes de la
+    // tienda, el estado sale igual pero sin el enlace.
+    const whatsappUrl = results && total === 0
+        ? (await getStore().catch(() => null))?.whatsappUrl
+        : undefined;
     const totalPages = results?.pagination.totalPages ?? 0;
 
     return (
@@ -80,13 +92,46 @@ export default async function BuscarPage({ searchParams }: BuscarPageProps) {
             </h1>
 
             {results === null && (
-                <p className={styles.text}>No hemos podido buscar ahora mismo. Inténtalo de nuevo en unos segundos.</p>
+                <EmptyState
+                    icon="alert"
+                    title="No hemos podido buscar ahora mismo"
+                    text="Inténtalo de nuevo en unos segundos."
+                />
             )}
 
+            {/* Sin resultados: lo mismo que el panel del buscador
+                (pantalla 9): departamentos, WhatsApp y lo más pedido */}
             {results && total === 0 && (
-                <p className={styles.text}>
-                    No encontramos nada. Revisa cómo está escrito o <Link href="/tienda/">mira toda la tienda</Link>.
-                </p>
+                <>
+                    <EmptyState
+                        icon="search"
+                        title="No encontramos nada"
+                        text="Revisa cómo está escrito o mira por departamento."
+                    >
+                        {/* Ofertas falta a propósito hasta que exista su página */}
+                        <ul className={emptyStateStyles.chips}>
+                            <li><Chip label="Bebidas" href="/tienda/bebidas/" /></li>
+                            <li><Chip label="Alimentos" href="/tienda/alimentos/" /></li>
+                        </ul>
+
+                        {whatsappUrl && (
+                            <a
+                                href={whatsappUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className={emptyStateStyles.link}
+                            >
+                                ¿No lo encuentras? Escríbenos por WhatsApp
+                            </a>
+                        )}
+                    </EmptyState>
+
+                    <div className={styles.rail}>
+                        <Suspense fallback={<ProductRailSkeleton />}>
+                            <PopularProducts title="Lo más pedido" linkLabel="Ver todos" />
+                        </Suspense>
+                    </div>
+                </>
             )}
 
             {results && results.products.length > 0 && (

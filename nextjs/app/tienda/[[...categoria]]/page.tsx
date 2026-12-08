@@ -6,6 +6,8 @@ import CategoryChips from "@/components/CategoryChips";
 import ProductGrid from "@/components/ProductGrid";
 import ActiveFilters from "@/components/shop/ActiveFilters";
 import ShopFilters from "@/components/shop/ShopFilters";
+import Button from "@/components/ui/Button";
+import EmptyState from "@/components/ui/EmptyState";
 import { getCategory, getProducts } from "@/services/productService";
 import { getProductPrices } from "@/services/pricingService";
 import { categoryPath } from "@/utils/categoryPath";
@@ -132,11 +134,26 @@ export default async function TiendaPage(props: TiendaPageProps) {
             />
 
             {data.products.length === 0 ? (
-                <p>
-                    {hasFilters
-                        ? "No hay productos con estos filtros."
-                        : "Ahora mismo no hay productos en esta categoría."}
-                </p>
+                hasFilters ? (
+                    // Filtros sin resultados (bloque 9, decisión 6). Sin
+                    // carrusel: el cliente ya está eligiendo. Los chips de
+                    // tipo ya están arriba (CategoryChips).
+                    <EmptyState
+                        icon="search"
+                        title="Ningún producto cumple estos filtros"
+                        text="Quita alguno para ver más productos."
+                    >
+                        {/* basePath: la misma categoría sin filtros */}
+                        <Button href={basePath}>Borrar filtros</Button>
+                    </EmptyState>
+                ) : (
+                    <EmptyState
+                        icon="box"
+                        title="Ahora mismo no hay productos en esta categoría"
+                    >
+                        <Button href="/tienda/" variant="outline">Ver toda la tienda</Button>
+                    </EmptyState>
+                )
             ) : (
                 <ProductGrid
                     // Otra categoría u otros filtros = grid nuevo (reinicia su estado)
