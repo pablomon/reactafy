@@ -64,8 +64,9 @@
 }
 
 /* Los puntos, debajo de los banners: uno por banner, el activo más oscuro.
-   Cada botón mide 24 px para que se pueda pulsar bien con el dedo, aunque el
-   punto que se ve sea pequeño. */
+   Cada botón mide 20 × 24 px: más grande que el punto que se ve, para poder
+   pulsarlo con el dedo, pero estrecho para que los puntos queden juntos
+   (10 px de hueco entre ellos). */
 .dots {
     display: flex;
     justify-content: center;
@@ -74,8 +75,8 @@
 .dot {
     display: grid;
     place-items: center;
-    width: 1.5rem;
-    height: 1.5rem;
+    width: 20px;
+    height: 24px;
     padding: 0;
     border: 0;
     background: none;
@@ -84,8 +85,8 @@
 
 .dot::after {
     content: "";
-    width: 6px;
-    height: 6px;
+    width: 10px;
+    height: 10px;
     border-radius: 50%;
     background: var(--color-border);
 }
