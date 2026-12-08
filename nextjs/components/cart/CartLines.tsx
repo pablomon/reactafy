@@ -248,7 +248,7 @@ export default function CartLines({ titleId }: CartLinesProps) {
                                             onClick={() => changeLineQuantity(line, 0)}
                                             aria-label={`Quitar ${line.name} del carrito`}
                                         >
-                                            <TrashIcon size={22} />
+                                            <TrashIcon size={20} />
                                         </button>
                                     )}
                                 </div>
@@ -273,7 +273,7 @@ export default function CartLines({ titleId }: CartLinesProps) {
 // el texto del aviso ya lo dice todo (aria-hidden).
 function TagIcon() {
     return (
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path
                 d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9-9-9z"
                 stroke="currentColor"

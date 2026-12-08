@@ -24,16 +24,11 @@
     background: var(--color-surface);
 }
 
-/* Grande y en pastilla (carrito). Los botones crecen con él. */
+/* Pastilla (carrito). Alto mínimo de 44 px: la zona táctil. */
 .large {
-    min-height: 52px;
-    gap: var(--spacing-lg);
-    padding: 0 var(--spacing-sm);
+    min-height: 44px;
+    padding: 0 var(--spacing-xs);
     border-radius: var(--radius-pill);
-}
-
-.large .button {
-    height: 50px;
 }
 
 .fullWidth {
