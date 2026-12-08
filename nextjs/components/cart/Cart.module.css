@@ -247,14 +247,14 @@
     font-weight: 600;
 }
 
-/* Total de la línea (grande) y precio por caja (pequeño), a la derecha
-   del Stepper */
+/* Total de la línea (grande) y precio por caja (pequeño), en una fila
+   encima del Stepper */
 .linePrice {
     margin: 0;
     display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    text-align: right;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: var(--spacing-sm);
 }
 
 /* Destacado: 14 bold → aquí Subtítulo 16 bold, es el importe de la línea */
@@ -273,8 +273,8 @@
     margin-top: auto;
     padding-top: var(--spacing-md);
     display: flex;
-    align-items: center;
-    justify-content: space-between;
+    flex-direction: column;
+    align-items: flex-start;
     gap: var(--spacing-sm);
 }
 

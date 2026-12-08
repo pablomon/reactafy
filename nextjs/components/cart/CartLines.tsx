@@ -144,29 +144,20 @@ export default function CartLines({ titleId }: CartLinesProps) {
         if (line.isGift) {
             return (
                 <div className={styles.lineActions}>
+                    <p className={styles.linePrice}>
+                        <span className={styles.lineTotal}>Gratis</span>
+                    </p>
                     <p className={styles.giftLabel}>
                         Regalo de la promoción · {line.quantity}{" "}
                         {line.quantity === 1 ? "caja" : "cajas"}
-                    </p>
-                    <p className={styles.linePrice}>
-                        <span className={styles.lineTotal}>Gratis</span>
                     </p>
                 </div>
             );
         }
 
+        // Precio encima del Stepper (Pablo, 2026-12-08)
         return (
             <div className={styles.lineActions}>
-                {/* Sin botón "Eliminar": bajar a 0 quita el producto */}
-                <Stepper
-                    quantity={line.quantity}
-                    onChange={(newQuantity) => changeLineQuantity(line, newQuantity)}
-                    unitName="unidad"
-                    itemName={line.name}
-                    editable
-                    bordered
-                />
-
                 {/* Grande, lo que suma la línea al pedido; pequeño, el
                     precio de cada caja (decisión de Pablo). */}
                 <p className={styles.linePrice}>
@@ -183,6 +174,16 @@ export default function CartLines({ titleId }: CartLinesProps) {
                         {formatPrice(line.prices.price)} por caja
                     </span>
                 </p>
+
+                {/* Sin botón "Eliminar": bajar a 0 quita el producto.
+                    Sin reborde en el carrito (Pablo, 2026-12-08). */}
+                <Stepper
+                    quantity={line.quantity}
+                    onChange={(newQuantity) => changeLineQuantity(line, newQuantity)}
+                    unitName="unidad"
+                    itemName={line.name}
+                    editable
+                />
             </div>
         );
     }
