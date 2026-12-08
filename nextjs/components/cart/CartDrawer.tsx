@@ -7,11 +7,15 @@ import { usePathname } from "next/navigation";
 
 import { CartContext } from "@/app/context/CartContext";
 import CartLines from "./CartLines";
+import EmptyCart from "./EmptyCart";
 import CartSummary from "./CartSummary";
 import styles from "./Cart.module.css";
 
 export default function CartDrawer() {
-    const { isOpen, closeCart } = useContext(CartContext);
+    const { cart, isOpen, closeCart } = useContext(CartContext);
+
+    // Vacío de verdad: ya cargado y sin productos (null = aún cargando)
+    const isEmpty = cart !== null && cart.items.length === 0;
     const pathname = usePathname();
     const closeRef = useRef<HTMLButtonElement>(null);
 
@@ -85,7 +89,11 @@ export default function CartDrawer() {
                 </header>
 
                 <div className={styles.drawerBody}>
+                    {/* CartLines se queda montado aunque no haya productos: al
+                        quitar el último, es quien lleva el foco al título y anuncia
+                        "quitado del carrito" al lector de pantalla. */}
                     <CartLines titleId="cart-drawer-title" />
+                    {isEmpty && <EmptyCart visible={isOpen} />}
                     <CartSummary />
                 </div>
             </aside>

@@ -1,11 +1,20 @@
 "use client";
 
+import { useContext } from "react";
+
+import { CartContext } from "@/app/context/CartContext";
 import CartLines from "@/components/cart/CartLines";
+import EmptyCart from "@/components/cart/EmptyCart";
 import CartSummary from "@/components/cart/CartSummary";
 import styles from "@/components/cart/Cart.module.css";
 
-// Respaldo del panel "Cesta" para enlaces directos a /carrito.
+// Respaldo del panel del carrito para enlaces directos a /carrito.
 export default function CartPage() {
+    const { cart } = useContext(CartContext);
+
+    // Vacío de verdad: ya cargado y sin productos (null = aún cargando)
+    const isEmpty = cart !== null && cart.items.length === 0;
+
     return (
         <main className={styles.page}>
             <h1
@@ -18,7 +27,11 @@ export default function CartPage() {
             </h1>
 
             <div className={styles.pageLayout}>
+                {/* CartLines se queda montado aunque no haya productos: al
+                    quitar el último, es quien lleva el foco al título y anuncia
+                    "quitado del carrito" al lector de pantalla. */}
                 <CartLines titleId="cart-page-title" />
+                {isEmpty && <EmptyCart visible />}
                 <CartSummary />
             </div>
         </main>

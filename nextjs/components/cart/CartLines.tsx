@@ -124,76 +124,80 @@ export default function CartLines({ titleId }: CartLinesProps) {
 
     return (
         <>
-            <ul className={styles.lines}>
-                {items.map((line) => (
-                    <li
-                        key={line.key}
-                        className={styles.line}
-                        // tabIndex -1: se le puede dar el foco por código,
-                        // pero no entra en el orden del tabulador.
-                        tabIndex={-1}
-                        aria-label={line.name}
-                        ref={(element) => {
-                            // React llama a esta función al montar (con la
-                            // <li>) y al desmontar (con null).
-                            if (element) {
-                                lineRefs.current.set(line.key, element);
-                            } else {
-                                lineRefs.current.delete(line.key);
-                            }
-                        }}
-                    >
-                        <div className={styles.lineImage}>
-                            {line.images[0] && (
-                                <Image
-                                    src={line.images[0].thumbnail}
-                                    alt=""
-                                    width={128}
-                                    height={128}
-                                />
-                            )}
-                        </div>
-
-                        <div className={styles.lineInfo}>
-                            <p className={styles.lineName}>{line.name}</p>
-                            <p className={styles.lineMeta}>{describe(line)}</p>
-
-                            {/* Aviso del siguiente tramo, el mismo texto que en
-                                las tarjetas de la tienda */}
-                            {renderTierNotice(line)}
-
-                            {/* Sin botón "Eliminar": bajar a 0 quita el producto */}
-                            <div className={styles.lineActions}>
-                                <Stepper
-                                    quantity={line.quantity}
-                                    onChange={(newQuantity) => changeLineQuantity(line, newQuantity)}
-                                    unitName="unidad"
-                                    itemName={line.name}
-                                    editable
-                                    bordered
-                                />
-
-                                {/* Grande, lo que suma la línea al pedido; pequeño,
-                                    el precio de cada caja (decisión de Pablo). */}
-                                <p className={styles.linePrice}>
-                                    <span
-                                        className={`${styles.lineTotal} ${styles.amount}`}
-                                        data-pending={isSyncing}
-                                    >
-                                        {formatPrice(lineTotal(line))}
-                                    </span>
-                                    <span
-                                        className={`${styles.lineBoxPrice} ${styles.amount}`}
-                                        data-pending={isSyncing}
-                                    >
-                                        {formatPrice(line.prices.price)} por caja
-                                    </span>
-                                </p>
+            {/* Sin productos no se pinta la lista (se ve EmptyCart), pero el
+                componente sigue montado por el foco y el anuncio de abajo */}
+            {items.length > 0 && (
+                <ul className={styles.lines}>
+                    {items.map((line) => (
+                        <li
+                            key={line.key}
+                            className={styles.line}
+                            // tabIndex -1: se le puede dar el foco por código,
+                            // pero no entra en el orden del tabulador.
+                            tabIndex={-1}
+                            aria-label={line.name}
+                            ref={(element) => {
+                                // React llama a esta función al montar (con la
+                                // <li>) y al desmontar (con null).
+                                if (element) {
+                                    lineRefs.current.set(line.key, element);
+                                } else {
+                                    lineRefs.current.delete(line.key);
+                                }
+                            }}
+                        >
+                            <div className={styles.lineImage}>
+                                {line.images[0] && (
+                                    <Image
+                                        src={line.images[0].thumbnail}
+                                        alt=""
+                                        width={128}
+                                        height={128}
+                                    />
+                                )}
                             </div>
-                        </div>
-                    </li>
-                ))}
-            </ul>
+
+                            <div className={styles.lineInfo}>
+                                <p className={styles.lineName}>{line.name}</p>
+                                <p className={styles.lineMeta}>{describe(line)}</p>
+
+                                {/* Aviso del siguiente tramo, el mismo texto que en
+                                    las tarjetas de la tienda */}
+                                {renderTierNotice(line)}
+
+                                {/* Sin botón "Eliminar": bajar a 0 quita el producto */}
+                                <div className={styles.lineActions}>
+                                    <Stepper
+                                        quantity={line.quantity}
+                                        onChange={(newQuantity) => changeLineQuantity(line, newQuantity)}
+                                        unitName="unidad"
+                                        itemName={line.name}
+                                        editable
+                                        bordered
+                                    />
+
+                                    {/* Grande, lo que suma la línea al pedido; pequeño,
+                                        el precio de cada caja (decisión de Pablo). */}
+                                    <p className={styles.linePrice}>
+                                        <span
+                                            className={`${styles.lineTotal} ${styles.amount}`}
+                                            data-pending={isSyncing}
+                                        >
+                                            {formatPrice(lineTotal(line))}
+                                        </span>
+                                        <span
+                                            className={`${styles.lineBoxPrice} ${styles.amount}`}
+                                            data-pending={isSyncing}
+                                        >
+                                            {formatPrice(line.prices.price)} por caja
+                                        </span>
+                                    </p>
+                                </div>
+                            </div>
+                        </li>
+                    ))}
+                </ul>
+            )}
 
             {/* role="status": región "aria-live" que el lector lee sola */}
             <p className={styles.srOnly} role="status">
