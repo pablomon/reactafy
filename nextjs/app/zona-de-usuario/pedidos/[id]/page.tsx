@@ -2,7 +2,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
-import OrderStatus from "@/components/account/OrderStatus";
 import { getMyOrder } from "@/services/accountService";
 import { getStore } from "@/services/storeService";
 import { formatDate } from "@/utils/formatDate";
@@ -43,7 +42,7 @@ export default async function OrderPage({ params }: OrderPageProps) {
 
             <div className={styles.orderHeader}>
                 <h1 className={styles.title}>Pedido #{order.number}</h1>
-                <OrderStatus status={order.status} label={order.statusLabel} />
+                {/* Sin estado por ahora (Pablo, 2026-12-08). Para volver a ponerlo: <OrderStatus status={order.status} label={order.statusLabel} /> (y su import de "@/components/account/OrderStatus") */}
             </div>
             <p className={styles.muted}>{formatDate(order.date, store.timezone, true)}</p>
 
