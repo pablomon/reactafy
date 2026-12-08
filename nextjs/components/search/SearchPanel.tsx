@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent, type KeyboardEvent, type RefObject } from "react";
 import { createPortal } from "react-dom";
 
 import BrandsGrid from "@/components/BrandsGrid";
@@ -23,6 +23,10 @@ import styles from "./SearchPanel.module.css";
 type SearchPanelProps = {
     open: boolean;
     onClose: () => void;
+    // Referencia al campo, creada por quien abre el panel: así puede darle
+    // el foco DENTRO del mismo toque que lo abre (ver HeaderSubnav).
+    // RefObject es una "caja" { current } que React rellena con el <input>.
+    inputRef: RefObject<HTMLInputElement | null>;
     brands: BrandSummary[];
     departments: MenuDepartment[];
     // "" si la tienda no tiene WhatsApp configurado
@@ -46,10 +50,9 @@ type Option =
 // aria-activedescendant. Las tarjetas de producto llevan botones (el
 // stepper) y una opción de listbox no puede contener controles, así que
 // los productos van en una lista normal debajo, alcanzable con Tab.
-export default function SearchPanel({ open, onClose, brands, departments, whatsappUrl }: SearchPanelProps) {
+export default function SearchPanel({ open, onClose, inputRef, brands, departments, whatsappUrl }: SearchPanelProps) {
     const router = useRouter();
     const pathname = usePathname();
-    const inputRef = useRef<HTMLInputElement>(null);
 
     const [text, setText] = useState("");
     // Opción señalada con las flechas; -1 = ninguna
@@ -95,6 +98,8 @@ export default function SearchPanel({ open, onClose, brands, departments, whatsa
     useEffect(() => {
         if (!open) return;
 
+        // Respaldo (escritorio, teclado): normalmente el campo ya tiene el
+        // foco, porque se lo da HeaderSubnav al abrir.
         inputRef.current?.focus();
 
         function onKeyDown(event: globalThis.KeyboardEvent) {
@@ -108,7 +113,7 @@ export default function SearchPanel({ open, onClose, brands, departments, whatsa
             document.removeEventListener("keydown", onKeyDown);
             document.body.style.overflow = "";
         };
-    }, [open, onClose]);
+    }, [open, onClose, inputRef]);
 
     // Se cierra al llegar a otra página (tocar una tarjeta, una marca…).
     // Se guarda la ruta anterior en una ref para no cerrarlo al montar.

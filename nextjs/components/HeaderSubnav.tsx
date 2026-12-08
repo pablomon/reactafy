@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useCallback, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 
 import Chip from "@/components/ui/Chip";
 import useHideOnScroll from "@/hooks/useHideOnScroll";
@@ -39,6 +40,28 @@ export default function HeaderSubnav({ departments, brands, whatsappUrl }: Heade
         searchButtonRef.current?.focus();
     }, []);
 
+    // El campo del buscador vive en SearchPanel, pero la referencia se crea
+    // aquí para poder darle el foco desde el toque que abre el panel.
+    const searchInputRef = useRef<HTMLInputElement>(null);
+
+    // Abrir el buscador CON el teclado del móvil ya fuera.
+    //
+    // iPhone (Safari) solo saca el teclado si focus() se llama dentro del
+    // propio toque, de forma síncrona: no vale después, en un useEffect,
+    // ni tras un await. Pero normalmente setState no pinta al momento:
+    // React agrupa los cambios y pinta al acabar el evento, y hasta
+    // entonces el panel está cerrado (inert y oculto) y su campo no
+    // acepta el foco.
+    //
+    // flushSync obliga a React a pintar YA lo que haya dentro, así que en
+    // la línea siguiente el panel está abierto y el campo se puede
+    // enfocar, todavía dentro del toque. Es caro (se salta la agrupación),
+    // por eso solo se usa aquí, donde hace falta.
+    function openSearch() {
+        flushSync(() => setSearchOpen(true));
+        searchInputRef.current?.focus();
+    }
+
     return (
         <>
             <div
@@ -52,7 +75,7 @@ export default function HeaderSubnav({ departments, brands, whatsappUrl }: Heade
                     ref={searchButtonRef}
                     type="button"
                     className={styles.search}
-                    onClick={() => setSearchOpen(true)}
+                    onClick={openSearch}
                     aria-haspopup="dialog"
                     aria-expanded={searchOpen}
                     aria-controls="search-panel"
@@ -102,6 +125,7 @@ export default function HeaderSubnav({ departments, brands, whatsappUrl }: Heade
             <SearchPanel
                 open={searchOpen}
                 onClose={closeSearch}
+                inputRef={searchInputRef}
                 brands={brands}
                 departments={departments}
                 whatsappUrl={whatsappUrl}

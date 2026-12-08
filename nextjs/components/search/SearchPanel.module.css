@@ -11,12 +11,18 @@
     background: var(--color-background);
     transform: translateY(-100%);
     visibility: hidden;
-    transition: transform 0.3s ease, visibility 0.3s;
+    /* Al cerrar, visibility cambia a "hidden" cuando acaba la bajada
+       (espera 0.3 s): así se ve subir el panel antes de ocultarse. */
+    transition: transform 0.3s ease, visibility 0s linear 0.3s;
 }
 
+/* Al abrir, visibility cambia AL MOMENTO (sin espera): el campo tiene que
+   ser visible en el mismo toque para poder recibir el foco y que el móvil
+   saque el teclado. Un elemento con visibility: hidden no acepta foco. */
 .panel[data-open="true"] {
     transform: none;
     visibility: visible;
+    transition: transform 0.3s ease, visibility 0s;
 }
 
 @media (prefers-reduced-motion: reduce) {
