@@ -44,8 +44,6 @@ export default function HeaderSubnav({ departments, brands, whatsappUrl }: Heade
             <div
                 className={styles.subnav}
                 data-hidden={hidden}
-                // En la home la marquesina suma 32 px a la cabecera fija
-                data-home={pathname === "/"}
             >
                 {/* Parece un campo, pero es un botón: abre la pantalla de
                     búsqueda (especificación: "al tocarlo abre la pantalla

@@ -10,7 +10,7 @@ import { formatPrice } from "@/utils/formatPrice";
 import HeaderAccount from "./HeaderAccount";
 import HeaderCart from "./HeaderCart";
 import HeaderSubnav from "./HeaderSubnav";
-import HomeMarquee from "./HomeMarquee";
+import Marquee from "./Marquee";
 import MobileMenu, { type MenuDepartment } from "./MobileMenu";
 
 // Departamentos (Bebidas, Alimentos…) = categorías raíz de Woo, cada una
@@ -59,7 +59,7 @@ export default async function Header() {
         <>
             {/* Marquesina + barra: fijas arriba siempre (position: sticky) */}
             <header className={styles.header}>
-                <HomeMarquee text={marqueeText} />
+                <Marquee text={marqueeText} />
 
                 <div className={styles.bar}>
                     <MobileMenu departments={departments} brands={brands} store={store} />

@@ -1,30 +1,25 @@
 "use client";
 
-import { usePathname } from "next/navigation";
 import { useState } from "react";
 
-import styles from "./HomeMarquee.module.css";
+import styles from "./Marquee.module.css";
 
-type HomeMarqueeProps = {
+type MarqueeProps = {
     text: string;
 };
 
-// Franja con texto en movimiento, solo en la home.
+// Franja con texto en movimiento (pedido mínimo, envío, WhatsApp) en
+// todas las páginas. La especificación la ponía solo en la home; Pablo
+// decidió (2026-12-08) mostrarla en toda la web.
 //
-// Es cliente porque necesita la ruta actual (usePathname) y guardar si
-// está en pausa. El texto lo prepara el Header en el servidor con los
+// Es cliente porque guarda si está en pausa (useState). El texto lo prepara el Header en el servidor con los
 // datos de la tienda (pedido mínimo, WhatsApp).
 //
 // Accesibilidad (WCAG 2.2.2): todo lo que se mueve más de 5 segundos debe
 // poder pararse. Toda la franja es un botón que la para y la reanuda, y
 // con "reducir movimiento" activado en el sistema no se mueve nunca.
-export default function HomeMarquee({ text }: HomeMarqueeProps) {
-    const pathname = usePathname();
+export default function Marquee({ text }: MarqueeProps) {
     const [paused, setPaused] = useState(false);
-
-    if (pathname !== "/") {
-        return null;
-    }
 
     return (
         <button
