@@ -9,12 +9,12 @@ const SHORTCUTS = [
     { label: "Alimentos", href: "/tienda/alimentos/" },
 ];
 
-// "¿Qué necesitas?": dos accesos grandes. La imagen de cada uno la ponen
+// "¿Qué necesitas hoy?": dos accesos grandes. La imagen de cada uno la ponen
 // los diseñadores; mientras, un fondo suave con el nombre.
 export default function CategoryShortcuts() {
     return (
         <section className={styles.section}>
-            <h2 className={styles.title}>¿Qué necesitas?</h2>
+            <h2 className={styles.title}>¿Qué necesitas hoy?</h2>
 
             <ul className={styles.grid}>
                 {SHORTCUTS.map((shortcut) => (
