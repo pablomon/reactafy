@@ -102,18 +102,18 @@ export default function CartLines({ titleId }: CartLinesProps) {
         return numberToMoney(total, line.prices.price);
     }
 
-    // " ($6.29 por botella)": precio de una unidad de la caja, con la
-    // palabra del envase (Pablo, 2026-12-08). Nada si la línea no dice
-    // cuántas unidades trae.
-    function renderUnitPrice(line: CartLine) {
+    // "($6.29 por botella)": precio de una unidad de la caja, con la
+    // palabra del envase. Solo esto debajo del total (Pablo, 2026-12-08).
+    // Si la línea no dice cuántas unidades trae, el precio de la caja.
+    function unitPriceText(line: CartLine) {
         const units = cartLineQuantity(line);
 
         if (!units) {
-            return null;
+            return `(${formatPrice(line.prices.price)} por caja)`;
         }
 
         const price = formatPrice(unitPrice(line.prices.price, units));
-        return ` (${price} por ${cartLineUnitNoun(line)})`;
+        return `(${price} por ${cartLineUnitNoun(line)})`;
     }
 
     // Avisos de la línea: la promoción de regalo y el siguiente tramo.
@@ -182,7 +182,7 @@ export default function CartLines({ titleId }: CartLinesProps) {
         return (
             <div className={styles.lineActions}>
                 {/* Grande, lo que suma la línea al pedido; pequeño, el
-                    precio de cada caja (decisión de Pablo). */}
+                    precio de cada unidad de la caja (decisión de Pablo). */}
                 <p className={styles.linePrice}>
                     <span
                         className={`${styles.lineTotal} ${styles.amount}`}
@@ -194,8 +194,7 @@ export default function CartLines({ titleId }: CartLinesProps) {
                         className={`${styles.lineBoxPrice} ${styles.amount}`}
                         data-pending={isSyncing}
                     >
-                        {formatPrice(line.prices.price)} por caja
-                        {renderUnitPrice(line)}
+                        {unitPriceText(line)}
                     </span>
                 </p>
 
