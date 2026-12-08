@@ -1,5 +1,6 @@
-import { createHash, timingSafeEqual } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
+
+import { constantTimeEquals } from "@/utils/security/constantTimeEquals";
 
 // Proxy (antes "middleware"): se ejecuta ANTES de las rutas que indica
 // `matcher`, al final del fichero. Hace dos cosas, por este orden:
@@ -20,17 +21,6 @@ import { NextResponse, type NextRequest } from "next/server";
 // Ojo: Base64 NO cifra. Esto solo es seguro con HTTPS.
 
 const REALM = "Aguafy (entorno de pruebas)";
-
-// SHA-256 de ambos lados: siempre 32 bytes, que es lo que exige
-// timingSafeEqual (con longitudes distintas lanza una excepción).
-// Comparar en tiempo constante evita adivinar la contraseña midiendo
-// cuánto tarda en responder. (Lo mismo que hace /api/revalidate/.)
-function sameText(given: string, expected: string): boolean {
-    const a = createHash("sha256").update(given).digest();
-    const b = createHash("sha256").update(expected).digest();
-
-    return timingSafeEqual(a, b);
-}
 
 // La cabecera llega así:  Authorization: Basic dXN1YXJpbzpjbGF2ZQ==
 // y lo de después de "Basic " es Base64 de "usuario:contraseña".
@@ -56,8 +46,8 @@ function hasValidCredentials(request: NextRequest, expectedPassword: string): bo
     // Se calculan los dos ANTES de combinarlos: con `a() && b()` la
     // segunda comparación se saltaría si el usuario falla, y el tiempo
     // de respuesta revelaría si el usuario era correcto.
-    const userOk = sameText(user, expectedUser);
-    const passwordOk = sameText(password, expectedPassword);
+    const userOk = constantTimeEquals(user, expectedUser);
+    const passwordOk = constantTimeEquals(password, expectedPassword);
 
     return userOk && passwordOk;
 }
