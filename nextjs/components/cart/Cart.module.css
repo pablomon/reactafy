@@ -513,11 +513,11 @@
 
 /* Total separado del resto (orden de Pablo: Subtotal, Tasas, Envío
    y, aparte, Total) */
+/* Sin rayas encima ni debajo (Pablo, 2026-12-08): lo separan el hueco
+   y que va sin fondo y en bold */
 .totalRowFinal {
     margin-top: var(--spacing-md);
     padding: var(--spacing-md);
-    border-top: 1px solid var(--color-border);
-    border-bottom: 1px solid var(--color-border);
     background: none;
     font-weight: 700;
 }
