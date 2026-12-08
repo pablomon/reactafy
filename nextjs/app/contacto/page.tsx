@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 
 import { getStore } from "@/services/storeService";
+import { formatPhone } from "@/utils/formatPhone";
 import styles from "./page.module.css";
 
 import photo from "./images/contacto.webp";
@@ -53,8 +54,8 @@ export default async function ContactoPage() {
                     <section className={styles.block}>
                         <h2>Teléfono</h2>
                         <p>{HOURS}</p>
-                        <a href={`tel:${store.phone}`} className={styles.button}>
-                            tel {store.phone}
+                        <a href={`tel:${store.callingCode}${store.phone}`} className={styles.button}>
+                            tel {formatPhone(store.phone)}
                         </a>
                     </section>
                 )}

@@ -5,6 +5,7 @@ import { useContext } from "react";
 import { CartContext } from "@/app/context/CartContext";
 import CheckoutButton from "@/components/CheckoutButton";
 import { useStore } from "@/app/context/StoreContext";
+import { formatPhone } from "@/utils/formatPhone";
 import { formatPrice } from "@/utils/formatPrice";
 import { moneyToNumber, numberToMoney } from "@/utils/money";
 import styles from "./Cart.module.css";
@@ -87,20 +88,21 @@ export default function CartSummary() {
                     <p className={styles.progressText} role="alert">
                         {/* Importe y teléfono salen de los ajustes de la tienda en
                             Woo: si cambian allí, el aviso cambia solo. */}
-                        Para pedidos superiores a {formatPrice(store.maxOrder)}{" "}
+                        Para pedidos superiores a {formatPrice(store.maxOrder)},{" "}
                         {store.phone ? (
                             <>
-                                favor de llamar al{" "}
+                                por favor llámenos al{" "}
                                 <a
                                     className={styles.inlineLink}
                                     href={`tel:${store.callingCode}${store.phone}`}
                                 >
-                                    {store.phone}
+                                    {formatPhone(store.phone)}
                                 </a>
+                                .
                             </>
                         ) : (
                             // Sin teléfono en los ajustes de Woo: sin enlace roto
-                            "favor de contactarnos."
+                            "por favor contáctenos."
                         )}
                     </p>
                 )}
