@@ -4,10 +4,12 @@ import { notFound, redirect } from "next/navigation";
 
 import { getMyOrder } from "@/services/accountService";
 import { getStore } from "@/services/storeService";
-import { formatDate } from "@/utils/formatDate";
+import { formatDate, formatShortDate, formatTime } from "@/utils/formatDate";
 import { formatPrice } from "@/utils/formatPrice";
 import { moneyToNumber } from "@/utils/money";
-import styles from "../../account.module.css";
+import RepeatOrderButton, { type RepeatLine } from "@/components/home/RepeatOrderButton";
+import { TotalsList, TotalsRow } from "@/components/ui/TotalsList";
+import styles from "./page.module.css";
 import { loginUrl } from "@/services/loginRedirect";
 
 type OrderPageProps = {
@@ -33,66 +35,104 @@ export default async function OrderPage({ params }: OrderPageProps) {
     const order = result.data;
     const hasDiscount = moneyToNumber(order.discount) > 0;
     const freeShipping = moneyToNumber(order.shipping) === 0;
+    const shortDate = formatShortDate(order.date, store.timezone);
+
+    // Solo lo que el botón Repetir necesita (sin importes ni direcciones)
+    const repeatLines: RepeatLine[] = order.items.map((item) => ({
+        id: item.id,
+        quantity: item.quantity,
+        name: item.name,
+        image: item.image,
+    }));
+
+    // "#16398 · 14:32 · Pago: Transferencia". filter(Boolean) quita lo
+    // que venga vacío (pedido sin método de pago), como un Where de LINQ.
+    const meta = [
+        `#${order.number}`,
+        formatTime(order.date, store.timezone),
+        order.paymentMethod ? `Pago: ${order.paymentMethod}` : "",
+    ].filter(Boolean).join(" · ");
 
     return (
         <>
             <Link href="/zona-de-usuario/pedidos/" className={styles.backLink}>
-                ← Todos los pedidos
+                <span aria-hidden="true">‹</span> Mis pedidos
             </Link>
 
-            <div className={styles.orderHeader}>
-                <h1 className={styles.title}>Pedido #{order.number}</h1>
-                {/* Sin estado por ahora (Pablo, 2026-12-08). Para volver a ponerlo: <OrderStatus status={order.status} label={order.statusLabel} /> (y su import de "@/components/account/OrderStatus") */}
-            </div>
-            <p className={styles.muted}>{formatDate(order.date, store.timezone, true)}</p>
+            {/* Sin estado por ahora (Pablo, 2026-12-08). Para volver a
+                ponerlo: <OrderStatus status={order.status} label={order.statusLabel} />
+                (y su import de "@/components/account/OrderStatus") */}
+            <h1 className={styles.title}>Pedido del {formatDate(order.date, store.timezone)}</h1>
+            <p className={styles.meta}>{meta}</p>
 
-            <section className={styles.card}>
-                <h2 className={styles.cardTitle}>Productos</h2>
+            {/* Líneas como las del carrito, pero sin Stepper: un pedido
+                hecho no se edita (para eso está Repetir) */}
+            <section className={styles.linesBox} aria-labelledby="order-lines-title">
+                <h2 id="order-lines-title" className={styles.sectionTitle}>
+                    Productos
+                </h2>
 
-                <ul className={styles.itemList}>
+                <ul className={styles.lines}>
                     {order.items.map((item, index) => (
-                        <li key={`${item.id}-${index}`} className={styles.item}>
-                            {item.image ? (
-                                <Image src={item.image} alt="" width={56} height={56} className={styles.itemImage} />
-                            ) : (
-                                <span className={styles.itemImage} />
-                            )}
-                            <span className={styles.itemName}>{item.name}</span>
-                            <span className={styles.muted}>× {item.quantity}</span>
-                            <span className={styles.itemTotal}>{formatPrice(item.total)}</span>
+                        // id + posición: un mismo producto puede venir en dos
+                        // líneas (p. ej. la de regalo de una promoción)
+                        <li key={`${item.id}-${index}`} className={styles.line}>
+                            <div className={styles.lineImage}>
+                                {item.image && <Image src={item.image} alt="" width={160} height={160} />}
+                            </div>
+
+                            <div className={styles.lineInfo}>
+                                <p className={styles.lineName}>{item.name}</p>
+                                <p className={styles.lineMeta}>
+                                    {item.quantity} {item.quantity === 1 ? "caja" : "cajas"}
+                                </p>
+                                <p className={styles.lineTotal}>{formatPrice(item.total)}</p>
+                            </div>
                         </li>
                     ))}
                 </ul>
-
-                <dl className={styles.totals}>
-                    <div>
-                        <dt>Subtotal</dt>
-                        <dd>{formatPrice(order.subtotal)}</dd>
-                    </div>
-                    {hasDiscount && (
-                        <div>
-                            <dt>Descuento</dt>
-                            <dd>−{formatPrice(order.discount)}</dd>
-                        </div>
-                    )}
-                    <div>
-                        <dt>Envío</dt>
-                        <dd>{freeShipping ? "Gratis" : formatPrice(order.shipping)}</dd>
-                    </div>
-                    <div className={styles.grandTotal}>
-                        <dt>Total</dt>
-                        <dd>{formatPrice(order.total)}</dd>
-                    </div>
-                </dl>
-
-                {order.paymentMethod && (
-                    <p className={styles.muted}>Pago: {order.paymentMethod}</p>
-                )}
             </section>
 
+            <section className={styles.summary} aria-labelledby="order-summary-title">
+                <h2 id="order-summary-title" className={styles.sectionTitle}>
+                    Resumen de pedido
+                </h2>
+
+                <TotalsList>
+                    <TotalsRow label="Subtotal">{formatPrice(order.subtotal)}</TotalsRow>
+                    {hasDiscount && (
+                        <TotalsRow label="Descuento">−{formatPrice(order.discount)}</TotalsRow>
+                    )}
+                    {/* "Tasas", como en el carrito (Pablo, 2026-12-08) */}
+                    <TotalsRow label="Tasas">{formatPrice(order.tax)}</TotalsRow>
+                    <TotalsRow label="Envío">
+                        {freeShipping ? (
+                            <span className={styles.freeChip}>Gratis</span>
+                        ) : (
+                            formatPrice(order.shipping)
+                        )}
+                    </TotalsRow>
+                    <TotalsRow label="Total" final>
+                        {formatPrice(order.total)}
+                    </TotalsRow>
+                </TotalsList>
+
+                <div className={styles.repeat}>
+                    <RepeatOrderButton
+                        lines={repeatLines}
+                        orderDate={shortDate}
+                        label="Repetir este pedido"
+                        fullWidth
+                    />
+                </div>
+            </section>
+
+            {/* Bloques informativos: azul suave sin borde */}
             <div className={styles.addresses}>
-                <section className={styles.card}>
-                    <h2 className={styles.cardTitle}>Dirección de envío</h2>
+                <section className={styles.addressBox} aria-labelledby="shipping-title">
+                    <h2 id="shipping-title" className={styles.sectionTitle}>
+                        Dirección de envío
+                    </h2>
                     <address className={styles.address}>
                         {order.shippingAddress.length > 0
                             ? order.shippingAddress.map((line, i) => <span key={i}>{line}</span>)
@@ -100,8 +140,10 @@ export default async function OrderPage({ params }: OrderPageProps) {
                     </address>
                 </section>
 
-                <section className={styles.card}>
-                    <h2 className={styles.cardTitle}>Datos de facturación</h2>
+                <section className={styles.addressBox} aria-labelledby="billing-title">
+                    <h2 id="billing-title" className={styles.sectionTitle}>
+                        Datos de facturación
+                    </h2>
                     <address className={styles.address}>
                         {order.billingAddress.length > 0
                             ? order.billingAddress.map((line, i) => <span key={i}>{line}</span>)

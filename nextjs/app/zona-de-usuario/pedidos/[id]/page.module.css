@@ -1,0 +1,166 @@
+/* ============ Detalle de pedido (spec, pantalla 24) ============
+   Líneas como las del carrito (sin Stepper), totales con ui/TotalsList
+   y direcciones en bloques informativos azul suave. */
+
+.backLink {
+    composes: etiqueta from "@/components/ui/typography.module.css";
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    min-height: 44px;
+    color: var(--color-accent);
+    text-decoration: none;
+}
+
+/* Mismo tamaño que el título de las demás páginas de la cuenta */
+.title {
+    margin: 0 0 var(--spacing-xs);
+    font-size: var(--text-2xl);
+    line-height: var(--line-height-2xl);
+}
+
+/* "#16398 · 14:32 · Pago: Transferencia": 14 gris */
+.meta {
+    composes: texto from "@/components/ui/typography.module.css";
+    margin: 0 0 var(--spacing-xl);
+    color: var(--color-muted);
+}
+
+.muted {
+    color: var(--color-muted);
+}
+
+/* Títulos de sección: 16 bold, como "Resumen de pedido" del carrito */
+.sectionTitle {
+    composes: subtitulo from "@/components/ui/typography.module.css";
+    margin: 0 0 var(--spacing-sm);
+}
+
+/* ---------- Productos: la caja blanca común ---------- */
+.linesBox {
+    composes: whiteBox from "@/components/ui/surface.module.css";
+    padding: var(--spacing-lg);
+}
+
+.lines {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* Como una línea del carrito: foto a la izquierda, raya entre líneas.
+   Foto de 80 px (no 120): aquí no hay Stepper y la línea es más baja. */
+.line {
+    display: grid;
+    grid-template-columns: 80px minmax(0, 1fr);
+    gap: var(--spacing-lg);
+    padding: var(--spacing-md) 0;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.line:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+}
+
+.lineImage {
+    aspect-ratio: 1 / 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+}
+
+/* multiply: el blanco de la foto se funde con el azul del fondo */
+.lineImage img {
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+    mix-blend-mode: multiply;
+}
+
+.lineInfo {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.lineName {
+    composes: subtitulo from "@/components/ui/typography.module.css";
+    margin: 0;
+}
+
+.lineMeta {
+    composes: texto from "@/components/ui/typography.module.css";
+    margin: 0;
+    color: var(--color-muted);
+}
+
+/* 20 bold, como el total de una línea del carrito */
+.lineTotal {
+    margin: var(--spacing-xs) 0 0;
+    font-size: var(--text-lg);
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+/* ---------- Resumen ---------- */
+/* 32 px de separación, como el resumen del carrito */
+.summary {
+    margin-top: var(--spacing-2xl);
+}
+
+/* "Gratis": el mismo chip azul que en el carrito */
+.freeChip {
+    display: inline-block;
+    padding: 2px var(--spacing-md);
+    border-radius: var(--radius-pill);
+    background: var(--color-background);
+    color: var(--color-accent);
+    font-weight: 600;
+}
+
+/* [Repetir este pedido] y, debajo, el mensaje si no se pudo añadir nada */
+.repeat {
+    display: flex;
+    flex-direction: column;
+    margin-top: var(--spacing-lg);
+}
+
+.repeat > p {
+    margin: 0;
+}
+
+.repeat > p:not(:empty) {
+    margin-top: var(--spacing-sm);
+}
+
+/* ---------- Direcciones ---------- */
+.addresses {
+    display: grid;
+    gap: var(--spacing-md);
+    margin-top: var(--spacing-2xl);
+}
+
+@media (min-width: 768px) {
+    .addresses {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+/* Bloque informativo: azul suave sin borde */
+.addressBox {
+    padding: var(--spacing-lg);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+}
+
+.address {
+    composes: texto from "@/components/ui/typography.module.css";
+    display: flex;
+    flex-direction: column;
+    font-style: normal;
+}

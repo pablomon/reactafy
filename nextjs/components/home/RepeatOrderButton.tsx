@@ -39,6 +39,8 @@ type RepeatOrderButtonProps = {
     // Nombre para el lector de pantalla cuando hay varios botones iguales
     // en la página ("Repetir el pedido del 12 nov")
     ariaLabel?: string;
+    // A todo el ancho (detalle del pedido)
+    fullWidth?: boolean;
 };
 
 export default function RepeatOrderButton({
@@ -46,6 +48,7 @@ export default function RepeatOrderButton({
     orderDate,
     label = "Repetir pedido",
     ariaLabel,
+    fullWidth = false,
 }: RepeatOrderButtonProps) {
     const { addItem, openCart, showRepeatNotice } = useContext(CartContext);
     const [status, setStatus] = useState<Status>("idle");
@@ -95,7 +98,13 @@ export default function RepeatOrderButton({
 
     return (
         <>
-            <Button size="large" onClick={repeat} disabled={status === "adding"} ariaLabel={ariaLabel}>
+            <Button
+                size="large"
+                onClick={repeat}
+                disabled={status === "adding"}
+                ariaLabel={ariaLabel}
+                fullWidth={fullWidth}
+            >
                 {status === "adding" ? "Añadiendo…" : label}
             </Button>
 

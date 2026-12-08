@@ -4,6 +4,7 @@ import { useContext } from "react";
 
 import { CartContext } from "@/app/context/CartContext";
 import CheckoutButton from "@/components/CheckoutButton";
+import { TotalsList, TotalsRow } from "@/components/ui/TotalsList";
 import { useStore } from "@/app/context/StoreContext";
 import { formatPhone } from "@/utils/formatPhone";
 import { formatPrice } from "@/utils/formatPrice";
@@ -51,40 +52,28 @@ export default function CartSummary() {
                     Resumen de pedido
                 </h3>
 
-                <dl className={styles.totals} aria-busy={isSyncing}>
-                    <div className={styles.totalRow}>
-                        {/* total_items de Woo: los productos sin impuestos */}
-                        <dt>Subtotal</dt>
-                        <dd className={styles.amount} data-pending={isSyncing}>
-                            {formatPrice(totals.total_items)}
-                        </dd>
-                    </div>
+                <TotalsList busy={isSyncing}>
+                    {/* total_items de Woo: los productos sin impuestos */}
+                    <TotalsRow label="Subtotal" valueClassName={styles.amount} pending={isSyncing}>
+                        {formatPrice(totals.total_items)}
+                    </TotalsRow>
 
                     {/* "Tasas" y no "IVA (16%)": decisión de Pablo, no hace
                         falta especificar el tipo. */}
-                    <div className={styles.totalRow}>
-                        <dt>Tasas</dt>
-                        <dd className={styles.amount} data-pending={isSyncing}>
-                            {formatPrice(totals.total_tax)}
-                        </dd>
-                    </div>
+                    <TotalsRow label="Tasas" valueClassName={styles.amount} pending={isSyncing}>
+                        {formatPrice(totals.total_tax)}
+                    </TotalsRow>
 
                     {/* El envío no tiene importe todavía: depende de la
                         dirección, que se pide en el pago. Texto de Pablo. */}
-                    <div className={styles.totalRow}>
-                        <dt>Envío</dt>
-                        <dd className={styles.shippingNote}>
-                            CDMX y zona metropolitana sin costo.
-                        </dd>
-                    </div>
+                    <TotalsRow label="Envío" valueClassName={styles.shippingNote}>
+                        CDMX y zona metropolitana sin costo.
+                    </TotalsRow>
 
-                    <div className={`${styles.totalRow} ${styles.totalRowFinal}`}>
-                        <dt>Total</dt>
-                        <dd className={styles.amount} data-pending={isSyncing}>
-                            {formatPrice(totals.total_price)}
-                        </dd>
-                    </div>
-                </dl>
+                    <TotalsRow label="Total" final valueClassName={styles.amount} pending={isSyncing}>
+                        {formatPrice(totals.total_price)}
+                    </TotalsRow>
+                </TotalsList>
             </section>
 
             <div className={styles.checkoutBar}>

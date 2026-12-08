@@ -457,49 +457,13 @@
     font-weight: 700;
 }
 
-/* Filas con fondo azul suave, como el carrito anterior (Pablo) */
-.totals {
-    margin: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-}
-
-.totalRow {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: var(--spacing-md);
-    padding: var(--spacing-sm) var(--spacing-md);
-    font-size: var(--text-sm);
-    background: var(--color-surface);
-}
-
-.totalRow dt,
-.totalRow dd {
-    margin: 0;
-}
-
-.totalRow dd {
-    text-align: right;
-}
+/* Las filas (fondo azul, Total aparte) están en ui/TotalsList */
 
 /* El texto del envío ocupa varias líneas: alineado a la derecha y en gris */
 .shippingNote {
     display: flex;
     flex-direction: column;
     max-width: 60%;
-}
-
-/* Total separado del resto (orden de Pablo: Subtotal, Tasas, Envío
-   y, aparte, Total) */
-/* Sin rayas encima ni debajo (Pablo, 2026-12-08): lo separan el hueco
-   y que va sin fondo y en bold */
-.totalRowFinal {
-    margin-top: var(--spacing-md);
-    padding: var(--spacing-md);
-    background: none;
-    font-weight: 700;
 }
 
 /* ---------- Página /carrito ---------- */

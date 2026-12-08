@@ -1,0 +1,37 @@
+/* ============ Lista de importes (carrito y detalle de pedido) ============ */
+
+/* Filas con fondo azul suave, como el carrito anterior (Pablo) */
+.totals {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--spacing-md);
+    padding: var(--spacing-sm) var(--spacing-md);
+    font-size: var(--text-sm);
+    background: var(--color-surface);
+}
+
+.row dt,
+.row dd {
+    margin: 0;
+}
+
+.row dd {
+    text-align: right;
+}
+
+/* Total separado del resto. Sin rayas encima ni debajo (Pablo,
+   2026-12-08): lo separan el hueco y que va sin fondo y en bold */
+.final {
+    margin-top: var(--spacing-md);
+    padding: var(--spacing-md);
+    background: none;
+    font-weight: 700;
+}

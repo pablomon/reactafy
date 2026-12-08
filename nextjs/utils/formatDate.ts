@@ -37,3 +37,16 @@ export function formatShortDate(iso: string | null, timeZone: string): string {
         return new Intl.DateTimeFormat("es-MX", { ...options, timeZone: "UTC" }).format(new Date(iso));
     }
 }
+
+// Solo la hora: "14:32". Misma zona horaria que formatDate.
+export function formatTime(iso: string | null, timeZone: string): string {
+    if (!iso) return "";
+
+    const options: Intl.DateTimeFormatOptions = { hour: "2-digit", minute: "2-digit" };
+
+    try {
+        return new Intl.DateTimeFormat("es-MX", { ...options, timeZone }).format(new Date(iso));
+    } catch {
+        return new Intl.DateTimeFormat("es-MX", { ...options, timeZone: "UTC" }).format(new Date(iso));
+    }
+}

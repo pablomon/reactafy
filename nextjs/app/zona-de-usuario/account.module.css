@@ -148,17 +148,6 @@
     color: var(--color-accent);
 }
 
-.backLink {
-    display: inline-block;
-    margin-top: var(--spacing-md);
-    color: var(--color-main);
-    font-size: var(--text-sm);
-}
-
-.backLink {
-    margin: 0 0 var(--spacing-md);
-}
-
 /* Estado del pedido: el texto es el de Woo; el tono, por su código */
 .status {
     composes: etiqueta from "@/components/ui/typography.module.css";
@@ -220,93 +209,4 @@
     align-items: center;
     margin-top: var(--spacing-xl);
     font-size: var(--text-sm);
-}
-
-.pager a {
-    color: var(--color-main);
-}
-
-/* ============ Detalle de pedido ============ */
-.orderHeader {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--spacing-md);
-}
-
-.orderHeader .title {
-    margin: 0;
-}
-
-.itemList {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-
-.item {
-    display: grid;
-    grid-template-columns: 56px 1fr auto auto;
-    gap: var(--spacing-md);
-    align-items: center;
-    padding: var(--spacing-sm) 0;
-    border-bottom: 1px solid #e3e8f2;
-    font-size: var(--text-sm);
-}
-
-.itemImage {
-    width: 56px;
-    height: 56px;
-    object-fit: contain;
-    border-radius: var(--radius-lg);
-    background: var(--color-surface);
-}
-
-.itemTotal {
-    font-weight: 700;
-    text-align: right;
-}
-
-.totals {
-    max-width: 320px;
-    margin: var(--spacing-lg) 0 var(--spacing-md) auto;
-    font-size: var(--text-sm);
-}
-
-.totals div {
-    display: flex;
-    justify-content: space-between;
-    padding: 4px 0;
-}
-
-.totals dt,
-.totals dd {
-    margin: 0;
-}
-
-.grandTotal {
-    margin-top: var(--spacing-xs);
-    padding-top: var(--spacing-sm) !important;
-    border-top: 1px solid #e3e8f2;
-    font-size: var(--text-base);
-    font-weight: 700;
-}
-
-.addresses {
-    display: grid;
-    gap: 0 var(--spacing-xl);
-}
-
-@media (min-width: 768px) {
-    .addresses {
-        grid-template-columns: 1fr 1fr;
-    }
-}
-
-.address {
-    display: flex;
-    flex-direction: column;
-    font-style: normal;
-    font-size: var(--text-sm);
-    line-height: 1.6;
 }
