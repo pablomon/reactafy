@@ -113,6 +113,12 @@
 .checkoutBar {
     position: sticky;
     bottom: 0;
+    /* Por encima de las tarjetas de "Suelen pedirse juntos": su botón
+       lleva z-index 2 (para quedar sobre el enlace que cubre la
+       tarjeta) y, sin z-index aquí, la barra queda debajo al pasar por
+       encima de ellas. Un z-index solo compite con otros del mismo
+       "contexto de apilamiento", y aquí comparten el del panel. */
+    z-index: 3;
     margin-top: auto;
     padding: var(--spacing-md) 0
         calc(var(--spacing-md) + env(safe-area-inset-bottom));
