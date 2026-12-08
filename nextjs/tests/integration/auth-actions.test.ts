@@ -9,9 +9,22 @@ import {
     type FakeCookieStore,
 } from "./helpers";
 
-const state = vi.hoisted(() => ({ cookies: null as unknown as FakeCookieStore }));
+const state = vi.hoisted(() => ({
+    cookies: null as unknown as FakeCookieStore,
+    // Mensaje del límite de intentos; null = deja pasar
+    limited: null as string | null,
+}));
 
-vi.mock("next/headers", () => ({ cookies: async () => state.cookies }));
+vi.mock("next/headers", () => ({
+    cookies: async () => state.cookies,
+    headers: async () => new Headers({ "x-forwarded-for": "203.0.113.7" }),
+}));
+
+// El límite real se prueba en auth-attempts.test.ts. Aquí se controla a
+// mano para que los tests no se bloqueen entre sí (comparten la IP).
+vi.mock("@/utils/security/authAttempts", () => ({
+    checkAuthAttempt: () => state.limited,
+}));
 
 import { forgotPassword, login, register } from "@/services/authActions";
 import { DEFAULT_AFTER_LOGIN } from "@/utils/safeNext";
@@ -34,9 +47,26 @@ function wordpressLoginOk(url: string) {
 
 beforeEach(() => {
     state.cookies = createCookieStore();
+    state.limited = null;
 });
 
 describe("login", () => {
+    it("con demasiados intentos no llama a WordPress", async () => {
+        state.limited = "Demasiados intentos seguidos. Espera 30 segundos y vuelve a probar.";
+        const fetchMock = mockFetch(() => {
+            throw new Error("No debería llamar a WordPress");
+        });
+
+        const result = await login(IDLE, formData({ username: "a@b.com", password: "clave1234" }));
+
+        expect(result).toEqual({
+            status: "error",
+            message: state.limited,
+            values: { username: "a@b.com" },
+        });
+        expect(fetchMock).not.toHaveBeenCalled();
+    });
+
     it("pide email y contraseña sin llamar a WordPress", async () => {
         const fetchMock = mockFetch(() => jsonResponse({}));
 
@@ -44,7 +74,7 @@ describe("login", () => {
 
         expect(result.status).toBe("error");
         expect(result.fields).toEqual({
-            username: "Escribe tu email.",
+            username: "Escribe tu correo.",
             password: "Escribe tu contraseña.",
         });
         expect(fetchMock).not.toHaveBeenCalled();
@@ -107,7 +137,7 @@ describe("login", () => {
 
             expect(result).toEqual({
                 status: "error",
-                message: "El email o la contraseña no son correctos.",
+                message: "El correo o la contraseña no son correctos.",
                 values: { username: "a@b.com" },
             });
             expect(state.cookies.values.has("authToken")).toBe(false);
@@ -238,7 +268,7 @@ describe("forgotPassword", () => {
             const result = await forgotPassword(IDLE, formData({ email: "a@b.com" }));
 
             expect(result.status).toBe("done");
-            expect(result.message).toMatch(/^Si existe una cuenta con ese email/);
+            expect(result.message).toMatch(/^Si existe una cuenta con ese correo/);
         }
     );
 

@@ -1,8 +1,10 @@
 "use server";
 
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 
 import { safeNext } from "@/utils/safeNext";
+import { checkAuthAttempt, type AuthAttemptKind } from "@/utils/security/authAttempts";
+import { clientIp } from "@/utils/security/rateLimit";
 import {
     cleanMessage,
     ServerSecretMissingError,
@@ -53,6 +55,12 @@ function unavailable(error: unknown, message: string): AuthFormState {
     throw error;
 }
 
+// Límite de intentos por IP (la explicación, en utils/security/authAttempts.ts).
+// Devuelve el mensaje a enseñar, o null si puede seguir.
+async function tooManyAttempts(kind: AuthAttemptKind): Promise<string | null> {
+    return checkAuthAttempt(kind, clientIp(await headers()));
+}
+
 // Errores de contraseña que devuelve WordPress (helpers.php)
 function isPasswordError(code: unknown): boolean {
     return typeof code === "string" && /password/.test(code);
@@ -63,7 +71,7 @@ function isPasswordError(code: unknown): boolean {
 
 // Mismo mensaje si el usuario no existe o la contraseña está mal: no
 // se revela qué emails tienen cuenta.
-const WRONG_CREDENTIALS = "El email o la contraseña no son correctos.";
+const WRONG_CREDENTIALS = "El correo o la contraseña no son correctos.";
 
 export async function login(_previous: AuthFormState, formData: FormData): Promise<AuthFormState> {
     const username = text(formData, "username");
@@ -73,11 +81,17 @@ export async function login(_previous: AuthFormState, formData: FormData): Promi
 
     const fields: Record<string, string> = {};
 
-    if (!username) fields.username = "Escribe tu email.";
+    if (!username) fields.username = "Escribe tu correo.";
     if (!password) fields.password = "Escribe tu contraseña.";
 
     if (Object.keys(fields).length) {
         return { status: "error", fields, values };
+    }
+
+    // Después de validar los campos: un formulario vacío no gasta intento
+    const limited = await tooManyAttempts("login");
+    if (limited) {
+        return { status: "error", message: limited, values };
     }
 
     try {
@@ -115,12 +129,17 @@ export async function register(_previous: AuthFormState, formData: FormData): Pr
 
     const fields: Record<string, string> = {};
 
-    if (!email) fields.email = "Escribe tu email.";
+    if (!email) fields.email = "Escribe tu correo.";
     if (!password) fields.password = "Elige una contraseña.";
     else if (password !== confirm) fields.confirm = "Las contraseñas no coinciden.";
 
     if (Object.keys(fields).length) {
         return { status: "error", fields, values };
+    }
+
+    const limited = await tooManyAttempts("register");
+    if (limited) {
+        return { status: "error", message: limited, values };
     }
 
     let result;
@@ -153,7 +172,7 @@ export async function register(_previous: AuthFormState, formData: FormData): Pr
         await startSession(email, password);
     } catch {
         // La cuenta existe aunque no se haya podido abrir sesión
-        return { status: "done", message: "Cuenta creada. Inicia sesión para continuar." };
+        return { status: "done", message: "Cuenta creada. Entra para continuar." };
     }
 
     return { status: "session", next };
@@ -164,14 +183,19 @@ export async function register(_previous: AuthFormState, formData: FormData): Pr
 
 // Igual exista o no la cuenta: no se revela qué emails están registrados
 const FORGOT_SENT =
-    "Si existe una cuenta con ese email, te hemos enviado un enlace para elegir una contraseña nueva.";
+    "Si existe una cuenta con ese correo, te enviamos un enlace para crear una contraseña nueva.";
 
 export async function forgotPassword(_previous: AuthFormState, formData: FormData): Promise<AuthFormState> {
     const email = text(formData, "email");
     const values = { email };
 
     if (!email) {
-        return { status: "error", fields: { email: "Escribe tu email." }, values };
+        return { status: "error", fields: { email: "Escribe tu correo." }, values };
+    }
+
+    const limited = await tooManyAttempts("forgot");
+    if (limited) {
+        return { status: "error", message: limited, values };
     }
 
     let result;
@@ -188,7 +212,7 @@ export async function forgotPassword(_previous: AuthFormState, formData: FormDat
     if (response.status === 400) {
         return {
             status: "error",
-            fields: { email: cleanMessage(data.message, "El email no es válido.") },
+            fields: { email: cleanMessage(data.message, "El correo no es válido.") },
             values,
         };
     }
@@ -248,7 +272,7 @@ export async function resetPassword(
     try {
         await startSession(userLogin, password);
     } catch {
-        return { status: "done", message: "Contraseña cambiada. Inicia sesión para continuar." };
+        return { status: "done", message: "Contraseña cambiada. Entra para continuar." };
     }
 
     return { status: "session", next: safeNext(null) };
