@@ -22,7 +22,9 @@
 .list {
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-md);
+    /* Sin hueco: las tarjetas lista se separan con su raya, como las
+       líneas del carrito */
+    gap: 0;
     margin: 0;
     padding: 0;
     list-style: none;

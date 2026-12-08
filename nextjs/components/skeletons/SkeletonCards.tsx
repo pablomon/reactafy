@@ -1,6 +1,6 @@
 import styles from "./Skeleton.module.css";
 
-// "list": tarjeta lista (tienda, marcas): imagen 124 × 140 a la izquierda.
+// "list": tarjeta lista (tienda, marcas): imagen 120 × 120 a la izquierda.
 // "mini": mini tarjeta de 188 px (carrusel "Te puede interesar").
 // Misma forma que las tarjetas reales, así nada "salta" cuando llegan.
 type SkeletonVariant = "list" | "mini";

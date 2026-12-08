@@ -5,11 +5,6 @@
     position: relative;        /* para el enlace que cubre la tarjeta */
     display: flex;
     min-width: 0;
-    /* Sin borde: el fondo azul ya separa la tarjeta de la página. */
-    /* Azul suave (fondo/suave). Contraste comprobado: texto principal
-       16.8:1 y texto secundario (#666) 5.1:1, ambos por encima del 4.5:1
-       de WCAG AA. */
-    background: var(--color-surface);
     color: var(--color-text);
 }
 
@@ -22,6 +17,11 @@
     width: var(--card-mini-width);             /* misma altura que las demás de la fila */
     padding: var(--spacing-sm);
     border-radius: var(--radius-sm);
+    /* Sin borde: el fondo azul ya separa la tarjeta de la página. */
+    /* Azul suave (fondo/suave). Contraste comprobado: texto principal
+       16.8:1 y texto secundario (#666) 5.1:1, ambos por encima del 4.5:1
+       de WCAG AA. */
+    background: var(--color-surface);
 }
 
 /* Foto cuadrada a todo el ancho de la tarjeta: el alto sale del ancho
@@ -38,27 +38,32 @@
     white-space: nowrap;
 }
 
-/* ---- Tarjeta lista: imagen a la izquierda, a lo ancho ---- */
+/* ---- Tarjeta lista: igual que una línea del carrito ----
+   Armonización con el carrito (Pablo, 2026-12-08): sobre blanco, con
+   una raya debajo que la separa de la siguiente, y la foto de 120 px
+   sobre un cuadrado azul suave. Las medidas son las de .line en
+   cart/Cart.module.css. */
 
 .list {
-    flex-direction: row;
-    align-items: center;
-    gap: var(--spacing-md);
+    display: grid;
+    grid-template-columns: 120px minmax(0, 1fr);
+    gap: var(--spacing-lg);
     width: 100%;
-    padding: var(--spacing-md);
-    border-radius: var(--radius-md);
+    padding: var(--spacing-lg) 0;
+    border-bottom: 1px solid var(--color-border);
 }
 
+/* El fondo azul va en la foto (no en la tarjeta): con multiply, el
+   blanco de la foto se funde con él (ver .photo). */
 .listImage {
-    flex: 0 0 124px;
-    height: 140px;
+    aspect-ratio: 1 / 1;
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
 }
 
 .listInfo {
     display: flex;
-    flex: 1;
     flex-direction: column;
-    gap: var(--spacing-sm);
     min-width: 0;
 }
 
@@ -69,8 +74,50 @@
 }
 
 .listName {
-    composes: destacado from "../typography.module.css";
+    composes: subtitulo from "../typography.module.css";   /* 16 bold */
     margin: 0;
+}
+
+/* Formato: 14 gris, pegado al nombre como en el carrito */
+.listFormat {
+    composes: texto from "../typography.module.css";
+    margin: 2px 0 0;
+    color: var(--color-muted);
+}
+
+/* Precio, aviso y botón, de arriba abajo, empujados al fondo */
+.listActions {
+    margin-top: auto;
+    padding-top: var(--spacing-md);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-sm);
+}
+
+/* Precio 20 bold y, debajo, el precio por unidad a 14 gris (como el
+   total de la línea del carrito). Selectores de dos clases sin
+   "composes": con Turbopack daría error. */
+.listActions .price {
+    font-size: var(--text-lg);
+    line-height: 1.2;
+}
+
+.listActions .secondary {
+    font-size: var(--text-sm);
+}
+
+/* En la tarjeta lista no hay relleno alrededor de la foto: los badges
+   van por dentro de ella, no saliendo 8 px por fuera */
+.listImage .badges {
+    top: var(--spacing-sm);
+    left: var(--spacing-sm);
+}
+
+/* "+ Añadir" y Stepper del ancho del Stepper del carrito (150 px) */
+.listActions .purchase {
+    width: 150px;
+    padding-top: 0;
 }
 
 /* ---- Piezas comunes ---- */

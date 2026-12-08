@@ -46,16 +46,15 @@
     margin-bottom: var(--spacing-2xl);
 }
 
-/* Marco de la tarjeta: el mismo borde que las reales (ui/card) */
+/* Marco de la tarjeta, como las reales (ui/card) */
 .skeletonCard {
     display: flex;
     min-width: 0;
-    background: var(--color-surface);   /* como las tarjetas reales, sin borde */
 }
 
-/* Dentro de la tarjeta azul, el brillo va al revés (blanco con un toque
-   azul); con el degradado normal los bloques no se verían. */
-.skeletonCard .block {
+/* Dentro de la mini tarjeta azul, el brillo va al revés (blanco con un
+   toque azul); con el degradado normal los bloques no se verían. */
+.skeletonMini .block {
     background-image: linear-gradient(
         90deg,
         var(--color-background) 25%,
@@ -64,18 +63,19 @@
     );
 }
 
-/* Tarjeta lista: imagen a la izquierda, información a la derecha */
+/* Tarjeta lista: como la real (estilo de la línea del carrito), sobre
+   blanco con raya debajo y foto cuadrada de 120 px */
 .skeletonList {
-    align-items: center;
-    gap: var(--spacing-md);
-    padding: var(--spacing-md);
-    border-radius: var(--radius-md);
+    align-items: flex-start;
+    gap: var(--spacing-lg);
+    padding: var(--spacing-lg) 0;
+    border-bottom: 1px solid var(--color-border);
 }
 
 .listImage {
-    flex: 0 0 124px;
-    height: 140px;
-    border-radius: var(--radius-sm);
+    flex: 0 0 120px;
+    height: 120px;
+    border-radius: var(--radius-md);
 }
 
 .skeletonInfo {
@@ -85,6 +85,7 @@
 
 /* Mini tarjeta: columna de --card-mini-width, como la real */
 .skeletonMini {
+    background: var(--color-surface);
     flex-direction: column;
     width: var(--card-mini-width);
     padding: var(--spacing-sm);
@@ -115,7 +116,12 @@
 .cardButton {
     height: 44px;
     margin-top: var(--spacing-sm);
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius-pill);   /* pastilla, como el botón y el Stepper */
+}
+
+/* En la tarjeta lista, el botón mide 150 px (como el Stepper del carrito) */
+.skeletonList .cardButton {
+    width: 150px;
 }
 
 /* ---------- Piezas genéricas ---------- */

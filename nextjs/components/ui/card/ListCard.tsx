@@ -3,12 +3,14 @@
 // Cliente: el botón y el stepper reciben funciones (onClick), que solo
 // existen en el navegador.
 import Link from "next/link";
-import { CardImage, CardNote, CardNotice, CardPrice, CardPurchase } from "./CardParts";
+import NoticeChip from "@/components/ui/NoticeChip";
+import { CardImage, CardNote, CardPrice, CardPurchase } from "./CardParts";
 import type { ProductCardProps } from "./types";
 import styles from "./Card.module.css";
 
 // Tarjeta lista (listados, a lo ancho). Figma: "Tarjeta lista".
-// Imagen a la izquierda (124 × 140) y la información a la derecha.
+// Con el estilo de las líneas del carrito (Pablo, 2026-12-08): foto de
+// 120 × 120 a la izquierda y la información a la derecha.
 export default function ListCard(props: ProductCardProps) {
     const {
         name, format, href, imageUrl, badges, kicker, price, showFrom,
@@ -24,7 +26,7 @@ export default function ListCard(props: ProductCardProps) {
                 name={name}
                 badges={badges}
                 soldOut={soldOut}
-                sizes="124px"
+                sizes="120px"
                 className={styles.listImage}
                 eager={eagerImage}
             />
@@ -32,27 +34,32 @@ export default function ListCard(props: ProductCardProps) {
             <div className={styles.listInfo}>
                 {kicker && <p className={styles.kicker}>{kicker}</p>}
 
-                <div>
-                    <h3 className={styles.listName}>
-                        {href ? <Link href={href} className={styles.nameLink}>{name}</Link> : name}
-                    </h3>
-                    <p className={styles.secondary}>{format}</p>
-                </div>
+                <h3 className={styles.listName}>
+                    {href ? <Link href={href} className={styles.nameLink}>{name}</Link> : name}
+                </h3>
+                <p className={styles.listFormat}>{format}</p>
 
-                <CardPrice price={price} showFrom={showFrom} previousPrice={previousPrice} unitPrice={unitPrice} />
+                {/* Mismo orden que la línea del carrito: precio, aviso y
+                    botón (Pablo, 2026-12-08) */}
+                <div className={styles.listActions}>
+                    <CardPrice price={price} showFrom={showFrom} previousPrice={previousPrice} unitPrice={unitPrice} />
 
-                {notice && <CardNotice text={notice} />}
-                {note && <CardNote text={note} />}
+                    {notice && <NoticeChip text={notice} oneLine />}
+                    {note && <CardNote text={note} />}
 
-                <div className={styles.purchase}>
-                    <CardPurchase
-                        quantity={quantity}
-                        onQuantityChange={onQuantityChange}
-                        addLabel={addLabel}
-                        addQuantity={addQuantity}
-                        soldOut={soldOut}
-                        name={name}
-                    />
+                    <div className={styles.purchase}>
+                        <CardPurchase
+                            quantity={quantity}
+                            onQuantityChange={onQuantityChange}
+                            addLabel={addLabel}
+                            addQuantity={addQuantity}
+                            soldOut={soldOut}
+                            name={name}
+                            // Sobre blanco: Stepper con relleno azul suave,
+                            // como en el carrito
+                            filled
+                        />
+                    </div>
                 </div>
             </div>
         </article>

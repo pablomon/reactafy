@@ -4,7 +4,9 @@
 .grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--spacing-md);
+    /* Sin hueco entre filas: las tarjetas se separan con su raya, como
+       las líneas del carrito. Entre columnas sí. */
+    gap: 0 var(--spacing-2xl);
 }
 
 @media (min-width: 768px) {
