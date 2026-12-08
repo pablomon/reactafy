@@ -33,7 +33,7 @@ export default function CartSummary() {
         ? formatPrice(numberToMoney(remaining, totals.total_price))
         : formatPrice(store.minOrder);
 
-    // Arriba (hace scroll con los productos): Subtotal, Tasas y la nota.
+    // Arriba (hace scroll con los productos): el resumen de pedido.
     // Abajo, la barra fija de la especificación: progreso hasta el mínimo,
     // "Total · IVA incluido" y el botón para pagar.
     return (
@@ -42,27 +42,52 @@ export default function CartSummary() {
                 <p className={styles.empty}>Tu carrito está vacío.</p>
             ) : (
                 <>
-                    {/* aria-busy: mientras Woo recalcula, el lector de pantalla
-                        espera al importe nuevo en vez de leer el viejo. */}
-                    <dl className={styles.totals} aria-busy={isSyncing}>
-                        <div className={styles.totalRow}>
-                            <dt>Subtotal</dt>
-                            <dd className={styles.amount} data-pending={isSyncing}>
-                                {formatPrice(totals.total_items)}
-                            </dd>
-                        </div>
-                        <div className={styles.totalRow}>
-                            <dt>Tasas</dt>
-                            <dd className={styles.amount} data-pending={isSyncing}>
-                                {formatPrice(totals.total_tax)}
-                            </dd>
-                        </div>
-                    </dl>
+                    {/* Resumen de pedido (especificación). aria-busy: mientras
+                        Woo recalcula, el lector de pantalla espera al importe
+                        nuevo en vez de leer el viejo. */}
+                    <section className={styles.orderSummary} aria-labelledby="order-summary-title">
+                        <h3 id="order-summary-title" className={styles.orderSummaryTitle}>
+                            Resumen de pedido
+                        </h3>
 
-                    <p className={styles.note}>
-                        Los gastos de envío y las promociones se calculan en el
-                        momento de pago.
-                    </p>
+                        <dl className={styles.totals} aria-busy={isSyncing}>
+                            <div className={styles.totalRow}>
+                                {/* total_items de Woo: los productos sin impuestos */}
+                                <dt>Subtotal (sin IVA)</dt>
+                                <dd className={styles.amount} data-pending={isSyncing}>
+                                    {formatPrice(totals.total_items)}
+                                </dd>
+                            </div>
+
+                            {/* El envío no tiene importe todavía: depende de la
+                                dirección, que se pide en el pago. */}
+                            <div className={styles.totalRow}>
+                                <dt>Envío</dt>
+                                <dd className={styles.shippingNote}>
+                                    CDMX y Zona Metropolitana con envío sin costo.
+                                    <span className={styles.shippingOther}>
+                                        Otras zonas: se calcula en el pago
+                                    </span>
+                                </dd>
+                            </div>
+
+                            {/* "Impuestos" y no "IVA (16%)": decisión de Pablo, no
+                                hace falta especificar el tipo. */}
+                            <div className={styles.totalRow}>
+                                <dt>Impuestos</dt>
+                                <dd className={styles.amount} data-pending={isSyncing}>
+                                    {formatPrice(totals.total_tax)}
+                                </dd>
+                            </div>
+
+                            <div className={`${styles.totalRow} ${styles.totalRowFinal}`}>
+                                <dt>Total</dt>
+                                <dd className={styles.amount} data-pending={isSyncing}>
+                                    {formatPrice(totals.total_price)}
+                                </dd>
+                            </div>
+                        </dl>
+                    </section>
                 </>
             )}
 
