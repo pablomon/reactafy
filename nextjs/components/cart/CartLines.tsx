@@ -222,8 +222,8 @@ export default function CartLines({ titleId }: CartLinesProps) {
                                     <Image
                                         src={line.images[0].thumbnail}
                                         alt=""
-                                        width={128}
-                                        height={128}
+                                        width={248}
+                                        height={248}
                                     />
                                 )}
                             </div>

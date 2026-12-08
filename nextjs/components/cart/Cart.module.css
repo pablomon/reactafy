@@ -189,7 +189,10 @@
 
 .line {
     display: grid;
-    grid-template-columns: 88px minmax(0, 1fr);
+    /* Foto de 124 px, la misma columna que la "Tarjeta lista" de la
+       tienda (Pablo pidió una foto más grande). En 375 px quedan ~167 px
+       para el texto, el precio y el Stepper. */
+    grid-template-columns: 124px minmax(0, 1fr);
     gap: var(--spacing-md);
     padding: var(--spacing-md);
     border-radius: var(--radius-md);
