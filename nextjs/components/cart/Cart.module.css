@@ -233,7 +233,6 @@
 /* Avisos de promoción y de tramo: separados del formato, uno debajo
    de otro y sin estirarse a todo el ancho */
 .lineNotices {
-    margin-top: var(--spacing-sm);
     display: flex;
     flex-direction: column;
     align-items: flex-start;

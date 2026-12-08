@@ -155,7 +155,7 @@ export default function CartLines({ titleId }: CartLinesProps) {
             );
         }
 
-        // Precio encima del Stepper (Pablo, 2026-12-08)
+        // Precio, avisos y Stepper, de arriba abajo (Pablo, 2026-12-08)
         return (
             <div className={styles.lineActions}>
                 {/* Grande, lo que suma la línea al pedido; pequeño, el
@@ -174,6 +174,11 @@ export default function CartLines({ titleId }: CartLinesProps) {
                         {formatPrice(line.prices.price)} por caja
                     </span>
                 </p>
+
+                {/* Promoción y siguiente tramo entre el precio y el Stepper:
+                    el mismo orden que las tarjetas de los carruseles
+                    (Pablo, 2026-12-08). */}
+                {renderNotices(line)}
 
                 {/* Sin botón "Eliminar": bajar a 0 quita el producto.
                     Sin reborde en el carrito (Pablo, 2026-12-08). */}
@@ -228,11 +233,6 @@ export default function CartLines({ titleId }: CartLinesProps) {
                                 <p className={styles.lineMeta}>{describe(line)}</p>
 
                                 {renderActions(line)}
-
-                                {/* Promoción y siguiente tramo, debajo del
-                                    Stepper (Pablo): responden a la cantidad y
-                                    se leen justo después de tocar + o −. */}
-                                {renderNotices(line)}
                             </div>
                         </li>
                     ))}
