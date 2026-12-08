@@ -11,7 +11,8 @@ import { repeatOrderMessage } from "@/utils/repeatOrderMessage";
 import styles from "./RepeatOrderButton.module.css";
 
 // Una línea del pedido que se va a repetir. Las prepara el servidor
-// (CustomerGreeting) a partir del pedido del propio usuario.
+// (CustomerGreeting en la home, OrderCard en "Mis pedidos") a partir
+// del pedido del propio usuario.
 export type RepeatLine = {
     id: number;          // producto (variación); 0 si ya no existe en Woo
     quantity: number;
@@ -33,9 +34,19 @@ type RepeatOrderButtonProps = {
     lines: RepeatLine[];
     // Fecha del pedido ya formateada ("12 nov") para el aviso del carrito
     orderDate?: string;
+    // Texto del botón. En "Mis pedidos" es "Repetir" (spec, pantalla 23)
+    label?: string;
+    // Nombre para el lector de pantalla cuando hay varios botones iguales
+    // en la página ("Repetir el pedido del 12 nov")
+    ariaLabel?: string;
 };
 
-export default function RepeatOrderButton({ lines, orderDate }: RepeatOrderButtonProps) {
+export default function RepeatOrderButton({
+    lines,
+    orderDate,
+    label = "Repetir pedido",
+    ariaLabel,
+}: RepeatOrderButtonProps) {
     const { addItem, openCart, showRepeatNotice } = useContext(CartContext);
     const [status, setStatus] = useState<Status>("idle");
     // Solo si no se pudo añadir nada (el carrito no se abre). Si se
@@ -84,8 +95,8 @@ export default function RepeatOrderButton({ lines, orderDate }: RepeatOrderButto
 
     return (
         <>
-            <Button size="large" onClick={repeat} disabled={status === "adding"}>
-                {status === "adding" ? "Añadiendo…" : "Repetir pedido"}
+            <Button size="large" onClick={repeat} disabled={status === "adding"} ariaLabel={ariaLabel}>
+                {status === "adding" ? "Añadiendo…" : label}
             </Button>
 
             {/* role="status": el lector de pantalla lo lee al cambiar */}

@@ -1,11 +1,9 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 
-import OrderStatus from "@/components/account/OrderStatus";
+import OrderCard from "@/components/account/OrderCard";
+import Button from "@/components/ui/Button";
 import { getMyOrders } from "@/services/accountService";
 import { getStore } from "@/services/storeService";
-import { formatDate } from "@/utils/formatDate";
-import { formatPrice } from "@/utils/formatPrice";
 import styles from "../account.module.css";
 import { loginUrl } from "@/services/loginRedirect";
 
@@ -28,25 +26,20 @@ export default async function OrdersPage({ searchParams }: OrdersPageProps) {
 
     return (
         <>
-            <h1 className={styles.title}>Pedidos</h1>
+            <h1 className={styles.title}>Mis pedidos</h1>
 
             {orders.length === 0 ? (
-                <p className={styles.muted}>
-                    Todavía no tienes ningún pedido. <Link href="/tienda/">Ir a la tienda</Link>
-                </p>
+                // Bloque informativo: azul suave sin borde, como "Repetir
+                // tu último pedido" del carrito vacío
+                <div className={styles.emptyOrders}>
+                    <p className={styles.emptyOrdersText}>Todavía no tienes pedidos.</p>
+                    <Button href="/tienda/">Ir a la tienda</Button>
+                </div>
             ) : (
                 <ul className={styles.orderList}>
                     {orders.map((order) => (
                         <li key={order.id}>
-                            <Link href={`/zona-de-usuario/pedidos/${order.id}/`} className={styles.orderRow}>
-                                <span className={styles.orderNumber}>#{order.number}</span>
-                                <span className={styles.muted}>{formatDate(order.date, store.timezone)}</span>
-                                <OrderStatus status={order.status} label={order.statusLabel} />
-                                <span className={styles.muted}>
-                                    {order.itemCount} {order.itemCount === 1 ? "artículo" : "artículos"}
-                                </span>
-                                <span className={styles.orderTotal}>{formatPrice(order.total)}</span>
-                            </Link>
+                            <OrderCard order={order} timeZone={store.timezone} />
                         </li>
                     ))}
                 </ul>
@@ -54,8 +47,12 @@ export default async function OrdersPage({ searchParams }: OrdersPageProps) {
 
             {pagination.totalPages > 1 && (
                 <nav className={styles.pager} aria-label="Páginas de pedidos">
+                    {/* <span /> vacío: guarda el hueco para que la página
+                        actual siga en el centro */}
                     {page > 1 ? (
-                        <Link href={`?page=${page - 1}`}>← Más recientes</Link>
+                        <Button href={`?page=${page - 1}`} variant="outline" size="small">
+                            ← Más recientes
+                        </Button>
                     ) : (
                         <span />
                     )}
@@ -63,7 +60,9 @@ export default async function OrdersPage({ searchParams }: OrdersPageProps) {
                         Página {page} de {pagination.totalPages}
                     </span>
                     {page < pagination.totalPages ? (
-                        <Link href={`?page=${page + 1}`}>Anteriores →</Link>
+                        <Button href={`?page=${page + 1}`} variant="outline" size="small">
+                            Anteriores →
+                        </Button>
                     ) : (
                         <span />
                     )}

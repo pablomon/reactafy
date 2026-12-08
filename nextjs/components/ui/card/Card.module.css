@@ -56,17 +56,13 @@
    líneas del carrito: foto sobre azul, nombre 16 bold, precio 20 bold. */
 
 .list {
+    /* Borde, radio, fondo y sombra: la caja blanca común */
+    composes: whiteBox from "../surface.module.css";
     display: grid;
     grid-template-columns: 132px minmax(0, 1fr);
     gap: var(--spacing-lg);
     width: 100%;
     padding: var(--spacing-lg);
-    /* Borde azul muy suave: separa la caja del blanco de la página sin
-       marcarla tanto como --color-border */
-    border: 1px solid var(--color-surface);
-    border-radius: var(--radius-lg);
-    background: var(--color-background);
-    box-shadow: 0 1px 1px #000d390f;   /* Pablo, 2026-12-08 */
 }
 
 /* El fondo azul va en la foto (no en la tarjeta): con multiply, el

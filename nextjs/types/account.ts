@@ -24,6 +24,10 @@ export type OrderSummary = {
     statusLabel: string;    // nombre de Woo: "Procesando"
     total: Money;
     itemCount: number;
+    // Las líneas, para el botón "Repetir" del listado. Opcional ("?")
+    // mientras el plugin desplegado no las mande: sin ellas, el botón
+    // no se pinta (y nada se rompe).
+    items?: OrderDetailItem[];
 };
 
 export type OrdersPage = {

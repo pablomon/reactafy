@@ -1,0 +1,14 @@
+/* ============ Superficies comunes ============
+   Clases "base" que otras clases heredan con `composes` (como una clase
+   base en C#: cambias el borde aquí y cambia en todas las que la usan). */
+
+/* Caja blanca de la captura de Pablo (2026-12-08): borde azul muy
+   suave, esquinas de 16 px y una sombra apenas visible. La usan la
+   tarjeta lista de producto y la tarjeta de pedido de "Mis pedidos".
+   El hueco entre cajas (12 px) lo pone el listado, no la caja. */
+.whiteBox {
+    border: 1px solid var(--color-surface);
+    border-radius: var(--radius-lg);
+    background: var(--color-background);
+    box-shadow: 0 1px 1px #000d390f;
+}
