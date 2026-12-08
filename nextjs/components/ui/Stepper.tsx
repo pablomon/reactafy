@@ -33,6 +33,10 @@ type StepperProps = {
     // tarjetas el fondo azul ya hace de borde.
     bordered?: boolean;
 
+    // true: relleno azul suave en vez de blanco. Para cuando va sobre
+    // fondo blanco (líneas del carrito) y sin línea: así se distingue.
+    filled?: boolean;
+
     fullWidth?: boolean;
 };
 
@@ -44,6 +48,7 @@ export default function Stepper({
     editable = false,
     increaseRef,
     bordered = false,
+    filled = false,
     fullWidth = false,
 }: StepperProps) {
     function decrease() {
@@ -74,6 +79,7 @@ export default function Stepper({
     const className = [
         styles.stepper,
         bordered ? styles.bordered : null,
+        filled ? styles.filled : null,
         fullWidth ? styles.fullWidth : null,
     ].filter(Boolean).join(" ");
 

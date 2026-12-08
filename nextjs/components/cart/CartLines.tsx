@@ -181,13 +181,15 @@ export default function CartLines({ titleId }: CartLinesProps) {
                 {renderNotices(line)}
 
                 {/* Sin botón "Eliminar": bajar a 0 quita el producto.
-                    Sin reborde en el carrito (Pablo, 2026-12-08). */}
+                    Sin reborde y con relleno azul suave (Pablo, 2026-12-08):
+                    la línea es blanca y así el Stepper se distingue. */}
                 <Stepper
                     quantity={line.quantity}
                     onChange={(newQuantity) => changeLineQuantity(line, newQuantity)}
                     unitName="unidad"
                     itemName={line.name}
                     editable
+                    filled
                 />
             </div>
         );
