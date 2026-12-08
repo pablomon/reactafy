@@ -45,11 +45,11 @@ export default async function OrderPage({ params }: OrderPageProps) {
         image: item.image,
     }));
 
-    // "#16398 · 14:32 · Pago: Transferencia". filter(Boolean) quita lo
-    // que venga vacío (pedido sin método de pago), como un Where de LINQ.
+    // "25 de septiembre de 2026, 14:32 · Pago: Transferencia".
+    // filter(Boolean) quita lo que venga vacío (pedido sin método de
+    // pago), como un Where de LINQ.
     const meta = [
-        `#${order.number}`,
-        formatTime(order.date, store.timezone),
+        `${formatDate(order.date, store.timezone)}, ${formatTime(order.date, store.timezone)}`,
         order.paymentMethod ? `Pago: ${order.paymentMethod}` : "",
     ].filter(Boolean).join(" · ");
 
@@ -62,7 +62,7 @@ export default async function OrderPage({ params }: OrderPageProps) {
             {/* Sin estado por ahora (Pablo, 2026-12-08). Para volver a
                 ponerlo: <OrderStatus status={order.status} label={order.statusLabel} />
                 (y su import de "@/components/account/OrderStatus") */}
-            <h1 className={styles.title}>Pedido del {formatDate(order.date, store.timezone)}</h1>
+            <h1 className={styles.title}>Pedido #{order.number}</h1>
             <p className={styles.meta}>{meta}</p>
 
             {/* Líneas como las del carrito, pero sin Stepper: un pedido

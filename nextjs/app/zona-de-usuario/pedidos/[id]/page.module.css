@@ -19,7 +19,7 @@
     line-height: var(--line-height-2xl);
 }
 
-/* "#16398 · 14:32 · Pago: Transferencia": 14 gris */
+/* "25 de septiembre de 2026, 14:32 · Pago: Transferencia": 14 gris */
 .meta {
     composes: texto from "@/components/ui/typography.module.css";
     margin: 0 0 var(--spacing-xl);
