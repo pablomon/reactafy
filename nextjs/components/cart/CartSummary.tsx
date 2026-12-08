@@ -60,24 +60,21 @@ export default function CartSummary() {
                         </dd>
                     </div>
 
-                    {/* El envío no tiene importe todavía: depende de la
-                        dirección, que se pide en el pago. */}
-                    <div className={styles.totalRow}>
-                        <dt>Envío</dt>
-                        <dd className={styles.shippingNote}>
-                            CDMX y Zona Metropolitana con envío sin costo.
-                            <span className={styles.shippingOther}>
-                                Otras zonas: se calcula en el pago
-                            </span>
-                        </dd>
-                    </div>
-
                     {/* "Impuestos" y no "IVA (16%)": decisión de Pablo, no
                         hace falta especificar el tipo. */}
                     <div className={styles.totalRow}>
                         <dt>Impuestos</dt>
                         <dd className={styles.amount} data-pending={isSyncing}>
                             {formatPrice(totals.total_tax)}
+                        </dd>
+                    </div>
+
+                    {/* El envío no tiene importe todavía: depende de la
+                        dirección, que se pide en el pago. Texto de Pablo. */}
+                    <div className={styles.totalRow}>
+                        <dt>Envío</dt>
+                        <dd className={styles.shippingNote}>
+                            CDMX y zona metropolitana sin costo.
                         </dd>
                     </div>
 
