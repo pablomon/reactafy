@@ -6,6 +6,8 @@ import Button from "@/components/ui/Button";
 import Badge from "@/components/ui/Badge";
 import TextField from "@/components/ui/TextField";
 import SearchField from "@/components/ui/SearchField";
+import Chip from "@/components/ui/Chip";
+import EmptyState, { emptyStateStyles } from "@/components/ui/EmptyState";
 import { ChipsDemo, StepperDemo, CardsDemo } from "./Demos";
 import styles from "./page.module.css";
 
@@ -184,6 +186,58 @@ export default function MuestraPage() {
                     Datos de ejemplo. El botón y el stepper funcionan aquí, pero no tocan el carrito.
                 </p>
                 <CardsDemo />
+            </section>
+
+            {/* Bloque 9: los estados, para revisarlos sin tener que
+                provocarlos (apagar WordPress, quitar la conexión…) */}
+            <section className={styles.section}>
+                <h2 className={styles.subtitulo}>Estados</h2>
+                <p className={styles.pequeno}>
+                    Cada uno es el componente ui/EmptyState con los textos reales. La 404
+                    de verdad se ve en cualquier URL que no exista (por ejemplo /no-existe/).
+                </p>
+
+                <EmptyState
+                    icon="search"
+                    title="No encontramos esta página"
+                    text="Puede que el producto ya no se venda o que el enlace esté mal."
+                >
+                    <ul className={emptyStateStyles.chips}>
+                        <li><Chip label="Bebidas" href="/tienda/bebidas/" /></li>
+                        <li><Chip label="Alimentos" href="/tienda/alimentos/" /></li>
+                    </ul>
+                    <a href="#" className={emptyStateStyles.link}>¿Buscas algo? Escríbenos por WhatsApp</a>
+                </EmptyState>
+
+                <EmptyState
+                    icon="alert"
+                    title="No hemos podido cargar esta página"
+                    text="Suele arreglarse en unos segundos."
+                >
+                    <Button>Reintentar</Button>
+                    <a href="#" className={emptyStateStyles.link}>Si sigue fallando, escríbenos por WhatsApp</a>
+                    <p className={styles.pequeno}>Código: 2847561930</p>
+                </EmptyState>
+
+                <EmptyState
+                    icon="search"
+                    title="Ningún producto cumple estos filtros"
+                    text="Quita alguno para ver más productos."
+                >
+                    <Button>Borrar filtros</Button>
+                </EmptyState>
+
+                <EmptyState
+                    icon="box"
+                    title="Todavía no tienes pedidos"
+                    text="Cuando hagas tu primer pedido, aquí podrás repetirlo en un toque."
+                >
+                    <Button>Ir a la tienda</Button>
+                </EmptyState>
+
+                <p className={styles.pequeno}>
+                    Aviso del carrito sin conexión: «Sin conexión. Revisa tu internet y vuelve a intentarlo.»
+                </p>
             </section>
         </main>
     );
