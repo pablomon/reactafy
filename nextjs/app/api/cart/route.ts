@@ -139,6 +139,7 @@ type WooCart = Omit<Cart, "items" | "totals" | "crossSells"> & {
         totals: WooMoneyFields & {
             line_subtotal: string;
             line_total: string;
+            line_total_tax?: string;
         };
         extensions?: { aguafy?: unknown };
     })[];
@@ -181,6 +182,8 @@ function normalizeCart(data: WooCart): Cart {
             totals: {
                 line_subtotal: toMoney(item.totals.line_subtotal, item.totals),
                 line_total: toMoney(item.totals.line_total, item.totals),
+                // "?? 0": por si una versión de Woo no lo manda
+                line_total_tax: toMoney(item.totals.line_total_tax ?? "0", item.totals),
             },
             ...readCartItemExtension(item.extensions?.aguafy),
             // ↑ Spread: añade isGift, promo y unitNoun ya validados

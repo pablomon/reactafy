@@ -30,6 +30,9 @@ export type CartLine = {
     totals: {
         line_subtotal: Money;
         line_total: Money;
+        // Tasas de la línea. line_total va sin ellas: el total que se
+        // enseña es line_total + line_total_tax.
+        line_total_tax: Money;
     };
     // La unidad que regala ADP: precio 0 y sin Stepper
     isGift: boolean;

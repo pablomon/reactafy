@@ -160,7 +160,10 @@ function withAddedItem(
         },
         totals: {
             line_subtotal: lineTotal,
+            // Estimación con el precio de la tarjeta (ya con tasas) hasta
+            // que conteste Woo
             line_total: lineTotal,
+            line_total_tax: { ...lineTotal, amount: "0" },
         },
         // Lo que no sabemos hasta que conteste Woo
         isGift: false,

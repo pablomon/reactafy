@@ -29,7 +29,7 @@ const wooCart = {
             images: [],
             variation: [],
             prices: { ...money, price: "100000" },
-            totals: { ...money, line_subtotal: "200000", line_total: "200000" },
+            totals: { ...money, line_subtotal: "200000", line_total: "200000", line_total_tax: "32000" },
             campo_que_no_usamos: "x",
         },
     ],
@@ -81,6 +81,7 @@ describe("GET /api/cart", () => {
         expect(cart).not.toHaveProperty("coupons");
         expect(cart.items[0].prices.price).toEqual({ amount: "100000", currency: "MXN", minorUnit: 2 });
         expect(cart.totals.total_price).toEqual({ amount: "232000", currency: "MXN", minorUnit: 2 });
+        expect(cart.items[0].totals.line_total_tax).toEqual({ amount: "32000", currency: "MXN", minorUnit: 2 });
     });
 
     it("datos del plugin (extensions.aguafy): solo pasan los que encajan", async () => {

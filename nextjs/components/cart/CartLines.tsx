@@ -91,15 +91,18 @@ export default function CartLines({ titleId }: CartLinesProps) {
         setQuantity(line.key, newQuantity);
     }
 
-    // Precio de la caja (de Woo, ya con el tramo de ADP) × cajas.
-    // Se calcula aquí y no con line_total de Woo porque en la Store API
-    // line_total va siempre SIN impuestos, mientras que el precio de la
-    // caja sigue el ajuste de Woo "mostrar precios en el carrito" (con
-    // impuestos). Mezclarlos daría una línea que no cuadra con "$X por
-    // caja". Además, así el total cambia al momento al pulsar + o −.
+    // Total de la línea TAL COMO LO CALCULA WOO (con el tramo de ADP),
+    // no precio × cantidad: Pablo prefiere esperar a Woo antes que
+    // enseñar un importe que luego cambia (2026-12-08). Al pulsar + o −
+    // la cantidad cambia al instante, pero el total se queda con el valor
+    // anterior y el brillo (isSyncing) hasta que llega la respuesta.
+    // line_total va sin tasas en la Store API; se suman las de la línea
+    // para que cuadre con el precio por unidad, que sí las lleva.
     function lineTotal(line: CartLine) {
-        const total = moneyToNumber(line.prices.price) * line.quantity;
-        return numberToMoney(total, line.prices.price);
+        const total =
+            moneyToNumber(line.totals.line_total) +
+            moneyToNumber(line.totals.line_total_tax);
+        return numberToMoney(total, line.totals.line_total);
     }
 
     // "($6.29 por botella)": precio de una unidad de la caja, con la
