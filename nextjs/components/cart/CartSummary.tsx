@@ -54,16 +54,16 @@ export default function CartSummary() {
                 <dl className={styles.totals} aria-busy={isSyncing}>
                     <div className={styles.totalRow}>
                         {/* total_items de Woo: los productos sin impuestos */}
-                        <dt>Subtotal (sin IVA)</dt>
+                        <dt>Subtotal</dt>
                         <dd className={styles.amount} data-pending={isSyncing}>
                             {formatPrice(totals.total_items)}
                         </dd>
                     </div>
 
-                    {/* "Impuestos" y no "IVA (16%)": decisión de Pablo, no
-                        hace falta especificar el tipo. */}
+                    {/* "Tasas" y no "IVA (16%)": decisión de Pablo, no hace
+                        falta especificar el tipo. */}
                     <div className={styles.totalRow}>
-                        <dt>Impuestos</dt>
+                        <dt>Tasas</dt>
                         <dd className={styles.amount} data-pending={isSyncing}>
                             {formatPrice(totals.total_tax)}
                         </dd>

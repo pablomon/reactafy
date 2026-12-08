@@ -382,7 +382,7 @@
     max-width: 60%;
 }
 
-/* Total separado del resto (orden de Pablo: Subtotal, Impuestos, Envío
+/* Total separado del resto (orden de Pablo: Subtotal, Tasas, Envío
    y, aparte, Total) */
 .totalRowFinal {
     margin-top: var(--spacing-md);
