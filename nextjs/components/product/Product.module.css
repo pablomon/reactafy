@@ -301,12 +301,14 @@
     min-width: 0;
 }
 
-/* Avanza como mucho 2 tarjetas por gesto (una pantalla en móvil).
+/* Avanza como mucho 3 tarjetas por gesto.
    scroll-snap-stop: always prohíbe pasar de largo esa tarjeta en un solo
-   deslizamiento; al ponerlo solo en las impares, un gesto fuerte puede
-   saltar la par pero se para en la siguiente impar. Las pares siguen
-   imantándose si el gesto es suave. Decidido con Pablo 2026-12-08. */
-.carouselItem:nth-child(odd) {
+   deslizamiento; al ponerlo en una de cada 3 (1, 4, 7…), un gesto fuerte
+   puede saltar 2 pero se para en la siguiente. El resto sigue
+   imantándose si el gesto es suave. La inercia no se puede frenar con
+   CSS (la decide el teléfono). Pablo probó "de 2 en 2" y prefirió 3
+   (2026-12-08). */
+.carouselItem:nth-child(3n + 1) {
     scroll-snap-stop: always;
 }
 
