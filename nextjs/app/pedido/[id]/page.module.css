@@ -1,125 +1,186 @@
-.container {
-    max-width: var(--container-main);
+/* ============ Pedido recibido (spec, pantalla 27) ============
+   Lo primero que ve el cliente después de pagar. Mismas piezas que el
+   detalle de pedido (pantalla 24): caja blanca, líneas como las del
+   carrito y ui/TotalsList. */
+
+.page {
+    max-width: 640px;
     margin: 0 auto;
-    padding: var(--spacing-2xl);
+    padding: var(--spacing-xl) var(--spacing-lg) var(--spacing-3xl);
 }
 
-.header {
-    margin-bottom: var(--spacing-3xl);
+/* ✓ en círculo azul suave, como el icono de los estados vacíos pero
+   más pequeño: aquí va alineado a la izquierda, sobre el título */
+.check {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: var(--color-surface);
+    color: var(--color-accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .title {
-    margin: 0;
+    margin: var(--spacing-md) 0 var(--spacing-xs);
     font-size: var(--text-2xl);
     line-height: var(--line-height-2xl);
 }
 
-.orderNumber {
-    margin: var(--spacing-sm) 0 0;
+/* "Nº 10483 · $1,310 · Tarjeta": 14 gris */
+.meta {
+    composes: texto from "@/components/ui/typography.module.css";
+    margin: 0 0 var(--spacing-xl);
+    color: var(--color-muted);
 }
 
-.content {
-    display: grid;
-    grid-template-columns: 1fr 360px;
-    gap: var(--spacing-3xl);
-    align-items: start;
+/* ---------- "Gracias por contar con nosotros" ---------- */
+.thanks {
+    composes: whiteBox from "@/components/ui/surface.module.css";
+    padding: var(--spacing-lg);
 }
 
-.items h2,
-.summary h2 {
-    margin-top: 0;
+.boxTitle {
+    composes: subtitulo from "@/components/ui/typography.module.css";
+    margin: 0 0 var(--spacing-sm);
 }
 
-.item {
-    display: grid;
-    grid-template-columns: 100px 1fr auto;
-    gap: var(--spacing-lg);
+.boxText {
+    composes: texto from "@/components/ui/typography.module.css";
+    margin: 0;
+    color: var(--color-muted);
+}
+
+/* ---------- Resumen plegable ---------- */
+/* <details> nativo: se abre y se cierra sin JavaScript y el lector de
+   pantalla ya anuncia "contraído / expandido". Rayas arriba y abajo,
+   como en Figma. */
+.summary {
+    margin-top: var(--spacing-xl);
+    border-top: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.summaryToggle {
+    composes: textoFuerte from "@/components/ui/typography.module.css";
+    display: flex;
     align-items: center;
-
-    padding: var(--spacing-lg) 0;
-
-    border-bottom: 1px solid #ddd;
+    gap: var(--spacing-sm);
+    min-height: 44px;
+    cursor: pointer;
+    list-style: none;          /* sin el triángulo del navegador… */
 }
 
-.image {
-    display: block;
-    width: 100px;
-    height: 100px;
+.summaryToggle::-webkit-details-marker {
+    display: none;             /* …tampoco en Safari */
+}
+
+/* Triángulo propio que gira al abrir */
+.summaryToggle::before {
+    content: "▸";
+    font-size: var(--text-xs);
+    transition: transform 0.15s;
+}
+
+.summary[open] .summaryToggle::before {
+    transform: rotate(90deg);
+}
+
+.summaryBody {
+    padding-bottom: var(--spacing-lg);
+}
+
+.lines {
+    margin: 0 0 var(--spacing-lg);
+    padding: 0;
+    list-style: none;
+}
+
+/* Como una línea del detalle de pedido: foto de 64 px, raya entre líneas */
+.line {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr);
+    gap: var(--spacing-md);
+    padding: var(--spacing-md) 0;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.line:last-child {
+    border-bottom: 0;
+}
+
+.lineImage {
+    aspect-ratio: 1 / 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+}
+
+/* multiply: el blanco de la foto se funde con el azul del fondo */
+.lineImage img {
+    width: 100%;
+    height: auto;
     object-fit: contain;
-    background-color: var(--color-surface);
-    border-radius: var(--radius-lg);
+    mix-blend-mode: multiply;
 }
 
-.itemInfo h3 {
+.lineInfo {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.lineName {
+    composes: textoFuerte from "@/components/ui/typography.module.css";
     margin: 0;
 }
 
-.itemInfo p {
-    margin: var(--spacing-sm) 0 0;
+.lineMeta {
+    composes: texto from "@/components/ui/typography.module.css";
+    margin: 0;
+    color: var(--color-muted);
 }
 
-.itemTotal {
+.lineTotal {
+    composes: destacado from "@/components/ui/typography.module.css";
     margin: 0;
+}
+
+/* "Gratis": el mismo chip azul que en el carrito */
+.freeChip {
+    display: inline-block;
+    padding: 2px var(--spacing-md);
+    border-radius: var(--radius-pill);
+    background: var(--color-background);
+    color: var(--color-accent);
     font-weight: 600;
 }
 
-.summary {
-    padding: var(--spacing-xl);
-    background-color: var(--color-surface);
-    border-radius: var(--radius-xl);
-}
-
-.summaryRow {
-    display: flex;
-    justify-content: space-between;
-    margin-top: var(--spacing-lg);
-}
-
-.total {
-    display: flex;
-    justify-content: space-between;
-
-    margin-top: var(--spacing-xl);
-    padding-top: var(--spacing-lg);
-
-    border-top: 1px solid #ccc;
-
-    font-size: var(--text-lg);
-}
-
+/* ---------- Acciones ---------- */
 .actions {
-    margin-top: var(--spacing-3xl);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-md);
+    margin-top: var(--spacing-xl);
 }
 
-.button {
-    display: inline-block;
-    padding: 12px 24px;
-
-    border-radius: 4px;
-
-    background-color: var(--color-main);
-    color: var(--color-background);
-
-    text-decoration: none;
+.link {
+    composes: etiqueta from "@/components/ui/typography.module.css";
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--color-accent);
 }
 
-@media (max-width: 768px) {
-
-    .content {
-        grid-template-columns: 1fr;
-        gap: var(--spacing-xl);
-    }
-
-    .item {
-        grid-template-columns: 80px 1fr;
-    }
-
-    .image {
-        width: 80px;
-        height: 80px;
-    }
-
-    .itemTotal {
-        grid-column: 2;
-    }
+/* "Pedido no disponible" */
+.unavailable {
+    max-width: var(--container-main);
+    margin: 0 auto;
+    padding: 0 var(--spacing-lg) var(--spacing-3xl);
 }
