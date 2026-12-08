@@ -10,8 +10,8 @@ import styles from "./Card.module.css";
 
 // Tarjeta lista (listados, a lo ancho). Figma: "Tarjeta lista".
 // Caja blanca con el estilo de las líneas del carrito (captura de Pablo,
-// 2026-12-08): foto de 116 px de ancho (proporción 132 × 118) a la izquierda y la información a la
-// derecha, con la papelera en un círculo junto al Stepper.
+// 2026-12-08): foto de 132 × 118 a la izquierda y la información a la
+// derecha. La papelera va dentro del Stepper con 1 caja, como en todos.
 export default function ListCard(props: ProductCardProps) {
     const {
         name, format, href, imageUrl, badges, kicker, price, showFrom,
@@ -27,7 +27,7 @@ export default function ListCard(props: ProductCardProps) {
                 name={name}
                 badges={badges}
                 soldOut={soldOut}
-                sizes="116px"
+                sizes="132px"
                 className={styles.listImage}
                 eager={eagerImage}
             />
@@ -59,9 +59,6 @@ export default function ListCard(props: ProductCardProps) {
                             // Sobre blanco: Stepper con relleno azul suave,
                             // como en el carrito
                             filled
-                            // Papelera en un círculo junto al Stepper
-                            // (captura de Pablo, 2026-12-08)
-                            separateTrash
                         />
                     </div>
                 </div>

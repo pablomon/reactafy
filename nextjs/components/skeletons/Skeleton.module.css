@@ -54,7 +54,7 @@
 
 
 /* Tarjeta lista: como la real, caja blanca con borde suave y foto de
-   116 × 104 */
+   132 × 118 */
 .skeletonList {
     align-items: flex-start;
     gap: var(--spacing-lg);
@@ -65,8 +65,8 @@
 }
 
 .listImage {
-    flex: 0 0 116px;
-    height: 104px;   /* 116 × 118 / 132: la proporción de la real */
+    flex: 0 0 132px;
+    height: 118px;
     border-radius: var(--radius-md);
 }
 
