@@ -46,6 +46,24 @@ export type OrderDetailItem = {
     quantity: number;
     total: Money;
     image: string | null;
+
+    // Para "Repetir pedido" (pantalla 25, bloque 9b). Opcionales ("?")
+    // mientras el plugin desplegado no los mande: sin ellos, Repetir
+    // funciona como antes, sin avisos de precio ni alternativas.
+
+    // Precio por caja que se pagó (0 en líneas regalo)
+    unitPrice?: Money;
+    // false si hoy ya no se puede pedir (no se vende o sin stock)
+    available?: boolean;
+    // Lo que se propone en su lugar si no está disponible
+    alternative?: Product | null;
+};
+
+// Una cuenta para pagar por transferencia, de los ajustes de Woo.
+// Las etiquetas vienen ya traducidas por Woo ("Banco", "Número de cuenta"…).
+export type BankTransferAccount = {
+    name: string;   // titular; "" si no está puesto
+    fields: { label: string; value: string }[];
 };
 
 export type OrderDetail = Omit<OrderSummary, "itemCount"> & {
@@ -55,6 +73,12 @@ export type OrderDetail = Omit<OrderSummary, "itemCount"> & {
     tax: Money;
     paymentMethod: string;
     billingAddress: string[];   // líneas ya formateadas por Woo
+
+    // Pedido recibido (pantalla 27, bloque 9b). Opcionales mientras el
+    // plugin desplegado no los mande.
+    email?: string;
+    bankTransfer?: BankTransferAccount[] | null;   // solo si paga por transferencia
+    isNewCustomer?: boolean;                       // cuenta creada en este checkout
     shippingAddress: string[];
     items: OrderDetailItem[];
 };

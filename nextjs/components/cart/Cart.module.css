@@ -514,8 +514,15 @@
 /* ---------- Aviso tras "Repetir pedido" (pantalla 25) ----------
    Mismo estilo que los avisos de las líneas (Pablo, 2026-12-08): fondo
    azul suave y texto azul, sin borde. El ✓ va al principio del texto. */
-.repeatNotice {
+/* Aviso de Repetir + caja de cambios (pantalla 25), uno debajo del otro */
+.repeatNoticeGroup {
     margin-top: var(--spacing-lg);
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-sm);
+}
+
+.repeatNotice {
     padding: var(--spacing-xs) var(--spacing-xs) var(--spacing-xs) var(--spacing-md);
     display: flex;
     align-items: flex-start;
@@ -541,6 +548,62 @@
     color: inherit;
     font-size: var(--text-base);
     cursor: pointer;
+}
+
+/* No disponibles y precios cambiados: caja blanca común, una fila por
+   cambio con raya entre ellas */
+.repeatChanges {
+    composes: whiteBox from "@/components/ui/surface.module.css";
+    margin: 0;
+    padding: var(--spacing-xs) var(--spacing-lg);
+    list-style: none;
+}
+
+.repeatChange {
+    padding: var(--spacing-md) 0;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.repeatChange:last-child {
+    border-bottom: 0;
+}
+
+.repeatChangeTitle {
+    margin: 0 0 var(--spacing-xs);
+    font-size: var(--text-sm);
+    font-weight: 700;
+}
+
+.repeatChangeText {
+    margin: 0;
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+}
+
+/* [Añadir] de la alternativa: pastilla pequeña azul suave, con la zona
+   táctil de 44 px de alto que pide la especificación */
+.repeatAdd {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 var(--spacing-lg);
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: var(--color-surface);
+    color: var(--color-accent);
+    font-size: var(--text-sm);
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.repeatAdd:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+
+.repeatAdded {
+    color: var(--color-accent);
+    font-weight: 700;
 }
 
 /* "Suelen pedirse juntos": separado de las líneas como las demás

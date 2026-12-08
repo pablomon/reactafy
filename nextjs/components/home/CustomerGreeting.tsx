@@ -8,6 +8,7 @@ import { formatShortDate } from "@/utils/formatDate";
 import RepeatOrderButton, { type RepeatLine } from "./RepeatOrderButton";
 import UsualProducts from "./UsualProducts";
 import styles from "./CustomerGreeting.module.css";
+import { toRepeatLines } from "@/utils/repeatOrder";
 
 // Productos que se nombran en el resumen del último pedido; el resto
 // se cuenta ("y 3 más")
@@ -105,12 +106,7 @@ async function LastOrderCard({ order }: { order: OrderDetail }) {
 
     // Solo lo que el botón necesita: no mandamos al navegador el pedido
     // entero (direcciones, importes…)
-    const repeatLines: RepeatLine[] = order.items.map((item) => ({
-        id: item.id,
-        quantity: item.quantity,
-        name: item.name,
-        image: item.image,
-    }));
+    const repeatLines: RepeatLine[] = toRepeatLines(order.items);
 
     return (
         <div className={styles.orderCard}>

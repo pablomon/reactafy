@@ -6,6 +6,7 @@ import { getProducts } from "@/services/productService";
 import { getStore } from "@/services/storeService";
 import type { CartSuggestions } from "@/types/cartSuggestions";
 import { formatShortDate } from "@/utils/formatDate";
+import { toRepeatLines } from "@/utils/repeatOrder";
 
 // Cuántas tarjetas lleva cada carrusel (como en la home)
 const RAIL_SIZE = 10;
@@ -96,12 +97,7 @@ async function loadLastOrder(): Promise<CartSuggestions["lastOrder"]> {
 
         return {
             date: formatShortDate(order.date, store.timezone),
-            lines: order.items.map((item) => ({
-                id: item.id,
-                quantity: item.quantity,
-                name: item.name,
-                image: item.image,
-            })),
+            lines: toRepeatLines(order.items),
         };
     } catch (error) {
         console.error("Carrito vacío: no se pudo leer el último pedido", error);

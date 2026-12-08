@@ -14,6 +14,7 @@ import { AuthContext } from "@/app/context/AuthContext";
 import type { Cart, CartLine } from "@/types/cart";
 import type { Money } from "@/types/money";
 import { toSafeCartMessage } from "@/utils/security/toSafeCartMessage";
+import type { RepeatNoticeData } from "@/types/repeatOrder";
 
 import {
     CartError,
@@ -67,8 +68,8 @@ type CartContextType = {
     closeCart: () => void;
     // Aviso de arriba del carrito tras "Repetir pedido" (especificación,
     // pantalla 25). null si no hay. Se borra al cerrar el carrito.
-    repeatNotice: string | null;
-    showRepeatNotice: (text: string) => void;
+    repeatNotice: RepeatNoticeData | null;
+    showRepeatNotice: (notice: RepeatNoticeData) => void;
     dismissRepeatNotice: () => void;
 };
 
@@ -182,7 +183,7 @@ export default function CartProvider(props: CartProviderProps) {
     const [cart, setCart] = useState<Cart | null>(null);
     const [isOpen, setIsOpen] = useState(false);
     const [notice, setNotice] = useState<CartNoticeMessage | null>(null);
-    const [repeatNotice, setRepeatNotice] = useState<string | null>(null);
+    const [repeatNotice, setRepeatNotice] = useState<RepeatNoticeData | null>(null);
 
     // useCallback: la misma función en cada render. CartDrawer las usa
     // en las dependencias de sus efectos; si cambiaran en cada render,
@@ -195,7 +196,7 @@ export default function CartProvider(props: CartProviderProps) {
         setRepeatNotice(null);
     }, []);
     const dismissNotice = useCallback(() => setNotice(null), []);
-    const showRepeatNotice = useCallback((text: string) => setRepeatNotice(text), []);
+    const showRepeatNotice = useCallback((notice: RepeatNoticeData) => setRepeatNotice(notice), []);
     const dismissRepeatNotice = useCallback(() => setRepeatNotice(null), []);
     // Cambios pendientes: peticiones en la cola + clics en debounce.
     const [pending, setPending] = useState(0);

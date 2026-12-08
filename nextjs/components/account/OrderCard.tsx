@@ -5,6 +5,7 @@ import type { OrderSummary } from "@/types/account";
 import { formatDate, formatShortDate } from "@/utils/formatDate";
 import { formatPrice } from "@/utils/formatPrice";
 import styles from "./OrderCard.module.css";
+import { toRepeatLines } from "@/utils/repeatOrder";
 
 type OrderCardProps = {
     order: OrderSummary;
@@ -28,12 +29,7 @@ export default function OrderCard({ order, timeZone }: OrderCardProps) {
     // pedido que viaja al navegador como datos del componente de cliente.
     // "?." y "?? []": si el plugin aún no manda items, lista vacía
     // (como order.Items?.Select(...) ?? new() en C#).
-    const repeatLines: RepeatLine[] = (order.items ?? []).map((item) => ({
-        id: item.id,
-        quantity: item.quantity,
-        name: item.name,
-        image: item.image,
-    }));
+    const repeatLines: RepeatLine[] = toRepeatLines(order.items ?? []);
 
     return (
         <article className={styles.card}>

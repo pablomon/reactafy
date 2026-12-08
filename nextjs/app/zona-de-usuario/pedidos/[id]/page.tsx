@@ -11,6 +11,7 @@ import RepeatOrderButton, { type RepeatLine } from "@/components/home/RepeatOrde
 import { TotalsList, TotalsRow } from "@/components/ui/TotalsList";
 import styles from "./page.module.css";
 import { loginUrl } from "@/services/loginRedirect";
+import { toRepeatLines } from "@/utils/repeatOrder";
 
 type OrderPageProps = {
     params: Promise<{ id: string }>;
@@ -38,12 +39,7 @@ export default async function OrderPage({ params }: OrderPageProps) {
     const shortDate = formatShortDate(order.date, store.timezone);
 
     // Solo lo que el botón Repetir necesita (sin importes ni direcciones)
-    const repeatLines: RepeatLine[] = order.items.map((item) => ({
-        id: item.id,
-        quantity: item.quantity,
-        name: item.name,
-        image: item.image,
-    }));
+    const repeatLines: RepeatLine[] = toRepeatLines(order.items);
 
     // "25 de septiembre de 2026, 14:32 · Pago: Transferencia".
     // filter(Boolean) quita lo que venga vacío (pedido sin método de
