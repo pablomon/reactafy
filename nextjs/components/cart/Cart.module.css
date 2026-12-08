@@ -342,9 +342,10 @@
     flex-direction: column;
 }
 
-/* 24 bold, el importe de la línea en grande (maqueta de Pablo) */
+/* Título: 20 bold, el importe de la línea (Pablo lo pidió más pequeño
+   que el 24 de la maqueta) */
 .lineTotal {
-    font-size: var(--text-xl);
+    font-size: var(--text-lg);
     font-weight: 700;
     line-height: 1.2;
 }
