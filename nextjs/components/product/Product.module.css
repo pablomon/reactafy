@@ -75,8 +75,15 @@
 /* ============ Precio por cantidad ============
    Tarjeta con fondo suave, esquinas redondeadas y 16 px de margen
    interior. Ninguna fila resaltada. */
-.bulk {
+/* Tabla y, debajo, el chip del siguiente tramo */
+.bulkSection {
     margin: var(--spacing-sm) 0 var(--spacing-lg);
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-sm);
+}
+
+.bulk {
     padding: var(--spacing-lg);
     border-radius: var(--radius-md);
     background: var(--color-surface);
@@ -114,12 +121,6 @@
     composes: pequeno from "@/components/ui/typography.module.css";
     margin-left: var(--spacing-sm);
     color: var(--color-muted);
-}
-
-/* "Añade 13 para bajar a $120" */
-.bulkNotice {
-    composes: etiqueta from "@/components/ui/typography.module.css";
-    margin: var(--spacing-md) 0 0;
 }
 
 /* Texto solo para lectores de pantalla */

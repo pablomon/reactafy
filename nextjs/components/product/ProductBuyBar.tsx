@@ -97,7 +97,8 @@ function BarPrice({ productId, units, unitNoun, pricesPromise }: ProductBuyBarPr
 
             {units !== null && (
                 <p className={styles.unitPrice}>
-                    {formatPrice(unitPrice(boxPrice, units))} por {unitNoun}
+                    {/* "($5.46 por botella)", como en el carrito */}
+                    ({formatPrice(unitPrice(boxPrice, units))} por {unitNoun})
                 </p>
             )}
         </div>
@@ -151,7 +152,9 @@ function BuyControl({ productId, title, image, price }: BuyControlProps) {
             size="large"
             // El número se puede escribir: en B2B se piden muchas cajas
             editable
-            bordered
+            // Relleno azul suave y sin línea, como en el carrito: la barra
+            // también es blanca (antes llevaba línea; Pablo, 2026-12-08)
+            filled
         />
     );
 }

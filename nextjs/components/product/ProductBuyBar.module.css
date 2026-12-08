@@ -47,7 +47,8 @@
 }
 
 .unitPrice {
-    composes: pequeno from "@/components/ui/typography.module.css";
+    /* 14 gris, como el precio por unidad de la línea del carrito */
+    composes: texto from "@/components/ui/typography.module.css";
     color: var(--color-muted);
 }
 

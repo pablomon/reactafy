@@ -3,6 +3,7 @@
 import { Suspense, use } from "react";
 
 import { useSafePrices } from "@/components/PricedCartCard";
+import NoticeChip from "@/components/ui/NoticeChip";
 import { useCartQuantity } from "@/hooks/useCartLine";
 import type { ProductPrice } from "@/types/productPrice";
 import { formatPrice } from "@/utils/formatPrice";
@@ -45,49 +46,58 @@ function BulkPricesContent({ productId, pricesPromise }: BulkPricesProps) {
     const next = nextTier(tiers, Math.max(quantityInCart, 1));
 
     return (
-        <section className={styles.bulk} aria-labelledby="bulk-prices-title">
+        <section className={styles.bulkSection} aria-labelledby="bulk-prices-title">
             {/* Título solo para lectores de pantalla: en el diseño la
                 tabla no lleva título visible, pero la sección necesita nombre */}
             <h2 id="bulk-prices-title" className={styles.visuallyHidden}>
                 Precio por cantidad
             </h2>
 
-            <table className={styles.bulkTable}>
-                <thead>
-                    <tr>
-                        <th scope="col">Cantidad de cajas</th>
-                        <th scope="col">Precio por caja</th>
-                    </tr>
-                </thead>
+            {/* La tabla, en su tarjeta azul; el aviso, debajo y fuera de
+                ella: es un chip azul y sobre azul no se vería */}
+            <div className={styles.bulk}>
+                <table className={styles.bulkTable}>
+                    <thead>
+                        <tr>
+                            <th scope="col">Cantidad de cajas</th>
+                            <th scope="col">Precio por caja</th>
+                        </tr>
+                    </thead>
 
-                <tbody>
-                    {tiers.map((tier) => {
-                        const saving = savingPercent(base, tier.price);
+                    <tbody>
+                        {tiers.map((tier) => {
+                            const saving = savingPercent(base, tier.price);
 
-                        return (
-                            <tr key={tier.from}>
-                                {/* El ahorro va en la misma celda que el
-                                    rango: se lee junto ("15–39, ahorras 8%") */}
-                                <td>
-                                    {tierLabel(tier)}
-                                    {saving > 0 && (
-                                        <span className={styles.bulkSaving}>ahorras {saving}%</span>
-                                    )}
-                                </td>
-                                <td>{formatPrice(tier.price)}</td>
-                            </tr>
-                        );
-                    })}
-                </tbody>
-            </table>
+                            return (
+                                <tr key={tier.from}>
+                                    {/* El ahorro va en la misma celda que el
+                                        rango: se lee junto ("15–39, ahorras 8%") */}
+                                    <td>
+                                        {tierLabel(tier)}
+                                        {saving > 0 && (
+                                            <span className={styles.bulkSaving}>ahorras {saving}%</span>
+                                        )}
+                                    </td>
+                                    <td>{formatPrice(tier.price)}</td>
+                                </tr>
+                            );
+                        })}
+                    </tbody>
+                </table>
+            </div>
 
-            {next && (
-                // aria-live: al añadir cajas desde la barra, el número
-                // cambia y el lector de pantalla lo anuncia
-                <p className={styles.bulkNotice} aria-live="polite">
-                    Añade {next.from - quantityInCart} para bajar a {formatPrice(next.price)}
-                </p>
-            )}
+            {/* aria-live: al añadir cajas desde la barra, el número cambia
+                y el lector de pantalla lo anuncia. Va en un div que está
+                siempre, para que el lector "lo vigile" desde el principio. */}
+            <div aria-live="polite">
+                {next && (
+                    // Mismo chip que los avisos del carrito y las tarjetas
+                    <NoticeChip
+                        text={`Añade ${next.from - quantityInCart} para bajar a ${formatPrice(next.price)}`}
+                        oneLine
+                    />
+                )}
+            </div>
         </section>
     );
 }
