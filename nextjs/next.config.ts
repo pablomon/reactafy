@@ -69,6 +69,32 @@ const CATEGORY_REDIRECTS = [
         destination: "/tienda/bebidas/:path*",
         permanent: true,
     },
+
+    // URLs del WordPress antiguo (aguafy.com/categoria-producto/...).
+    // Search Console: sin clics, pero alguna está indexada; las reglas
+    // evitan 404 y conservan enlaces externos. Next usa la PRIMERA regla
+    // que coincide, por eso las exactas van antes que la genérica.
+
+    // "agua" ya no existe en Woo: la página de Tienda no podría
+    // encontrarla y la regla genérica acabaría en /tienda/agua/ (404)
+    {
+        source: "/categoria-producto/agua",
+        destination: "/tienda/bebidas/",
+        permanent: true,
+    },
+    {
+        source: "/categoria-producto",
+        destination: "/tienda/",
+        permanent: true,
+    },
+    // El resto, tal cual. Si la ruta antigua tiene niveles que ya no
+    // existen (/categoria-producto/agua/agua-natural/), la página de
+    // Tienda redirige después a la ruta real por el último trozo.
+    {
+        source: "/categoria-producto/:path*",
+        destination: "/tienda/:path*",
+        permanent: true,
+    },
 ];
 
 // Búsquedas antiguas del WordPress (aguafy.com/?s=perrier&post_type=product)
