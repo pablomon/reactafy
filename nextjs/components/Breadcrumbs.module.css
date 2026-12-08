@@ -72,3 +72,15 @@
     margin-right: var(--spacing-sm);
     background: var(--color-border);
 }
+
+/* Móvil: sin "‹ Volver" (especificación móvil, "Rutas" y "Gesto de
+   atrás"): ahí se usa el gesto o el botón de atrás del teléfono, que
+   ya respeta filtros y scroll porque los chips de presentación no
+   añaden pasos al historial (replace en ProductSelectors). En
+   escritorio se mantiene hasta que llegue su diseño. */
+@media (max-width: 991px) {
+    .back,
+    .back + .list::before {
+        display: none;
+    }
+}
