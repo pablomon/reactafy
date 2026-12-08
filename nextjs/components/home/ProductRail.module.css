@@ -51,6 +51,15 @@
     scroll-snap-align: start;
 }
 
+/* Avanza como mucho 2 tarjetas por gesto (una pantalla en móvil).
+   scroll-snap-stop: always prohíbe pasar de largo esa tarjeta en un solo
+   deslizamiento; al ponerlo solo en las impares, un gesto fuerte puede
+   saltar la par pero se para en la siguiente impar. Las pares siguen
+   imantándose si el gesto es suave. Decidido con Pablo 2026-12-08. */
+.track > li:nth-child(odd) {
+    scroll-snap-stop: always;
+}
+
 /* ---- Esqueleto ---- */
 
 .skeleton {
