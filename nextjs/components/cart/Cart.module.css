@@ -250,14 +250,12 @@
     font-weight: 600;
 }
 
-/* Total de la línea (grande) y precio por caja (pequeño), en una fila
-   encima del Stepper */
+/* Total de la línea (grande) y, siempre debajo, el precio por caja
+   (pequeño) (Pablo, 2026-12-08) */
 .linePrice {
     margin: 0;
     display: flex;
-    align-items: baseline;
-    flex-wrap: wrap;
-    gap: var(--spacing-sm);
+    flex-direction: column;
 }
 
 /* Título: 20 bold, el importe de la línea en grande (como el carrito anterior) */
