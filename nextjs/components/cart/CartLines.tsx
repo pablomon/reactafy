@@ -6,7 +6,7 @@ import { useContext, useEffect, useRef, useState } from "react";
 import type { CartLine } from "@/types/cart";
 import { CartContext } from "@/app/context/CartContext";
 import Stepper from "@/components/ui/Stepper";
-import { CardNotice } from "@/components/ui/card/CardParts";
+import TrashIcon from "@/components/ui/TrashIcon";
 import { useClientPrices } from "@/hooks/useClientPrices";
 import { formatPrice } from "@/utils/formatPrice";
 import { moneyToNumber, numberToMoney } from "@/utils/money";
@@ -131,7 +131,11 @@ export default function CartLines({ titleId }: CartLinesProps) {
         return (
             <div className={styles.lineNotices}>
                 {notices.map((text) => (
-                    <CardNotice key={text} text={text} />
+                    // Chip con icono de etiqueta (maqueta de Pablo, 2026-12-08)
+                    <p key={text} className={styles.lineNotice}>
+                        <TagIcon />
+                        {text}
+                    </p>
                 ))}
             </div>
         );
@@ -180,7 +184,7 @@ export default function CartLines({ titleId }: CartLinesProps) {
                     (Pablo, 2026-12-08). */}
                 {renderNotices(line)}
 
-                {/* Sin botón "Eliminar": bajar a 0 quita el producto.
+                {/* Bajar a 0 también quita el producto (papelera a 1).
                     Sin reborde y con relleno azul suave (Pablo, 2026-12-08):
                     la línea es blanca y así el Stepper se distingue. */}
                 <Stepper
@@ -190,6 +194,7 @@ export default function CartLines({ titleId }: CartLinesProps) {
                     itemName={line.name}
                     editable
                     filled
+                    large
                 />
             </div>
         );
@@ -231,7 +236,22 @@ export default function CartLines({ titleId }: CartLinesProps) {
                             </div>
 
                             <div className={styles.lineInfo}>
-                                <p className={styles.lineName}>{line.name}</p>
+                                {/* Nombre y, a la derecha, la papelera (maqueta de
+                                    Pablo, 2026-12-08). La línea regalo no la
+                                    lleva: la quita ADP si se quita la pagada. */}
+                                <div className={styles.lineHeader}>
+                                    <p className={styles.lineName}>{line.name}</p>
+                                    {!line.isGift && (
+                                        <button
+                                            type="button"
+                                            className={styles.lineRemove}
+                                            onClick={() => changeLineQuantity(line, 0)}
+                                            aria-label={`Quitar ${line.name} del carrito`}
+                                        >
+                                            <TrashIcon size={22} />
+                                        </button>
+                                    )}
+                                </div>
                                 <p className={styles.lineMeta}>{describe(line)}</p>
 
                                 {renderActions(line)}
@@ -246,5 +266,21 @@ export default function CartLines({ titleId }: CartLinesProps) {
                 {announcement}
             </p>
         </>
+    );
+}
+
+// Icono de etiqueta de precio para los avisos de la línea. Decorativo:
+// el texto del aviso ya lo dice todo (aria-hidden).
+function TagIcon() {
+    return (
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path
+                d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9-9-9z"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinejoin="round"
+            />
+            <circle cx="8" cy="8" r="1.5" fill="currentColor" />
+        </svg>
     );
 }

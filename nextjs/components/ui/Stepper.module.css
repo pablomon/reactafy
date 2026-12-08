@@ -24,6 +24,18 @@
     background: var(--color-surface);
 }
 
+/* Grande y en pastilla (carrito). Los botones crecen con él. */
+.large {
+    min-height: 52px;
+    gap: var(--spacing-lg);
+    padding: 0 var(--spacing-sm);
+    border-radius: var(--radius-pill);
+}
+
+.large .button {
+    height: 50px;
+}
+
 .fullWidth {
     display: flex;
     width: 100%;

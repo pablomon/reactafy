@@ -18,6 +18,10 @@ export default function CartDrawer() {
 
     // Vacío de verdad: ya cargado y sin productos (null = aún cargando)
     const isEmpty = cart !== null && cart.items.length === 0;
+
+    // Productos distintos (líneas), sin contar las de regalo de ADP. El
+    // icono de la cabecera, en cambio, cuenta cajas.
+    const productCount = cart?.items.filter((line) => !line.isGift).length ?? 0;
     const pathname = usePathname();
     const closeRef = useRef<HTMLButtonElement>(null);
 
@@ -74,13 +78,39 @@ export default function CartDrawer() {
                 aria-labelledby="cart-drawer-title"
             >
                 <header className={styles.drawerHeader}>
+                    {/* Icono, "Tu carrito" y globo con el número de
+                        productos (maqueta de Pablo, 2026-12-08) */}
                     <h2
                         id="cart-drawer-title"
                         className={styles.drawerTitle}
                         // Recibe el foco si se quita el último producto
                         tabIndex={-1}
                     >
-                        Carrito
+                        <svg
+                            width="28"
+                            height="28"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            aria-hidden="true"
+                        >
+                            <circle cx="8" cy="21" r="1" />
+                            <circle cx="19" cy="21" r="1" />
+                            <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12" />
+                        </svg>
+                        Tu carrito
+                        {productCount > 0 && (
+                            <span className={styles.drawerCount}>
+                                {/* El lector lee "2 productos"; a la vista, solo el 2 */}
+                                <span aria-hidden="true">{productCount}</span>
+                                <span className={styles.srOnly}>
+                                    {productCount === 1 ? "1 producto" : `${productCount} productos`}
+                                </span>
+                            </span>
+                        )}
                     </h2>
 
                     <CloseButton

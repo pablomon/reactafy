@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import styles from "./Stepper.module.css";
+import TrashIcon from "./TrashIcon";
 
 type StepperProps = {
     // Cajas que hay ahora en el carrito
@@ -37,6 +38,10 @@ type StepperProps = {
     // fondo blanco (líneas del carrito) y sin línea: así se distingue.
     filled?: boolean;
 
+    // true: más alto y en forma de pastilla (líneas del carrito, maqueta
+    // de Pablo 2026-12-08)
+    large?: boolean;
+
     fullWidth?: boolean;
 };
 
@@ -49,6 +54,7 @@ export default function Stepper({
     increaseRef,
     bordered = false,
     filled = false,
+    large = false,
     fullWidth = false,
 }: StepperProps) {
     function decrease() {
@@ -80,6 +86,7 @@ export default function Stepper({
         styles.stepper,
         bordered ? styles.bordered : null,
         filled ? styles.filled : null,
+        large ? styles.large : null,
         fullWidth ? styles.fullWidth : null,
     ].filter(Boolean).join(" ");
 
@@ -120,22 +127,6 @@ export default function Stepper({
                 +
             </button>
         </div>
-    );
-}
-
-// ---------- Icono de papelera ----------
-
-// aria-hidden: el icono es decoración; lo que lee el lector de pantalla
-// es el aria-label del botón ("Quitar … del carrito").
-// currentColor: toma el color del texto del botón, como el signo −.
-function TrashIcon() {
-    return (
-        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-            <path d="M3.5 5.5h13" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-            <path d="M8 5.5V3.75h4V5.5" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
-            <path d="M5 5.5l.8 11h8.4l.8-11" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
-            <path d="M8.5 8.5v5M11.5 8.5v5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-        </svg>
     );
 }
 
