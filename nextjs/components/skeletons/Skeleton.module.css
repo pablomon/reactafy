@@ -61,7 +61,7 @@
     padding: var(--spacing-lg);
     border: 1px solid var(--color-surface);
     border-radius: var(--radius-lg);
-    box-shadow: 0 2px 8px rgb(0 13 57 / 0.06);
+    box-shadow: 0 1px 1px #000d390f;   /* Pablo, 2026-12-08 */
 }
 
 .listImage {

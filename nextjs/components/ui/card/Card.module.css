@@ -66,7 +66,7 @@
     border: 1px solid var(--color-surface);
     border-radius: var(--radius-lg);
     background: var(--color-background);
-    box-shadow: 0 2px 8px rgb(0 13 57 / 0.06);
+    box-shadow: 0 1px 1px #000d390f;   /* Pablo, 2026-12-08 */
 }
 
 /* El fondo azul va en la foto (no en la tarjeta): con multiply, el
