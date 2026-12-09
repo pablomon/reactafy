@@ -9,6 +9,7 @@ import type { CategorySummary } from "@/types/category";
 import { formatPrice } from "@/utils/formatPrice";
 import HeaderAccount from "./HeaderAccount";
 import HeaderCart from "./HeaderCart";
+import { HeaderSearchButton, HeaderSearchProvider } from "./HeaderSearch";
 import HeaderSubnav from "./HeaderSubnav";
 import Marquee, { type MarqueePart } from "./Marquee";
 import MobileMenu, { type MenuDepartment } from "./MobileMenu";
@@ -58,8 +59,10 @@ export default async function Header() {
         { icon: "whatsapp", text: `WhatsApp ${store.whatsapp}` },
     ];
 
+    // HeaderSearchProvider envuelve la barra y la franja porque las dos
+    // tienen un botón que abre el mismo buscador (ver HeaderSearch.tsx)
     return (
-        <>
+        <HeaderSearchProvider brands={brands} departments={departments} whatsappUrl={store.whatsappUrl}>
             {/* Marquesina + barra: fijas arriba siempre (position: sticky) */}
             <header className={styles.header}>
                 <Marquee parts={marqueeParts} />
@@ -77,6 +80,9 @@ export default async function Header() {
                         />
                     </Link>
 
+                    {/* Buscador en la barra: solo en escritorio (CSS) */}
+                    <HeaderSearchButton className={styles.search} />
+
                     <div className={styles.actions}>
                         <HeaderAccount />
                         <HeaderCart />
@@ -84,8 +90,9 @@ export default async function Header() {
                 </div>
             </header>
 
-            {/* Buscador y departamentos: se esconden al bajar y vuelven al subir */}
-            <HeaderSubnav departments={departments} brands={brands} whatsappUrl={store.whatsappUrl} />
-        </>
+            {/* Móvil: buscador y departamentos, se esconden al bajar y
+                vuelven al subir. Escritorio: solo departamentos, fijos. */}
+            <HeaderSubnav departments={departments} brands={brands} />
+        </HeaderSearchProvider>
     );
 }

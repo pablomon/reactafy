@@ -1,66 +1,47 @@
 "use client";
 
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { flushSync } from "react-dom";
 
 import UnderlineNav from "@/components/ui/UnderlineNav";
 import useHideOnScroll from "@/hooks/useHideOnScroll";
 import type { BrandSummary } from "@/types/brand";
 import { categoryPath } from "@/utils/categoryPath";
 import BrandsPanel from "./BrandsPanel";
+import { HeaderSearchButton } from "./HeaderSearch";
 import type { MenuDepartment } from "./MobileMenu";
-import SearchPanel from "./search/SearchPanel";
 import styles from "./HeaderSubnav.module.css";
 
 type HeaderSubnavProps = {
     departments: MenuDepartment[];
     brands: BrandSummary[];
-    // Para "¿No lo encuentras? Escríbenos" del buscador ("" si no hay)
-    whatsappUrl: string;
 };
 
-// Franja bajo la cabecera: buscador + fila de departamentos.
-// Se esconde al bajar y vuelve al subir (ver useHideOnScroll).
-export default function HeaderSubnav({ departments, brands, whatsappUrl }: HeaderSubnavProps) {
+// Links de información, a la derecha de la fila en escritorio (Figma
+// "Cabecera escritorio"). En móvil no salen: están en el menú ≡.
+const INFO_LINKS = [
+    { label: "Preguntas frecuentes", href: "/faq/" },
+    { label: "Blog", href: "/blog/" },
+    { label: "Somos", href: "/about/" },
+    { label: "Contacto", href: "/contacto/" },
+];
+
+// Franja bajo la cabecera.
+// Móvil: buscador + fila de departamentos; se esconde al bajar y vuelve
+// al subir (ver useHideOnScroll).
+// Escritorio: solo la fila (el buscador sube a la barra principal) y
+// siempre visible: en pantalla grande sobra sitio y el Figma la quiere
+// "fija al hacer scroll".
+export default function HeaderSubnav({ departments, brands }: HeaderSubnavProps) {
     const pathname = usePathname();
     const hidden = useHideOnScroll();
     const [brandsOpen, setBrandsOpen] = useState(false);
-    const [searchOpen, setSearchOpen] = useState(false);
 
     // useCallback guarda la misma función entre renders. BrandsPanel la
     // usa dentro de un useEffect: si cambiara en cada render, el efecto
     // se volvería a ejecutar sin necesidad.
     const closeBrands = useCallback(() => setBrandsOpen(false), []);
-    // Al cerrar el buscador, el foco vuelve al botón que lo abrió: quien
-    // navega con teclado o lector de pantalla no pierde su sitio.
-    const searchButtonRef = useRef<HTMLButtonElement>(null);
-    const closeSearch = useCallback(() => {
-        setSearchOpen(false);
-        searchButtonRef.current?.focus();
-    }, []);
-
-    // El campo del buscador vive en SearchPanel, pero la referencia se crea
-    // aquí para poder darle el foco desde el toque que abre el panel.
-    const searchInputRef = useRef<HTMLInputElement>(null);
-
-    // Abrir el buscador CON el teclado del móvil ya fuera.
-    //
-    // iPhone (Safari) solo saca el teclado si focus() se llama dentro del
-    // propio toque, de forma síncrona: no vale después, en un useEffect,
-    // ni tras un await. Pero normalmente setState no pinta al momento:
-    // React agrupa los cambios y pinta al acabar el evento, y hasta
-    // entonces el panel está cerrado (inert y oculto) y su campo no
-    // acepta el foco.
-    //
-    // flushSync obliga a React a pintar YA lo que haya dentro, así que en
-    // la línea siguiente el panel está abierto y el campo se puede
-    // enfocar, todavía dentro del toque. Es caro (se salta la agrupación),
-    // por eso solo se usa aquí, donde hace falta.
-    function openSearch() {
-        flushSync(() => setSearchOpen(true));
-        searchInputRef.current?.focus();
-    }
 
     // Publica cuánto tapa la franja en la variable CSS --subnav-offset de
     // <html>: su alto si se ve, 0 si está escondida. La usan elementos
@@ -106,25 +87,9 @@ export default function HeaderSubnav({ departments, brands, whatsappUrl }: Heade
                 className={styles.subnav}
                 data-hidden={hidden}
             >
-                {/* Parece un campo, pero es un botón: abre la pantalla de
-                    búsqueda (especificación: "al tocarlo abre la pantalla
-                    de búsqueda"), donde está el campo de verdad. */}
-                <button
-                    ref={searchButtonRef}
-                    type="button"
-                    className={styles.search}
-                    onClick={openSearch}
-                    aria-haspopup="dialog"
-                    aria-expanded={searchOpen}
-                    aria-controls="search-panel"
-                >
-                    {/* Lupa en SVG: el carácter ⌕ salía demasiado pequeño */}
-                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-                        <circle cx="9" cy="9" r="7.5" stroke="currentColor" strokeWidth="1.5" />
-                        <path d="M14.5 14.5 19 19" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-                    </svg>
-                    Buscar producto o marca
-                </button>
+                {/* Solo en móvil (CSS): en escritorio el buscador va en
+                    la barra principal (ver Header.tsx) */}
+                <HeaderSearchButton className={styles.search} />
 
                 {/* Menú de texto con subrayado, el mismo de la zona de
                     usuario (Pablo, 2026-12-09). Solo hay activo dentro de
@@ -152,18 +117,19 @@ export default function HeaderSubnav({ departments, brands, whatsappUrl }: Heade
                             </button>
                         </li>
                     </UnderlineNav>
+
+                    {/* Solo en escritorio (CSS) */}
+                    <nav className={styles.info} aria-label="Información">
+                        {INFO_LINKS.map((link) => (
+                            <Link key={link.href} href={link.href} className={styles.infoLink}>
+                                {link.label}
+                            </Link>
+                        ))}
+                    </nav>
                 </div>
             </div>
 
             <BrandsPanel brands={brands} open={brandsOpen} onClose={closeBrands} />
-            <SearchPanel
-                open={searchOpen}
-                onClose={closeSearch}
-                inputRef={searchInputRef}
-                brands={brands}
-                departments={departments}
-                whatsappUrl={whatsappUrl}
-            />
         </>
     );
 }

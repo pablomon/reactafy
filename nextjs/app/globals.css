@@ -67,6 +67,33 @@
 
   /* Layout */
   --container-main: 1280px;
+
+  /* ---- Escritorio (Figma "Wireframe escritorio": 1440 con el
+     contenido a 1200) ----
+     --container-content: ancho máximo del contenido.
+     --page-inset: aire a izquierda y derecha de cada franja. En móvil
+     16 px; desde 992 px, lo que sobre a cada lado para que el contenido
+     mida 1200 (y nunca menos de 32 px). Se usa como padding-inline y
+     no como max-width + margin: auto, para que los fondos y las líneas
+     de cada franja sigan llegando de borde a borde de la pantalla.
+     El 100 % de calc() se resuelve en el elemento que lo usa: es el
+     ancho de su contenedor, que en las franjas es toda la pantalla
+     (100vw no sirve: incluye la barra de scroll). */
+  --container-content: 1200px;
+  --page-inset: var(--spacing-lg);
+}
+
+/* Punto de corte de escritorio: 992 px, el mismo que ya usaban la
+   cuenta ("Accede") y el carrito lateral. Las variables CSS no se
+   pueden usar dentro de @media, por eso el número se repite en cada
+   fichero (como una const que el compilador no deja compartir). */
+@media (min-width: 992px) {
+  :root {
+    --page-inset: max(var(--spacing-2xl), calc((100% - var(--container-content)) / 2));
+
+    /* Marquesina (32) + barra con el buscador (72) */
+    --header-height: 104px;
+  }
 }
 
 * {
@@ -108,4 +135,17 @@ body > main {
 
 body:has([data-bottom-bar]) {
   padding-bottom: calc(var(--bottom-bar-height) + env(safe-area-inset-bottom));
+}
+
+/* En escritorio la barra de la ficha no va fija (Figma D3): no hay que
+   dejarle hueco */
+@media (min-width: 992px) {
+  :root:has([data-bottom-bar]) {
+    --bottom-bar-height: 0px;
+    scroll-padding-bottom: 0;
+  }
+
+  body:has([data-bottom-bar]) {
+    padding-bottom: 0;
+  }
 }

@@ -15,6 +15,14 @@
     cursor: pointer;
 }
 
+/* En escritorio no hay menú ≡: departamentos, marcas y links de
+   información están a la vista en la cabecera (Figma escritorio) */
+@media (min-width: 992px) {
+    .trigger {
+        display: none;
+    }
+}
+
 /* Mismo movimiento que el panel de filtros: cerrado, el fondo
    transparente y el panel fuera por la izquierda. visibility cambia al
    FINAL de la transición al cerrar, así se ve salir. */

@@ -295,3 +295,13 @@
         text-transform: none;
     }
 }
+
+/* Escritorio: mismo ancho de contenido que el resto de la web (1200,
+   ver --page-inset en globals.css) en vez de los 1280 de antes */
+@media (min-width: 992px) {
+    .container {
+        max-width: none;
+        padding-right: var(--page-inset);
+        padding-left: var(--page-inset);
+    }
+}

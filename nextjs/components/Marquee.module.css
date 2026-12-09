@@ -62,3 +62,25 @@
         animation: none;
     }
 }
+
+/* Escritorio: el texto cabe entero, así que se queda quieto y centrado
+   (Figma "Cabecera escritorio"). Sobra la segunda copia del bloque (solo
+   servía para que el bucle no tuviera salto) y el último "·". */
+@media (min-width: 992px) {
+    .marquee {
+        justify-content: center;
+        cursor: default;
+    }
+
+    .track {
+        animation: none;
+    }
+
+    .block + .block {
+        display: none;
+    }
+
+    .block > .part:last-child .dot {
+        display: none;
+    }
+}

@@ -19,9 +19,21 @@ export default function useHideOnScroll(): boolean {
         // Movimientos muy pequeños (temblor del dedo) no cuentan
         const MIN_DELTA = 8;
 
+        // En escritorio la franja no se esconde nunca (Figma: cabecera
+        // "fija al hacer scroll"; en pantalla grande sobra sitio).
+        // matchMedia es la versión en JavaScript de un @media de CSS.
+        const desktop = window.matchMedia("(min-width: 992px)");
+
         function update() {
             frameRequested = false;
             const y = window.scrollY;
+
+            if (desktop.matches) {
+                setHidden(false);
+                lastY = y;
+                return;
+            }
+
             const delta = y - lastY;
 
             if (y < TOP_ZONE) {

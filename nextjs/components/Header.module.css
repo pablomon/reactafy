@@ -52,6 +52,26 @@
     gap: var(--spacing-md);
 }
 
+/* Buscador de la barra: solo en escritorio (se muestra más abajo).
+   Mismo aspecto que el de móvil (pastilla azul suave). composes va aquí
+   y no dentro del @media: CSS Modules no lo admite en reglas anidadas. */
+.search {
+    composes: texto from "./ui/typography.module.css";
+    display: none;
+    align-items: center;
+    gap: var(--spacing-sm);
+    width: 100%;
+    min-height: 44px;
+    padding: 0 var(--spacing-lg);
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: var(--color-surface);
+    color: var(--color-muted);
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
 /* ---- Cuenta ----
    Móvil: solo icono (o inicial con sesión), en un cuadrado de 44 × 44 (mínimo táctil, WCAG 2.5.5).
    Escritorio: icono + "Accede" / "Mi cuenta". */
@@ -183,5 +203,41 @@
 @media (prefers-reduced-motion: reduce) {
     .badgeBump {
         animation: none;
+    }
+}
+
+/* ============ Escritorio (≥ 992 px) ============
+   Figma "Cabecera escritorio" (1440, contenido a 1200): logo a la
+   izquierda, buscador ocupando el centro, cuenta y carrito a la
+   derecha. Sin menú ≡ (sus links están a la vista en la fila de
+   departamentos). El logo deja de ir centrado: en móvil se centraba
+   porque estaba solo entre dos iconos; aquí el centro es del buscador. */
+@media (min-width: 992px) {
+    .bar {
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        gap: var(--spacing-2xl);
+        height: 72px;
+        padding: 0 var(--page-inset);
+    }
+
+    .logo img {
+        height: 32px;
+    }
+
+    .search {
+        display: flex;
+    }
+
+    .search:hover {
+        color: var(--color-text);
+    }
+
+    .search:focus-visible {
+        outline: 2px solid var(--color-accent);
+        outline-offset: 1px;
+    }
+
+    .actions {
+        gap: var(--spacing-xl);
     }
 }

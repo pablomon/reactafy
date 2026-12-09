@@ -51,3 +51,13 @@
 }
 
 /* Los grupos y la cuadrícula de marcas están en BrandsGrid.module.css */
+
+/* Escritorio: a pantalla completa, pero con el contenido a 1200 px
+   centrados, alineado con la cabecera (--page-inset en globals.css) */
+@media (min-width: 992px) {
+    .head,
+    .body {
+        padding-right: var(--page-inset);
+        padding-left: var(--page-inset);
+    }
+}

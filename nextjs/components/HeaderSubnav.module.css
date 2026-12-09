@@ -78,3 +78,68 @@
 .brandsButton {
     composes: link from "./ui/UnderlineNav.module.css";
 }
+
+/* Links de información: solo en escritorio */
+.info {
+    display: none;
+}
+
+/* ============ Escritorio (≥ 992 px) ============
+   Figma "Cabecera escritorio", fila "Menú de departamentos": a la
+   izquierda los departamentos y Marcas; a la derecha, en gris, los links
+   de información. Contenido a 1200 (--page-inset) y la línea de abajo
+   de borde a borde de la pantalla. */
+@media (min-width: 992px) {
+    .subnav {
+        padding-top: 0;
+    }
+
+    /* El buscador está en la barra principal (Header.tsx) */
+    .search {
+        display: none;
+    }
+
+    /* La línea base pasa del <ul> del menú a la fila entera, para que
+       cruce toda la pantalla y no solo los 1200 del contenido. */
+    .departments {
+        --underline-nav-inset: 0;
+        display: flex;
+        align-items: stretch;
+        justify-content: space-between;
+        gap: var(--spacing-2xl);
+        padding: 0 var(--page-inset);
+        border-bottom: 1px solid var(--color-border);
+    }
+
+    /* Sin línea propia y sin overflow: en escritorio todo cabe, y así
+       el subrayado del activo (margin-bottom: -1px) se monta encima de
+       la línea de la fila en vez de quedar recortado. */
+    .departments ul {
+        border-bottom: 0;
+        overflow: visible;
+    }
+
+    .info {
+        display: flex;
+        align-items: center;
+        gap: var(--spacing-xl);
+    }
+
+    .infoLink {
+        color: var(--color-muted);
+        font-size: var(--text-base);
+        text-decoration: none;
+        white-space: nowrap;
+    }
+
+    .infoLink:hover {
+        color: var(--color-text);
+        text-decoration: underline;
+    }
+
+    .infoLink:focus-visible {
+        outline: 2px solid var(--color-accent);
+        outline-offset: 2px;
+        border-radius: 2px;
+    }
+}
