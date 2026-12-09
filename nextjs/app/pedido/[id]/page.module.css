@@ -217,7 +217,7 @@
     font-weight: 600;
 }
 
-/* "Pediste factura: te la enviaremos por correo." */
+/* "Pedido con factura" */
 .invoice {
     composes: pequeno from "@/components/ui/typography.module.css";
     margin: var(--spacing-md) 0 0;

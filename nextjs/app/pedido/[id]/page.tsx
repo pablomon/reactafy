@@ -215,7 +215,7 @@ export default async function OrderPage(props: OrderPageProps) {
             {/* Raya arriba (la del resumen) y texto pequeño, como en Figma */}
             {order.needsInvoice && (
                 <p className={styles.invoice}>
-                    Pediste factura: te la enviaremos por correo.
+                    Pedido con factura
                 </p>
             )}
 
