@@ -1,7 +1,9 @@
 .main {
+    /* Margen lateral; la barra de Filtros lo usa para llegar al borde */
+    --shop-gutter: var(--spacing-md);
     max-width: var(--container-main);
     margin: 0 auto;
-    padding: var(--spacing-xl) var(--spacing-md) 60px;
+    padding: var(--spacing-xl) var(--shop-gutter) 60px;
 }
 
 .title {
@@ -13,7 +15,8 @@
 
 @media (min-width: 992px) {
     .main {
-        padding: var(--spacing-2xl) var(--spacing-2xl) 76px;
+        --shop-gutter: var(--spacing-2xl);
+        padding: var(--spacing-2xl) var(--shop-gutter) 76px;
     }
 }
 

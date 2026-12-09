@@ -59,6 +59,44 @@ export default function ShopFilters({
     const [optimisticQuery, setOptimisticQuery] = useOptimistic(queryString);
 
     const [isOpen, setIsOpen] = useState(false);
+
+    // ¿Está la barra pegada arriba? Solo entonces lleva la línea de abajo.
+    // Se compara su posición en pantalla con su "top" de sticky: si ha
+    // llegado a él, está pegada. (Un IntersectionObserver no sirve bien
+    // aquí: el punto de pegado cambia cuando la subnav entra y sale.)
+    const toolbarRef = useRef<HTMLDivElement>(null);
+    const [isStuck, setIsStuck] = useState(false);
+
+    useEffect(() => {
+        const toolbar = toolbarRef.current;
+        if (toolbar === null) {
+            return;
+        }
+        let frameRequested = false;
+
+        function update() {
+            frameRequested = false;
+            if (toolbar === null) {
+                return;
+            }
+            const stickyTop = parseFloat(getComputedStyle(toolbar).top);
+            const currentTop = toolbar.getBoundingClientRect().top;
+            // 1 px de tolerancia por los decimales; y nunca con la página arriba del todo
+            setIsStuck(window.scrollY > 0 && currentTop <= stickyTop + 1);
+        }
+
+        // Como en useHideOnScroll: como mucho un cálculo por fotograma
+        function onScroll() {
+            if (!frameRequested) {
+                frameRequested = true;
+                requestAnimationFrame(update);
+            }
+        }
+
+        update();
+        window.addEventListener("scroll", onScroll, { passive: true });
+        return () => window.removeEventListener("scroll", onScroll);
+    }, []);
     const closeRef = useRef<HTMLButtonElement>(null);
 
     const query = new URLSearchParams(optimisticQuery);
@@ -102,7 +140,7 @@ export default function ShopFilters({
 
     return (
         <>
-            <div className={styles.toolbar}>
+            <div ref={toolbarRef} className={styles.toolbar} data-stuck={isStuck}>
                 {facets.length > 0 && (
                     <button
                         type="button"

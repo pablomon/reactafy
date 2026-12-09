@@ -1,9 +1,34 @@
 /* ---------- Barra: botón Filtros + orden ---------- */
+/* Se queda pegada arriba al hacer scroll (Pablo, 2026-12-09), justo
+   debajo de lo que se vea: la cabecera (siempre) y la subnav (solo al
+   subir; HeaderSubnav publica su alto en --subnav-offset, 0 si está
+   escondida). top se anima al mismo ritmo que la subnav.
+   Fondo blanco de borde a borde (margen negativo del hueco lateral del
+   <main>) para que las tarjetas no asomen entre los botones. z-index por
+   debajo de la cabecera (31) y la subnav (30). */
 .toolbar {
+    position: sticky;
+    top: calc(var(--header-height) + var(--subnav-offset, 0px));
+    z-index: 20;
     display: flex;
     align-items: center;
     gap: var(--spacing-md);
-    margin: 0 0 var(--spacing-lg);
+    margin: 0 calc(var(--shop-gutter, 0px) * -1) var(--spacing-lg);
+    padding: var(--spacing-sm) var(--shop-gutter, 0px);
+    border-bottom: 1px solid transparent;
+    background: var(--color-background);
+    transition: top 0.25s ease, border-color 0.15s ease;
+}
+
+/* Pegada: línea fina debajo, como la de los departamentos */
+.toolbar[data-stuck="true"] {
+    border-bottom-color: var(--color-border);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .toolbar {
+        transition: none;
+    }
 }
 
 /* "Filtros" y el orden: pastilla azul suave sin borde, con icono

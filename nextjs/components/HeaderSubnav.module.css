@@ -7,7 +7,7 @@
    que el contenido no salta mientras haces scroll. */
 .subnav {
     position: sticky;
-    top: 88px;
+    top: var(--header-height);
     z-index: 30;
     display: flex;
     flex-direction: column;

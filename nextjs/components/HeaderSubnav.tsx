@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 
 import UnderlineNav from "@/components/ui/UnderlineNav";
@@ -62,6 +62,31 @@ export default function HeaderSubnav({ departments, brands, whatsappUrl }: Heade
         searchInputRef.current?.focus();
     }
 
+    // Publica cuánto tapa la franja en la variable CSS --subnav-offset de
+    // <html>: su alto si se ve, 0 si está escondida. La usan elementos
+    // que se pegan debajo (la barra de Filtros de la tienda), así hay un
+    // solo vigilante del scroll y nunca se desincronizan. Como un evento
+    // de C# al que se suscribe quien lo necesite, pero en CSS.
+    const subnavRef = useRef<HTMLDivElement>(null);
+    const [subnavHeight, setSubnavHeight] = useState(0);
+
+    // El alto puede cambiar (girar el móvil, zoom de texto): se mide con
+    // ResizeObserver en vez de escribirlo a mano
+    useEffect(() => {
+        const subnav = subnavRef.current;
+        if (subnav === null) {
+            return;
+        }
+        const observer = new ResizeObserver(() => setSubnavHeight(subnav.offsetHeight));
+        observer.observe(subnav);
+        return () => observer.disconnect();
+    }, []);
+
+    useEffect(() => {
+        const root = document.documentElement;
+        root.style.setProperty("--subnav-offset", hidden ? "0px" : `${subnavHeight}px`);
+    }, [hidden, subnavHeight]);
+
     // Departamentos en el formato del menú. Se añade "/" por si la ruta
     // llega sin barra final: "/tienda/bebidas" + "/" empieza por
     // "/tienda/bebidas/"
@@ -77,6 +102,7 @@ export default function HeaderSubnav({ departments, brands, whatsappUrl }: Heade
     return (
         <>
             <div
+                ref={subnavRef}
                 className={styles.subnav}
                 data-hidden={hidden}
             >
