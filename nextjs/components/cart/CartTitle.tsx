@@ -14,14 +14,16 @@ type CartTitleProps = {
 };
 
 // Título del carrito: icono, "Tu carrito" y globo con el número de
-// productos (maqueta de Pablo, 2026-12-08). El mismo en el panel y en
+// cajas (maqueta de Pablo, 2026-12-08). El mismo en el panel y en
 // /carrito: un solo componente, así no se separan con el tiempo.
 export default function CartTitle({ id, as }: CartTitleProps) {
     const { cart } = useContext(CartContext);
 
-    // Productos distintos (líneas), sin contar las de regalo de ADP. El
-    // icono de la cabecera de la web, en cambio, cuenta cajas.
-    const productCount = cart?.items.filter((line) => !line.isGift).length ?? 0;
+    // Cajas en total (suma de cantidades), como el globo de la cabecera:
+    // así los dos números coinciden (Pablo, 2026-12-09; antes contaba
+    // líneas). Incluye las de regalo de ADP, igual que la cabecera.
+    // reduce = Aggregate de LINQ: recorre las líneas acumulando la suma.
+    const productCount = cart?.items.reduce((sum, line) => sum + line.quantity, 0) ?? 0;
 
     // `as` elige la etiqueta: una variable con mayúscula se puede usar
     // como etiqueta JSX (<Heading>), como un tipo genérico en C#.
@@ -52,10 +54,10 @@ export default function CartTitle({ id, as }: CartTitleProps) {
             Tu carrito
             {productCount > 0 && (
                 <span className={styles.drawerCount}>
-                    {/* El lector lee "2 productos"; a la vista, solo el 2 */}
+                    {/* El lector lee "2 cajas"; a la vista, solo el 2 */}
                     <span aria-hidden="true">{productCount}</span>
                     <span className={styles.srOnly}>
-                        {productCount === 1 ? "1 producto" : `${productCount} productos`}
+                        {productCount === 1 ? "1 caja" : `${productCount} cajas`}
                     </span>
                 </span>
             )}
