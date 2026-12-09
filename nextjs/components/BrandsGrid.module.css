@@ -55,19 +55,18 @@
     outline: none;
 }
 
-/* Tarjeta cuadrada con fondo azul claro (captura de Pablo 2026-12-09,
-   en vez del hueco apaisado 96 × 56 de Figma): cada logo tiene su
-   propio contorno y las marcas se separan mejor. Mismo azul y radio que
-   la foto de la mini tarjeta de producto. */
+/* Celda cuadrada, sin fondo ni margen interior: el logo ocupa toda la
+   celda y se ve lo más grande posible (Pablo 2026-12-09: probó tarjetas
+   con fondo azul y 12 px de margen, y le pareció más limpio así). Lo que
+   separa las marcas es el cuadrado y el aire entre filas. El radio solo
+   redondea el contorno de hover y foco. */
 .logoBox {
     display: flex;
     align-items: center;
     justify-content: center;
     width: 100%;
     aspect-ratio: 1;               /* cuadrada: alto = ancho */
-    padding: var(--spacing-md);    /* aire para que el logo respire */
-    border-radius: var(--radius-md);
-    background: var(--color-surface);
+    border-radius: var(--radius-sm);
 }
 
 /* contain: el logo cabe entero sin deformarse, sea apaisado o cuadrado */
