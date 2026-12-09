@@ -15,7 +15,7 @@
     display: grid;
     place-items: center;
     height: 240px;
-    margin: 0 var(--spacing-lg);
+    margin: 0 var(--page-inset);
     border-radius: var(--radius-md);
     background: var(--color-surface);
     color: var(--color-muted);
@@ -32,4 +32,13 @@
     clip-path: inset(50%);
     white-space: nowrap;
     border: 0;
+}
+
+/* Escritorio: algo más de aire entre secciones (Figma D1: 32 de hueco
+   + los títulos de 38) */
+@media (min-width: 992px) {
+    .home {
+        gap: var(--spacing-3xl);
+        padding-top: var(--spacing-2xl);
+    }
 }

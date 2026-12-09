@@ -2,7 +2,7 @@
     display: flex;
     flex-direction: column;
     gap: var(--spacing-md);
-    padding: 0 var(--spacing-lg);
+    padding: 0 var(--page-inset);   /* 16 px en móvil; contenido a 1200 en escritorio */
 }
 
 .title {
@@ -35,4 +35,15 @@
 .tile:focus-visible {
     outline: 2px solid var(--color-accent);
     outline-offset: 2px;
+}
+
+/* Escritorio: las dos fichas, de 200 px de alto (Figma D1) */
+@media (min-width: 992px) {
+    .grid {
+        gap: var(--spacing-md);
+    }
+
+    .tile {
+        height: 200px;
+    }
 }

@@ -28,7 +28,7 @@ export default function MiniCard(props: ProductCardProps) {
                 soldOut={soldOut}
                 // Ancho real de la foto: el navegador elige el archivo de
                 // ese tamaño. Si cambia --card-mini-width, cambiar aquí.
-                sizes="188px"
+                sizes="(min-width: 992px) 240px, 188px"
                 className={styles.miniImage}
             />
 

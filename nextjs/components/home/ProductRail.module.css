@@ -4,6 +4,9 @@
     display: flex;
     flex-direction: column;
     gap: var(--spacing-md);
+
+    /* Contenedor: el carrusel cambia según SU ancho (ver al final) */
+    container: product-rail / inline-size;
 }
 
 .header {
@@ -11,7 +14,7 @@
     align-items: baseline;
     justify-content: space-between;
     gap: var(--spacing-sm);
-    padding: 0 var(--spacing-lg);
+    padding: 0 var(--page-inset);
 }
 
 .title {
@@ -38,11 +41,11 @@
     align-items: stretch;      /* todas las tarjetas, misma altura */
     gap: var(--spacing-sm);
     margin: 0;
-    padding: 0 var(--spacing-lg) var(--spacing-xs);
+    padding: 0 var(--page-inset) var(--spacing-xs);
     list-style: none;
     overflow-x: auto;
     scroll-snap-type: x mandatory;
-    scroll-padding-inline: var(--spacing-lg);
+    scroll-padding-inline: var(--page-inset);
     scrollbar-width: none;     /* en móvil la barra sobra: se desliza con el dedo */
 }
 
@@ -78,4 +81,43 @@
 .skeletonCard {
     flex: 0 0 var(--card-mini-width);
     height: 390px;             /* alto aproximado de una mini tarjeta */
+}
+
+/* ============ Escritorio: fila fija de tarjetas ============
+   Figma D1: una fila de 5 tarjetas que llena los 1200 del contenido, y
+   "Ver todas … →" para el resto. Ya no es un carrusel: con ratón, una
+   fila que se desliza sin barra visible no se descubre (no hay dedo que
+   la arrastre). Se muestran las que caben en una fila: 4 o 5; las demás
+   se ocultan.
+
+   Se decide con @container y no con @media: lo que importa es el ancho
+   del CARRUSEL, no el de la pantalla. El mismo componente va también en
+   el carrito lateral (420 px) y en la columna de /carrito, y ahí debe
+   seguir siendo un carrusel aunque la pantalla sea de escritorio.
+   (.rail declara el contenedor, más arriba.)
+
+   --card-mini-width: 100% hace que cada tarjeta mida lo que su columna
+   (la variable la usa la tarjeta para su ancho). */
+@container product-rail (min-width: 960px) {
+    .track {
+        --card-mini-width: 100%;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: var(--spacing-lg-xl);
+        overflow: visible;
+    }
+
+    .track > li:nth-child(n + 5) {
+        display: none;
+    }
+}
+
+@container product-rail (min-width: 1240px) {
+    .track {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+
+    .track > li:nth-child(5) {
+        display: flex;
+    }
 }

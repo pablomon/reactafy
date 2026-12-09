@@ -53,3 +53,11 @@
         display: none;
     }
 }
+
+/* Escritorio: a 32 px del borde, como en el Figma D1 */
+@media (min-width: 992px) {
+    .floating {
+        right: var(--spacing-2xl);
+        bottom: var(--spacing-2xl);
+    }
+}
