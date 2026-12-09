@@ -27,6 +27,15 @@
     background: var(--color-border);
 }
 
+/* El primer grupo del panel no lleva línea: justo encima está el borde
+   inferior de la cabecera "Nuestras marcas" y quedaban dos líneas
+   seguidas (Pablo 2026-12-09). :first-child = la primera sección dentro
+   de su contenedor. En el buscador no se cumple (antes va el título
+   "Marcas"), y ahí la línea se queda porque no hay otra encima. */
+.group:first-child .groupTitle::after {
+    display: none;
+}
+
 /* Cuadrícula de 4 columnas en móvil (Figma pedía 3; Pablo prueba 4 para
    ver más marcas de un vistazo); más columnas si la pantalla es ancha.
    gap: fila columna. 16 px entre filas: el nombre va debajo de una caja
