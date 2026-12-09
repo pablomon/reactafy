@@ -1,9 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef } from "react";
 
+import UnderlineNav from "@/components/ui/UnderlineNav";
 import styles from "@/app/zona-de-usuario/account.module.css";
 
 // Secciones de la zona de usuario. En la barra, la versión corta; el
@@ -16,50 +15,23 @@ const SECTIONS = [
     { href: "/zona-de-usuario/cuenta/", label: "Contacto" },
 ];
 
-// Menú de texto con subrayado (Pablo, 2026-12-09). Componente de
-// cliente porque necesita la URL actual (usePathname) para marcar la
-// sección activa y llevarla a la vista.
-//
-// Accesibilidad: <nav> + aria-current="page", y NO role="tablist". Un
-// tablist anuncia pestañas de un mismo panel que se manejan con las
-// flechas; aquí cada sección es una página con su propia URL. (En C#
-// sería como elegir un menú y no un TabControl.)
+// Menú de la cuenta: el aspecto y el comportamiento (subrayado,
+// deslizamiento, accesibilidad) están en ui/UnderlineNav, compartido con
+// la fila de departamentos de la cabecera. Aquí solo se decide qué
+// sección está activa. Componente de cliente porque necesita la URL
+// actual (usePathname).
 export default function AccountNav() {
     const pathname = usePathname();
 
-    // useRef: una referencia al <a> activo que sobrevive a los renders
-    // sin provocarlos (como un campo privado de la clase en C#)
-    const activeRef = useRef<HTMLAnchorElement>(null);
-
-    // Si la sección activa no cabe en la pantalla (móvil), la barra se
-    // desliza sola hasta mostrarla. "nearest": solo se mueve si hace
-    // falta, y nunca en vertical.
-    useEffect(() => {
-        activeRef.current?.scrollIntoView({ block: "nearest", inline: "nearest" });
-    }, [pathname]);
+    const items = SECTIONS.map((section) => ({
+        href: section.href,
+        label: section.label,
+        active: pathname.startsWith(section.href),
+    }));
 
     return (
-        <nav className={styles.nav} aria-label="Mi cuenta">
-            <ul className={styles.navList}>
-                {SECTIONS.map((section) => {
-                    const active = pathname.startsWith(section.href);
-
-                    return (
-                        <li key={section.href}>
-                            <Link
-                                ref={active ? activeRef : undefined}
-                                href={section.href}
-                                className={styles.navLink}
-                                // Copia del texto para el truco del ancho en bold (CSS)
-                                data-label={section.label}
-                                aria-current={active ? "page" : undefined}
-                            >
-                                {section.label}
-                            </Link>
-                        </li>
-                    );
-                })}
-            </ul>
-        </nav>
+        <div className={styles.nav}>
+            <UnderlineNav items={items} ariaLabel="Mi cuenta" />
+        </div>
     );
 }

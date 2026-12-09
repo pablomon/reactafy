@@ -1,0 +1,111 @@
+/* ============ Menú de texto con subrayado (ui/UnderlineNav) ============
+   Captura de referencia de Pablo (2026-12-09), tipo barra de pestañas
+   de texto. Lo usan la zona de usuario y la fila de departamentos.
+
+   Variable que puede fijar quien lo usa:
+   --underline-nav-inset  aire a izquierda y derecha dentro de la fila
+                          (por defecto 0). La línea base y el
+                          difuminado llegan siempre al borde del <nav>. */
+
+/* Envoltorio: sostiene el difuminado del borde derecho */
+.nav {
+    position: relative;
+}
+
+/* Difuminado: solo cuando queda algo oculto a la derecha
+   (data-more-right lo pone el componente) */
+.nav::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 1px;                 /* deja ver la línea base */
+    width: 32px;
+    background: linear-gradient(to right, transparent, var(--color-background));
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+}
+
+.nav[data-more-right="true"]::after {
+    opacity: 1;
+}
+
+/* Una fila que se desliza; la línea base fina abajo, de lado a lado.
+   position: relative para que offsetLeft de cada link se mida desde
+   aquí (lo usa el componente para llevar el activo a la vista). */
+.list {
+    position: relative;
+    display: flex;
+    align-items: stretch;
+    gap: var(--spacing-xl);
+    margin: 0;
+    padding: 0 var(--underline-nav-inset, 0);
+    border-bottom: 1px solid var(--color-border);
+    list-style: none;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.list::-webkit-scrollbar {
+    display: none;
+}
+
+/* Cada <li> en flex: si fuera un bloque normal, el link (inline-flex)
+   se alinearía con la línea de texto y el <li> crecería unos px por
+   debajo, desplazando el subrayado de la línea base */
+.list > li {
+    display: flex;
+}
+
+/* Cada elemento: 16 gris, 44 px de alto. El subrayado es un borde de
+   3 px transparente que solo se colorea en el activo; el margin -1px
+   lo monta encima de la línea base.
+   Se exporta para elementos extra que deban verse igual (el botón
+   "Marcas ▾" de la cabecera lo usa con composes). */
+.link {
+    display: inline-flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 44px;
+    margin-bottom: -1px;
+    padding: 0;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    background: none;
+    color: var(--color-muted);
+    font-family: inherit;
+    font-size: var(--text-base);
+    line-height: var(--line-height-base);
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+/* Truco para que el texto no "salte" al ponerse en bold: una copia
+   invisible en bold (data-label) reserva el ancho de la versión bold */
+.link::before {
+    content: attr(data-label);
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
+    font-weight: 700;
+}
+
+.link:hover {
+    color: var(--color-text);
+}
+
+/* outline-offset negativo: la fila tiene overflow, y un contorno por
+   fuera quedaría recortado arriba y abajo */
+.link:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: -2px;
+}
+
+/* El activo: oscuro, bold y subrayado en azul de acento */
+.link[aria-current="page"] {
+    border-bottom-color: var(--color-accent);
+    color: var(--color-text);
+    font-weight: 700;
+}

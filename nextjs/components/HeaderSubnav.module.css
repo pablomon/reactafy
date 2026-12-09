@@ -12,7 +12,9 @@
     display: flex;
     flex-direction: column;
     gap: var(--spacing-md);
-    padding: var(--spacing-md) 0;
+    /* Sin aire abajo: la línea base del menú de departamentos hace de
+       borde inferior de la franja y la separa del contenido */
+    padding: var(--spacing-md) 0 0;
     background: var(--color-background);
     transition: transform 0.25s ease;
 }
@@ -51,45 +53,28 @@
     outline-offset: 1px;
 }
 
-/* Si no cabe, se desliza en horizontal */
+/* Fila de departamentos: el aspecto es el de ui/UnderlineNav. Aquí
+   solo el aire lateral, el mismo que el del buscador. */
 .departments {
+    --underline-nav-inset: var(--spacing-lg);
+}
+
+/* "Marcas ▾" detrás de una rayita vertical que lo separa de los
+   departamentos. El gap entre rayita y texto es el de la fila. */
+.brandsItem {
     display: flex;
     align-items: center;
-    gap: var(--spacing-sm);
-    padding: var(--spacing-xs) var(--spacing-lg);
-    overflow-x: auto;
-    scrollbar-width: none;
+    gap: var(--spacing-xl);
 }
 
-.departments::-webkit-scrollbar {
-    display: none;
-}
-
-.separator {
-    flex: 0 0 1px;
-    align-self: stretch;
-    margin: var(--spacing-xs) var(--spacing-xs);
+.brandsItem::before {
+    content: "";
+    width: 1px;
+    height: 20px;
     background: var(--color-border);
 }
 
-/* "Marcas ▾": mismo aspecto que un chip */
+/* Mismo aspecto que un elemento del menú (gris, 44 px), pero botón */
 .brandsButton {
-    composes: pequeno from "./ui/typography.module.css";
-    display: inline-flex;
-    align-items: center;
-    gap: var(--spacing-xs);
-    min-height: 34px;
-    padding: var(--spacing-sm) var(--spacing-md);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-pill);
-    background: var(--color-background);
-    color: var(--color-text);
-    font-family: inherit;
-    white-space: nowrap;
-    cursor: pointer;
-}
-
-.brandsButton:focus-visible {
-    outline: 2px solid var(--color-accent);
-    outline-offset: 2px;
+    composes: link from "./ui/UnderlineNav.module.css";
 }

@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { useCallback, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 
-import Chip from "@/components/ui/Chip";
+import UnderlineNav from "@/components/ui/UnderlineNav";
 import useHideOnScroll from "@/hooks/useHideOnScroll";
 import type { BrandSummary } from "@/types/brand";
 import { categoryPath } from "@/utils/categoryPath";
@@ -62,6 +62,18 @@ export default function HeaderSubnav({ departments, brands, whatsappUrl }: Heade
         searchInputRef.current?.focus();
     }
 
+    // Departamentos en el formato del menú. Se añade "/" por si la ruta
+    // llega sin barra final: "/tienda/bebidas" + "/" empieza por
+    // "/tienda/bebidas/"
+    const departmentItems = departments.map((department) => {
+        const href = categoryPath(department.path);
+        return {
+            href,
+            label: department.name,
+            active: `${pathname}/`.startsWith(href),
+        };
+    });
+
     return (
         <>
             <div
@@ -88,37 +100,33 @@ export default function HeaderSubnav({ departments, brands, whatsappUrl }: Heade
                     Buscar producto o marca
                 </button>
 
-                <nav className={styles.departments} aria-label="Departamentos">
-                    {departments.map((department) => {
-                        const href = categoryPath(department.path);
-                        // Se añade "/" por si la ruta llega sin barra final:
-                        // "/tienda/bebidas" + "/" empieza por "/tienda/bebidas/"
-                        const isCurrent = `${pathname}/`.startsWith(href);
-                        return (
-                            <Chip
-                                key={href}
-                                label={department.name}
-                                href={href}
-                                active={isCurrent}
-                            />
-                        );
-                    })}
+                {/* Menú de texto con subrayado, el mismo de la zona de
+                    usuario (Pablo, 2026-12-09). Solo hay activo dentro de
+                    /tienda/<departamento>/: en la home, la ficha o el
+                    carrito ninguno sale marcado. */}
+                <div className={styles.departments}>
+                    <UnderlineNav items={departmentItems} ariaLabel="Departamentos">
+                        {/* Ofertas irá aquí cuando exista su página */}
 
-                    {/* Ofertas irá aquí cuando exista su página */}
-
-                    <span className={styles.separator} aria-hidden="true" />
-
-                    <button
-                        type="button"
-                        className={styles.brandsButton}
-                        onClick={() => setBrandsOpen(true)}
-                        aria-haspopup="dialog"
-                        aria-expanded={brandsOpen}
-                        aria-controls="brands-panel"
-                    >
-                        Marcas <span aria-hidden="true">▾</span>
-                    </button>
-                </nav>
+                        {/* "Marcas ▾" no es un link: abre un panel. Por eso es
+                            un <button> y nunca lleva subrayado. La rayita
+                            vertical que lo separa es un ::before del <li>. */}
+                        <li className={styles.brandsItem}>
+                            <button
+                                type="button"
+                                className={styles.brandsButton}
+                                onClick={() => setBrandsOpen(true)}
+                                aria-haspopup="dialog"
+                                aria-expanded={brandsOpen}
+                                aria-controls="brands-panel"
+                            >
+                                <span>
+                                    Marcas <span aria-hidden="true">▾</span>
+                                </span>
+                            </button>
+                        </li>
+                    </UnderlineNav>
+                </div>
             </div>
 
             <BrandsPanel brands={brands} open={brandsOpen} onClose={closeBrands} />
