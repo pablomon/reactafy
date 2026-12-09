@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import AuthLayout from "@/components/auth/AuthLayout";
+import GoogleButton from "@/components/auth/GoogleButton";
 import RegisterForm from "@/components/auth/RegisterForm";
+import { googleConfig } from "@/services/googleAuth";
 import { redirectIfLoggedIn } from "@/services/redirectIfLoggedIn";
 import { safeNext } from "@/utils/safeNext";
 
@@ -33,6 +35,9 @@ export default async function RegisterPage({ searchParams }: RegisterPageProps) 
                 </p>
             }
         >
+            {/* Con Google la cuenta se crea sola la primera vez */}
+            {googleConfig() && <GoogleButton next={next} />}
+
             <RegisterForm next={next} />
         </AuthLayout>
     );

@@ -5,6 +5,8 @@
 //     (fuerza bruta) o una contraseña común contra muchas cuentas
 //     ("password spraying"). WordPress no frena nada de eso por sí solo.
 //   - Registro: que alguien cree cuentas falsas en masa.
+//   - Acceso con Google: cada vuelta llama a Google y a WordPress (y
+//     puede crear una cuenta).
 //   - Recuperar contraseña: cada intento manda un correo. Sin límite,
 //     se podría usar la web para llenar de correos el buzón de un
 //     cliente (y que nuestro dominio acabe marcado como spam).
@@ -34,7 +36,7 @@ const MINUTE = 60_000;
 // Record<AuthAttemptKind, …> obliga a que haya un limitador por cada
 // tipo: si mañana se añade un tipo nuevo y se olvida aquí, no compila.
 // Es como un Dictionary<enum, …> que el compilador comprueba completo.
-export type AuthAttemptKind = "login" | "register" | "forgot";
+export type AuthAttemptKind = "login" | "register" | "forgot" | "google";
 
 // Se crean UNA vez, al cargar el módulo, para que los contadores
 // sobrevivan entre peticiones (como un singleton en ASP.NET).
@@ -45,6 +47,8 @@ const limiters: Record<AuthAttemptKind, ReturnType<typeof createRateLimiter>> = 
     register: createRateLimiter({ limit: 5, windowMs: 10 * MINUTE }),
     // 5 cada 10 minutos: cada uno manda un correo
     forgot: createRateLimiter({ limit: 5, windowMs: 10 * MINUTE }),
+    // 10 por minuto, como el login: un cliente que vuelve a probar no llega
+    google: createRateLimiter({ limit: 10, windowMs: MINUTE }),
 };
 
 // null = puede seguir. Si no, el mensaje que se enseña en el formulario.

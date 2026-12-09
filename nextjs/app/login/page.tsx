@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import AuthLayout from "@/components/auth/AuthLayout";
+import GoogleButton from "@/components/auth/GoogleButton";
 import LoginForm from "@/components/auth/LoginForm";
 import styles from "@/components/auth/Auth.module.css";
+import { googleConfig, googleErrorMessage } from "@/services/googleAuth";
 import { redirectIfLoggedIn } from "@/services/redirectIfLoggedIn";
 import { safeNext } from "@/utils/safeNext";
 
@@ -13,14 +15,19 @@ export const metadata: Metadata = {
 };
 
 type LoginPageProps = {
-    searchParams: Promise<{ next?: string }>;
+    // google: código de error de la vuelta de Google (?google=failed)
+    searchParams: Promise<{ next?: string; google?: string }>;
 };
 
 // /login/?next=/zona-de-usuario/pedidos/ → tras entrar, vuelve ahí
 export default async function LoginPage({ searchParams }: LoginPageProps) {
-    const next = safeNext((await searchParams).next);
+    const params = await searchParams;
+    const next = safeNext(params.next);
 
     await redirectIfLoggedIn(next);
+
+    // Solo se acepta un código conocido; el texto sale de nuestra lista
+    const googleError = googleErrorMessage(params.google);
 
     return (
         <AuthLayout
@@ -41,6 +48,13 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
                 </div>
             }
         >
+            {googleError && (
+                <p role="alert" className={styles.pageAlert}>{googleError}</p>
+            )}
+
+            {/* Sin GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET no se enseña */}
+            {googleConfig() && <GoogleButton next={next} />}
+
             <LoginForm next={next} />
         </AuthLayout>
     );
