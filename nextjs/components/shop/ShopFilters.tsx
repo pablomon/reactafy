@@ -293,19 +293,17 @@ export default function ShopFilters({
                     )}
 
                     {/* Siempre "Ver N productos", sin "Actualizando…" (Pablo,
-                        2026-12-09). Mientras llega el total nuevo, el número
-                        viejo se atenúa y lo recorre un brillo: el mismo
-                        efecto que los importes del carrito (ui/pending). */}
+                        2026-12-09). Mientras llega el total nuevo, un brillo
+                        recorre todo el texto, como los importes del carrito
+                        (ui/pending, variante para fondo de color). */}
                     <button
                         type="button"
                         className={styles.applyButton}
                         onClick={() => setIsOpen(false)}
                     >
-                        Ver{" "}
-                        <span className={styles.applyCount} data-pending={isPending}>
-                            {total}
-                        </span>{" "}
-                        {total === 1 ? "producto" : "productos"}
+                        <span className={styles.applyLabel} data-pending={isPending}>
+                            Ver {total} {total === 1 ? "producto" : "productos"}
+                        </span>
                     </button>
 
                     {/* El lector de pantalla no se entera de que cambia el

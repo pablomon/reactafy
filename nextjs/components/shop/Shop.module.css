@@ -458,9 +458,9 @@
     opacity: 0.9;
 }
 
-/* El número del botón mientras llega el total nuevo: el brillo de los
+/* El texto del botón mientras llega el total nuevo: el brillo de los
    importes del carrito, en su variante para fondo de color (dentro de
-   las letras, no encima), ui/pending */
-.applyCount {
+   las letras, no encima), sobre todo el texto (Pablo), ui/pending */
+.applyLabel {
     composes: pendingOnColor from "@/components/ui/pending.module.css";
 }
