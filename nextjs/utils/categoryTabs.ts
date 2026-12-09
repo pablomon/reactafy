@@ -12,12 +12,11 @@ export type CategoryTab = {
 type BuildCategoryTabsInput = {
     // Ruta de la categoría actual ([] en /tienda/)
     currentPath: CategoryPathItem[];
-    // Hijas de la actual que manda /products (count según los filtros)
+    // Hijas de la actual que manda /products: dicen qué chips salen y en
+    // qué orden. Su count (que sigue los filtros) NO se usa.
     subcategories: Subcategory[];
-    // Productos de la página actual (con sus filtros): el número de "Todas"
-    total: number;
-    // Todas las categorías (/categories). Solo hace falta cuando la
-    // actual no tiene hijas, para sacar sus hermanas.
+    // Todas las categorías (/categories): los números de los chips y las
+    // hermanas cuando la actual no tiene hijas
     allCategories: CategorySummary[];
 };
 
@@ -29,22 +28,45 @@ type BuildCategoryTabsInput = {
 //    activa, para poder saltar entre hermanas o volver a "Todas".
 //  - Nada que enseñar: null (no se pinta la fila).
 //
+// Los números son fijos, sin filtros (Pablo, 2026-12-09): el link de un
+// chip no conserva los filtros, así que el número dice lo que vas a ver
+// al pulsar. Con el número de /products (que sí sigue los filtros) podía
+// salir "Agua gasificada 0" y al pulsar aparecer 35 productos.
+//
 // Función pura (sin fetch ni React): fácil de probar con un test.
 export function buildCategoryTabs({
     currentPath,
     subcategories,
-    total,
     allCategories,
 }: BuildCategoryTabsInput): CategoryTab[] | null {
+    // Número sin filtros de una categoría por su URL. Map: un diccionario
+    // href → count, como un Dictionary<string, int> en C#
+    const countByHref = new Map(
+        allCategories.map((category) => [categoryPath(category.path), category.count])
+    );
+
     if (subcategories.length > 0) {
-        return [
-            { href: categoryPath(currentPath), label: "Todas", count: total, active: true },
-            ...subcategories.map((sub) => ({
-                href: categoryPath([...currentPath, sub]),
+        const items = subcategories.map((sub) => {
+            const href = categoryPath([...currentPath, sub]);
+            return {
+                href,
                 label: sub.name,
-                count: sub.count,
+                // "??": si la lista no la trae (no debería), el de /products
+                count: countByHref.get(href) ?? sub.count,
                 active: false,
-            })),
+            };
+        });
+
+        // "Todas": el total de la categoría actual. En /tienda/ no hay
+        // categoría: la suma de los departamentos.
+        const currentHref = categoryPath(currentPath);
+        const allCount = currentPath.length > 0
+            ? countByHref.get(currentHref)
+            : items.reduce((sum, item) => sum + item.count, 0);
+
+        return [
+            { href: currentHref, label: "Todas", count: allCount, active: true },
+            ...items,
         ];
     }
 

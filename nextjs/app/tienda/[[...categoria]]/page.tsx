@@ -99,15 +99,13 @@ export default async function TiendaPage(props: TiendaPageProps) {
     const basePath = categoryPath(path);
     const hasFilters = data.facets.some((facet) => query.has(facet.slug));
 
-    // Pestañas de tipo. Solo si la categoría no tiene hijas hace falta la
-    // lista completa (para sus hermanas); la cabecera ya la pide y está
-    // en caché, así que no es una petición más a WordPress.
-    const needsAllCategories = data.subcategories.length === 0 && path.length >= 2;
-    const allCategories = needsAllCategories ? await getAllCategories().catch(() => []) : [];
+    // Chips de tipo, con números fijos (sin filtros) y las hermanas si la
+    // categoría no tiene hijas. La lista completa la pide ya la cabecera
+    // y está en caché: no es una petición más a WordPress.
+    const allCategories = await getAllCategories().catch(() => []);
     const categoryTabs = buildCategoryTabs({
         currentPath: path,
         subcategories: data.subcategories,
-        total: data.pagination.total,
         allCategories,
     });
 
