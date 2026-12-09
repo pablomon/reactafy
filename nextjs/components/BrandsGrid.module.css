@@ -13,11 +13,13 @@
 }
 
 /* Cuadrícula de 4 columnas en móvil (Figma pedía 3; Pablo prueba 4 para
-   ver más marcas de un vistazo); más columnas si la pantalla es ancha */
+   ver más marcas de un vistazo); más columnas si la pantalla es ancha.
+   gap: fila columna. 16 px entre filas: el nombre va debajo de una caja
+   con fondo y tiene que separarse de la fila siguiente. */
 .grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: var(--spacing-md) var(--spacing-sm);
+    gap: var(--spacing-lg) var(--spacing-sm);
     margin: 0;
     padding: 0;
     list-style: none;
@@ -40,20 +42,35 @@
     text-decoration: none;
 }
 
-.brand:hover .logoBox {
+/* Contorno de acento al pasar el ratón y también al llegar con el
+   teclado (:focus-visible): sin esto, quien navega con Tab no sabe en
+   qué marca está. El contorno va en la tarjeta, no en el enlace entero. */
+.brand:hover .logoBox,
+.brand:focus-visible .logoBox {
     outline: 2px solid var(--color-accent);
 }
 
+/* El enlace no pinta su propio contorno: ya lo lleva la tarjeta */
+.brand:focus-visible {
+    outline: none;
+}
+
+/* Tarjeta cuadrada con fondo azul claro (captura de Pablo 2026-12-09,
+   en vez del hueco apaisado 96 × 56 de Figma): cada logo tiene su
+   propio contorno y las marcas se separan mejor. Mismo azul y radio que
+   la foto de la mini tarjeta de producto. */
 .logoBox {
     display: flex;
     align-items: center;
     justify-content: center;
     width: 100%;
-    aspect-ratio: 12 / 7;          /* 96 × 56 en Figma */
-    padding: var(--spacing-xs);
-    border-radius: var(--radius-sm);  /* redondea el contorno del hover */
+    aspect-ratio: 1;               /* cuadrada: alto = ancho */
+    padding: var(--spacing-md);    /* aire para que el logo respire */
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
 }
 
+/* contain: el logo cabe entero sin deformarse, sea apaisado o cuadrado */
 .logo {
     width: 100%;
     height: 100%;
