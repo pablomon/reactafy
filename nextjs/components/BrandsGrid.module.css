@@ -7,9 +7,24 @@
     margin-top: var(--spacing-3xl);
 }
 
+/* Título del tipo con una línea que sigue a su derecha hasta el borde
+   ("Agua natural ————"), para marcar dónde empieza cada grupo
+   (Pablo 2026-12-09). Flexbox: el texto ocupa lo suyo y la línea
+   (::after, flex: 1) se estira con el hueco que queda. */
 .groupTitle {
     composes: textoFuerte from "./ui/typography.module.css";
+    display: flex;
+    align-items: center;           /* línea centrada en vertical con el texto */
+    gap: var(--spacing-sm);        /* 8 px entre el texto y la línea */
     margin: 0 0 var(--spacing-sm);
+}
+
+/* Decorativa: un pseudoelemento no lo leen los lectores de pantalla */
+.groupTitle::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--color-border);
 }
 
 /* Cuadrícula de 4 columnas en móvil (Figma pedía 3; Pablo prueba 4 para
