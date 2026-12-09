@@ -45,7 +45,10 @@ export default function ListCard(props: ProductCardProps) {
                 <div className={styles.listActions}>
                     <CardPrice price={price} showFrom={showFrom} previousPrice={previousPrice} unitPrice={unitPrice} />
 
-                    {notice && <NoticeChip text={notice} oneLine />}
+                    {/* Sin `oneLine`: la columna de texto mide unos 170 px en
+                        un móvil de 375 y "$900 añadiendo 6 más" no cabe en
+                        una línea; con nowrap se salía de la tarjeta */}
+                    {notice && <NoticeChip text={notice} />}
                     {note && <CardNote text={note} />}
 
                     <div className={styles.purchase}>
