@@ -292,15 +292,33 @@ export default function ShopFilters({
                         </button>
                     )}
 
+                    {/* Siempre "Ver N productos", sin "Actualizando…" (Pablo,
+                        2026-12-09). Cuando llega el total nuevo, el número da
+                        un pequeño destello.
+                        key={total}: con otro total React crea un <span>
+                        nuevo, y un elemento nuevo vuelve a reproducir su
+                        animación CSS (el mismo truco que el globo del
+                        carrito). */}
                     <button
                         type="button"
                         className={styles.applyButton}
                         onClick={() => setIsOpen(false)}
                     >
-                        {isPending
-                            ? "Actualizando…"
-                            : `Ver ${total} ${total === 1 ? "producto" : "productos"}`}
+                        Ver{" "}
+                        <span key={total} className={styles.applyCount}>
+                            {total}
+                        </span>{" "}
+                        {total === 1 ? "producto" : "productos"}
                     </button>
+
+                    {/* El lector de pantalla no se entera de que cambia el
+                        texto de un botón: este aviso oculto (siempre montado,
+                        solo cambia el texto) le dice el total nuevo. Va
+                        dentro del panel porque, con aria-modal, lo de fuera
+                        no se lee. */}
+                    <span className={styles.pending} role="status">
+                        {isPending ? "" : `${total} ${total === 1 ? "producto" : "productos"}`}
+                    </span>
                 </footer>
             </aside>
         </>
