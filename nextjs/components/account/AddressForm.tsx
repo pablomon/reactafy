@@ -6,7 +6,6 @@ import {
     saveAddress,
     type AddressFormState,
 } from "@/app/zona-de-usuario/actions";
-import styles from "@/app/zona-de-usuario/account.module.css";
 import form from "@/components/forms/Form.module.css";
 import FormStatus from "@/components/forms/FormStatus";
 import SubmitButton from "@/components/forms/SubmitButton";
@@ -32,25 +31,25 @@ export default function AddressForm({ type, block }: AddressFormProps) {
     // defaultValue: por eso salen de lo último enviado/guardado.
     const values = state.values ?? block.values;
 
+    // Solo el formulario: la caja y el título los pone la página
+    // (Direcciones tiene dos, entrega y facturación)
     return (
-        <section className={styles.card}>
-            <form action={formAction} className={form.form} noValidate>
-                {block.fields.map((field) => (
-                    <Field
-                        key={field.key}
-                        field={field}
-                        value={values[field.key] ?? ""}
-                        error={state.fields?.[field.key]}
-                    />
-                ))}
+        <form action={formAction} className={form.form} noValidate>
+            {block.fields.map((field) => (
+                <Field
+                    key={field.key}
+                    field={field}
+                    value={values[field.key] ?? ""}
+                    error={state.fields?.[field.key]}
+                />
+            ))}
 
-                <div className={form.formFooter}>
-                    <SubmitButton pendingText="Guardando…">Guardar</SubmitButton>
+            <div className={form.formFooter}>
+                <SubmitButton pendingText="Guardando…">Guardar</SubmitButton>
 
-                    <FormStatus state={state} />
-                </div>
-            </form>
-        </section>
+                <FormStatus state={state} />
+            </div>
+        </form>
     );
 }
 

@@ -10,8 +10,8 @@
     padding: var(--spacing-lg);
 }
 
-/* 16 bold, como el nombre de una línea del carrito */
-.date {
+/* "Pedido #16398": 16 bold, como el nombre de una línea del carrito */
+.title {
     composes: subtitulo from "@/components/ui/typography.module.css";
     margin: 0;
 }

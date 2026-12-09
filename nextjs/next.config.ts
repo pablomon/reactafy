@@ -111,9 +111,29 @@ const SEARCH_REDIRECTS = [
     },
 ];
 
+// Zona de usuario: entrega y facturación se juntaron en "Direcciones"
+// (Pablo, 2026-12-09). El #… baja directamente a su caja.
+const ACCOUNT_REDIRECTS = [
+    {
+        source: "/zona-de-usuario/entrega/",
+        destination: "/zona-de-usuario/direcciones/#entrega",
+        permanent: true,
+    },
+    {
+        source: "/zona-de-usuario/facturacion/",
+        destination: "/zona-de-usuario/direcciones/#facturacion",
+        permanent: true,
+    },
+];
+
 const nextConfig: NextConfig = {
     // Primero las fijas, luego las del blog (que piden WordPress)
-    redirects: async () => [...CATEGORY_REDIRECTS, ...SEARCH_REDIRECTS, ...(await blogRedirects())],
+    redirects: async () => [
+        ...CATEGORY_REDIRECTS,
+        ...SEARCH_REDIRECTS,
+        ...ACCOUNT_REDIRECTS,
+        ...(await blogRedirects()),
+    ],
 
     experimental: {
         // El CSS (~13 KB) va dentro del HTML en vez de en dos archivos que

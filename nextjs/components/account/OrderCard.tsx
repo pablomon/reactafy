@@ -33,13 +33,14 @@ export default function OrderCard({ order, timeZone }: OrderCardProps) {
 
     return (
         <article className={styles.card}>
-            {/* Sin estado por ahora (Pablo, 2026-12-08). Para volver a
-                ponerlo: <OrderStatus status={order.status} label={order.statusLabel} /> */}
-            <h2 className={styles.date}>{formatDate(order.date, timeZone)}</h2>
-
+            {/* Título: el número de pedido, y la fecha debajo, como en el
+                detalle (Pablo, 2026-12-09). Sin estado por ahora (Pablo,
+                2026-12-08). Para volver a ponerlo:
+                <OrderStatus status={order.status} label={order.statusLabel} /> */}
+            <h2 className={styles.title}>Pedido #{order.number}</h2>
             <p className={styles.meta}>
-                {order.itemCount} {order.itemCount === 1 ? "producto" : "productos"} ·{" "}
-                {formatPrice(order.total)} · Pedido #{order.number}
+                {formatDate(order.date, timeZone)} · {order.itemCount}{" "}
+                {order.itemCount === 1 ? "producto" : "productos"} · {formatPrice(order.total)}
             </p>
 
             <div className={styles.actions}>
@@ -48,14 +49,14 @@ export default function OrderCard({ order, timeZone }: OrderCardProps) {
                         lines={repeatLines}
                         orderDate={shortDate}
                         label="Repetir"
-                        ariaLabel={`Repetir el pedido del ${shortDate}`}
+                        ariaLabel={`Repetir el pedido #${order.number}`}
                     />
                 )}
 
                 <Link
                     href={`/zona-de-usuario/pedidos/${order.id}/`}
                     className={styles.detailLink}
-                    aria-label={`Ver detalle del pedido del ${shortDate}`}
+                    aria-label={`Ver detalle del pedido #${order.number}`}
                 >
                     Ver detalle
                 </Link>

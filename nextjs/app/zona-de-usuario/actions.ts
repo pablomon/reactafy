@@ -7,10 +7,12 @@ import { saveMyAddress } from "@/services/accountService";
 import type { AddressType } from "@/types/account";
 import { loginUrl } from "@/services/loginRedirect";
 
-// Página de cada formulario, para revalidarla al guardar
+// Página de cada formulario, para revalidarla al guardar. Las dos
+// direcciones están en la misma página desde el 2026-12-09 (Pablo); el
+// Record se queda por si algún día vuelven a separarse.
 const PAGES: Record<AddressType, string> = {
-    shipping: "/zona-de-usuario/entrega/",
-    billing: "/zona-de-usuario/facturacion/",
+    shipping: "/zona-de-usuario/direcciones/",
+    billing: "/zona-de-usuario/direcciones/",
 };
 
 // Lo que el formulario recibe tras guardar (useActionState)
