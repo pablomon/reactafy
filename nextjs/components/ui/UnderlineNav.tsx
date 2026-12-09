@@ -12,6 +12,10 @@ export type UnderlineNavItem = {
     // qué ruta es "la actual" (la cuenta, por su ruta; la cabecera, por
     // la categoría)
     active: boolean;
+    // Número opcional detrás del nombre ("Agua natural 28"). El "?"
+    // de TS hace el campo opcional: puede no venir (como un int? en C#,
+    // pero aquí es que la propiedad ni siquiera existe)
+    count?: number;
 };
 
 type UnderlineNavProps = {
@@ -117,11 +121,16 @@ export default function UnderlineNav({ items, ariaLabel, children }: UnderlineNa
                             ref={item.active ? activeRef : undefined}
                             href={item.href}
                             className={styles.link}
-                            // Copia del texto para el truco del ancho en bold (CSS)
-                            data-label={item.label}
                             aria-current={item.active ? "page" : undefined}
                         >
-                            {item.label}
+                            {/* data-label: copia del texto para el truco del
+                                ancho en bold (CSS) */}
+                            <span className={styles.label} data-label={item.label}>
+                                {item.label}
+                            </span>
+                            {item.count !== undefined && (
+                                <span className={styles.count}>{item.count}</span>
+                            )}
                         </Link>
                     </li>
                 ))}

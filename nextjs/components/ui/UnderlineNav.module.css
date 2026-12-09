@@ -5,7 +5,9 @@
    Variable que puede fijar quien lo usa:
    --underline-nav-inset  aire a izquierda y derecha dentro de la fila
                           (por defecto 0). La línea base y el
-                          difuminado llegan siempre al borde del <nav>. */
+                          difuminado llegan siempre al borde del <nav>.
+   --page-background      fondo sobre el que va (por defecto blanco):
+                          el difuminado termina en ese color. */
 
 /* Envoltorio: sostiene el difuminado del borde derecho */
 .nav {
@@ -21,7 +23,7 @@
     right: 0;
     bottom: 1px;                 /* deja ver la línea base */
     width: 32px;
-    background: linear-gradient(to right, transparent, var(--color-background));
+    background: linear-gradient(to right, transparent, var(--page-background, var(--color-background)));
     pointer-events: none;
     opacity: 0;
     transition: opacity 0.15s ease;
@@ -65,8 +67,8 @@
    "Marcas ▾" de la cabecera lo usa con composes). */
 .link {
     display: inline-flex;
-    flex-direction: column;
-    justify-content: center;
+    align-items: center;
+    gap: var(--spacing-xs);      /* entre el nombre y el número */
     min-height: 44px;
     margin-bottom: -1px;
     padding: 0;
@@ -83,13 +85,28 @@
 }
 
 /* Truco para que el texto no "salte" al ponerse en bold: una copia
-   invisible en bold (data-label) reserva el ancho de la versión bold */
-.link::before {
+   invisible en bold (data-label) reserva el ancho de la versión bold.
+   Va en el nombre (.label) y no en el link, que puede llevar número. */
+.label {
+    display: inline-flex;
+    flex-direction: column;
+    /* El hueco que reserva la copia en bold se reparte a los dos lados:
+       si quedara todo a la derecha, el número se vería despegado */
+    align-items: center;
+}
+
+.label::before {
     content: attr(data-label);
     height: 0;
     overflow: hidden;
     visibility: hidden;
     font-weight: 700;
+}
+
+/* El número: 14 y sin bold, también en el activo */
+.count {
+    font-size: var(--text-sm);
+    font-weight: 400;
 }
 
 .link:hover {

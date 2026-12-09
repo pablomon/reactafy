@@ -2,15 +2,16 @@ import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 
 import Breadcrumbs from "@/components/Breadcrumbs";
-import CategoryChips from "@/components/CategoryChips";
+import CategoryNav from "@/components/CategoryNav";
 import ProductGrid from "@/components/ProductGrid";
 import ActiveFilters from "@/components/shop/ActiveFilters";
 import ShopFilters from "@/components/shop/ShopFilters";
 import Button from "@/components/ui/Button";
 import EmptyState from "@/components/ui/EmptyState";
-import { getCategory, getProducts } from "@/services/productService";
+import { getAllCategories, getCategory, getProducts } from "@/services/productService";
 import { getProductPrices } from "@/services/pricingService";
 import { categoryPath } from "@/utils/categoryPath";
+import { buildCategoryTabs } from "@/utils/categoryTabs";
 import { toQuery, withQuery, type SearchParams } from "@/utils/filterUrl";
 import styles from "./page.module.css";
 
@@ -98,6 +99,18 @@ export default async function TiendaPage(props: TiendaPageProps) {
     const basePath = categoryPath(path);
     const hasFilters = data.facets.some((facet) => query.has(facet.slug));
 
+    // Pestañas de tipo. Solo si la categoría no tiene hijas hace falta la
+    // lista completa (para sus hermanas); la cabecera ya la pide y está
+    // en caché, así que no es una petición más a WordPress.
+    const needsAllCategories = data.subcategories.length === 0 && path.length >= 2;
+    const allCategories = needsAllCategories ? await getAllCategories().catch(() => []) : [];
+    const categoryTabs = buildCategoryTabs({
+        currentPath: path,
+        subcategories: data.subcategories,
+        total: data.pagination.total,
+        allCategories,
+    });
+
     return (
         <main className={styles.main}>
             {category && (
@@ -118,7 +131,7 @@ export default async function TiendaPage(props: TiendaPageProps) {
                 <h1 className={styles.visuallyHidden}>Tienda</h1>
             )}
 
-            <CategoryChips parentPath={path} items={data.subcategories} />
+            <CategoryNav tabs={categoryTabs} />
 
             <ShopFilters
                 facets={data.facets}
@@ -137,7 +150,7 @@ export default async function TiendaPage(props: TiendaPageProps) {
                 hasFilters ? (
                     // Filtros sin resultados (bloque 9, decisión 6). Sin
                     // carrusel: el cliente ya está eligiendo. Los chips de
-                    // tipo ya están arriba (CategoryChips).
+                    // tipo ya están arriba (CategoryNav).
                     <EmptyState
                         icon="search"
                         title="Ningún producto cumple estos filtros"

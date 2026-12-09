@@ -1,0 +1,7 @@
+/* La fila llega a los bordes de la pantalla (margen negativo del hueco
+   lateral del <main> de la tienda) y mete ese mismo aire dentro, como
+   los departamentos de la cabecera. El aspecto es el de ui/UnderlineNav. */
+.wrapper {
+    --underline-nav-inset: var(--shop-gutter, 0px);
+    margin: 0 calc(var(--shop-gutter, 0px) * -1) var(--spacing-xl);
+}
