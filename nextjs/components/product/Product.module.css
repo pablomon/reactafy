@@ -346,3 +346,25 @@
         scroll-behavior: auto;
     }
 }
+
+/* Escritorio: tarjetas del ancho justo para que quepan 4 (5 desde
+   1280 px) en el ancho del contenido, como las filas de la home (Figma
+   D3); las flechas pasan a las siguientes. --card-mini-width: 100% hace
+   que la tarjeta llene su columna. */
+@media (min-width: 992px) {
+    .carouselTrack {
+        --card-mini-width: 100%;
+        grid-auto-columns: calc((100% - 3 * var(--spacing-lg-xl)) / 4);
+        gap: var(--spacing-lg-xl);
+    }
+
+    .carouselTitle {
+        margin-bottom: var(--spacing-lg);
+    }
+}
+
+@media (min-width: 1280px) {
+    .carouselTrack {
+        grid-auto-columns: calc((100% - 4 * var(--spacing-lg-xl)) / 5);
+    }
+}

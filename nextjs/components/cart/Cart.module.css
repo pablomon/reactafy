@@ -446,7 +446,10 @@
 }
 
 @media (min-width: 992px) {
+    /* Contenido a 1200, alineado con la cabecera (Figma escritorio):
+       el ancho máximo suma los dos huecos laterales de 32 */
     .page {
+        max-width: calc(var(--container-content) + 2 * var(--spacing-2xl));
         padding: var(--spacing-2xl) var(--spacing-2xl) 160px;
     }
 

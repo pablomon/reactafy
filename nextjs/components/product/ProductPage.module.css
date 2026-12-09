@@ -1,7 +1,7 @@
 /* ============ Ficha de producto (bloque 5) ============
    Figma: "4 · Ficha de producto" y "4b · Ficha · producto agotado".
-   Mobile first: una columna. En escritorio, de momento la misma
-   columna centrada (el diseño de escritorio va aparte). */
+   Mobile first: una columna. Escritorio (Figma D3): foto | compra en
+   dos columnas y los carruseles debajo (al final del fichero). */
 
 .page {
     padding: var(--spacing-sm) 0 var(--spacing-3xl);
@@ -136,5 +136,57 @@
 @media (prefers-reduced-motion: reduce) {
     .product:has([data-pending="true"]) :is(.format, table) {
         animation: none;
+    }
+}
+
+/* ============ Escritorio (≥ 992 px) ============
+   Figma D3: contenido a 1200; foto (560) a la izquierda y columna de
+   compra (592) a la derecha, con 48 de hueco; los carruseles debajo, a
+   todo el ancho.
+   Diferencia con el Figma: "Características" y "Sobre la marca" siguen
+   en la columna de compra y no bajo la foto. Para ponerlos bajo la foto
+   habría que cambiar el orden del HTML, y en móvil deben ir después de
+   la tabla de precios. A cambio, la foto se queda fija (sticky)
+   mientras se lee la columna, que es más larga. */
+@media (min-width: 992px) {
+    .page {
+        padding: var(--spacing-lg) var(--page-inset) var(--spacing-3xl);
+    }
+
+    /* Los anchos de 640 px eran para centrar la columna de móvil */
+    .container {
+        max-width: none;
+        padding: 0;
+    }
+
+    .product {
+        display: grid;
+        /* 560 : 592, como el Figma; fr para que encoja entre 992 y 1200 */
+        grid-template-columns: minmax(0, 560fr) minmax(0, 592fr);
+        align-items: start;
+        gap: var(--spacing-3xl);
+        margin-top: var(--spacing-lg);
+    }
+
+    .media {
+        position: sticky;
+        top: calc(var(--header-height) + var(--subnav-offset, 0px) + var(--spacing-lg));
+        max-width: none;
+        margin: 0;
+        overflow: hidden;
+        border-radius: var(--radius-lg);
+    }
+
+    .info {
+        padding-top: 0;
+    }
+
+    .title {
+        font-size: var(--text-2xl);
+        line-height: var(--line-height-2xl);
+    }
+
+    .below {
+        margin-top: var(--spacing-2xl);
     }
 }

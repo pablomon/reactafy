@@ -277,6 +277,22 @@ export default async function ProductPage(props: ProductPageProps) {
 
                     <BulkPrices productId={product.id} pricesPromise={pricesPromise} />
 
+                    {/* Barra de compra. En móvil va fija abajo (position:
+                        fixed), así que su sitio en el HTML no se ve; en
+                        escritorio deja de ser fija y queda aquí, bajo la
+                        tabla de precios (Figma D3, "Compra ficha"). */}
+                <ProductBuyBar
+                    // Otro producto = barra nueva (sin estado del anterior)
+                    key={product.id}
+                    productId={product.id}
+                    title={product.title}
+                    image={product.image}
+                    units={productQuantity(product)}
+                    unitNoun={productUnitNoun(product)}
+                    outOfStock={outOfStock}
+                    pricesPromise={pricesPromise}
+                />
+
                     <ProductDetails
                         attributes={product.attributes}
                         sku={product.sku}
@@ -292,27 +308,23 @@ export default async function ProductPage(props: ProductPageProps) {
                         }
                     />
 
-                    <ProductCarousel
-                        title="Suelen pedirse juntos"
-                        products={crossSells}
-                        pricesPromise={pricesPromise}
-                    />
-
-                    {!outOfStock && alternatives}
                 </div>
             </div>
 
-            <ProductBuyBar
-                // Otro producto = barra nueva (sin estado del anterior)
-                key={product.id}
-                productId={product.id}
-                title={product.title}
-                image={product.image}
-                units={productQuantity(product)}
-                unitNoun={productUnitNoun(product)}
-                outOfStock={outOfStock}
-                pricesPromise={pricesPromise}
-            />
+            {/* Carruseles fuera de .product: en escritorio .product son dos
+                columnas (foto | compra) y los carruseles van debajo a
+                todo el ancho (Figma D3). En móvil se ve igual que antes. */}
+            <div className={`${styles.container} ${styles.below}`}>
+                <ProductCarousel
+                    title="Suelen pedirse juntos"
+                    products={crossSells}
+                    pricesPromise={pricesPromise}
+                />
+
+                {!outOfStock && alternatives}
+            </div>
+
+
         </main>
     );
 }

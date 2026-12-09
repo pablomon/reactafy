@@ -62,3 +62,29 @@
         display: none;
     }
 }
+
+/* ============ Escritorio (≥ 992 px) ============
+   Figma D3: la compra va dentro de la columna derecha, bajo la tabla de
+   precios, y no fija abajo. La barra deja de ser fixed y se queda en su
+   sitio del HTML (ver la ficha). globals.css quita el hueco que se
+   reservaba abajo para ella. */
+@media (min-width: 992px) {
+    .bar {
+        position: static;
+        margin: var(--spacing-lg) 0 var(--spacing-xl);
+        padding-bottom: 0;
+        border-top: 0;
+        background: none;
+    }
+
+    .inner {
+        justify-content: flex-start;
+        gap: var(--spacing-xl);
+        max-width: none;
+        padding: 0;
+    }
+
+    .purchase {
+        flex-basis: 280px;
+    }
+}
