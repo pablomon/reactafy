@@ -73,9 +73,16 @@
     justify-content: center;
 }
 
+/* "Actualizando…": oculto a la vista pero no a los lectores de
+   pantalla (con display: none no se anunciaría). Fuera del flujo: no
+   empuja al orden. */
 .pending {
-    color: var(--color-muted);
-    font-size: var(--text-sm);
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
 }
 
 /* El orden, a la derecha */
@@ -106,6 +113,13 @@
     position: relative;
     display: inline-flex;
     align-items: center;
+    transition: opacity 0.15s ease;
+}
+
+/* Mientras llega la página reordenada: atenuado, sin mover nada */
+.sortControl[data-pending="true"] {
+    opacity: 0.55;
+    cursor: progress;
 }
 
 .sortIcon,

@@ -158,15 +158,22 @@ export default function ShopFilters({
                     </button>
                 )}
 
-                {isPending && (
-                    <span className={styles.pending} role="status">
-                        Actualizando…
-                    </span>
-                )}
+                {/* "Actualizando…" solo para el lector de pantalla. Antes se
+                    veía y era un elemento más de la fila: al aparecer le
+                    quitaba sitio al orden y lo descuadraba (Pablo,
+                    2026-12-09). Ahora:
+                    - está SIEMPRE montado y solo cambia su texto: un
+                      role="status" que aparece de golpe no siempre se
+                      anuncia; uno que ya existe y cambia, sí;
+                    - no ocupa sitio (oculto a la vista, como "Ordenar");
+                    - a la vista, el aviso es el propio orden atenuado. */}
+                <span className={styles.pending} role="status">
+                    {isPending ? "Actualizando…" : ""}
+                </span>
 
                 <label className={styles.sort}>
                     <span className={styles.sortLabel}>Ordenar</span>
-                    <span className={styles.sortControl}>
+                    <span className={styles.sortControl} data-pending={isPending}>
                         <SortIcon />
                         <select
                             className={styles.sortSelect}
