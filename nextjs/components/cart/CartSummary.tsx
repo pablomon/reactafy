@@ -101,7 +101,7 @@ export default function CartSummary() {
                     aria-busy={isSyncing}
                 >
                     {reachesMinimum
-                        ? "¡Listo! Ya puedes hacer tu pedido · Envío sin costo"
+                        ? "¡Listo! Ya puedes hacer tu pedido"
                         : `Te faltan ${remainingText} para el pedido mínimo de ${formatPrice(store.minOrder)}.`}
                 </p>
 
