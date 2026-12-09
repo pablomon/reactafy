@@ -54,12 +54,12 @@ describe("tierForQuantity / nextTier", () => {
 });
 
 describe("toCardData", () => {
-    it("fuera del carrito: 'desde', precio de 1 caja y aviso del siguiente tramo", () => {
+    it("fuera del carrito: 'desde', precio por botella del último tramo y aviso del siguiente", () => {
         const card = toCardData(product(), tiered, 0);
 
         expect(card.showFrom).toBe(true);
         expect(card.price).toBe("$328.87");
-        expect(card.unitPrice).toBe("1 caja $389 ($16.21 por botella)");
+        expect(card.unitPrice).toBe("($13.70 por botella)");
         expect(card.notice).toBe("$356.34 añadiendo 15 más");
         expect(card.format).toBe("24 botellas de 355 ml");
         expect(card.href).toBe("/producto/santa-maria/24-vidrio-355-ml/");

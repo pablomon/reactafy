@@ -115,16 +115,15 @@ export function toCardData(
 
     if (quantityInCart === 0 && price.fromPrice) {
         // Aún no está en el carrito: "desde" + el precio del último tramo,
-        // y debajo lo que cuesta 1 caja
+        // y debajo lo que sale cada botella A ESE precio: "($13.70 por
+        // botella)". Pablo (2026-12-09) quitó la línea "1 caja $389": el
+        // precio por unidad acompaña al número grande, no a otro precio.
         data.showFrom = true;
         data.price = formatPrice(price.fromPrice);
 
-        // Mismo formato que las líneas del carrito: "($16.21 por botella)"
-        // (armonización con el carrito, Pablo 2026-12-08)
-        const boxText = `1 caja ${formatPrice(price.price)}`;
-        data.unitPrice = units
-            ? `${boxText} (${formatPrice(unitPrice(price.price, units))} por ${noun})`
-            : boxText;
+        if (units) {
+            data.unitPrice = `(${formatPrice(unitPrice(price.fromPrice, units))} por ${noun})`;
+        }
     } else {
         data.price = formatPrice(currentPrice);
 
