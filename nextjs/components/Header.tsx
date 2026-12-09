@@ -50,10 +50,10 @@ export default async function Header() {
 
     const departments = buildDepartments(categories);
 
-    // Texto e iconos de la maqueta de Pablo (2026-12-09). Antes:
-    // "CDMX y Zona Metropolitana con envío sin costo · …"
+    // Iconos de la maqueta de Pablo (2026-12-09); el envío conserva
+    // "sin costo" y "Zona Metropolitana" (Pablo)
     const marqueeParts: MarqueePart[] = [
-        { icon: "truck", text: "Envío en CDMX" },
+        { icon: "truck", text: "Envío sin costo en CDMX y Zona Metropolitana" },
         { icon: null, text: `Pedido mínimo ${formatPrice(store.minOrder)}` },
         { icon: "whatsapp", text: `WhatsApp ${store.whatsapp}` },
     ];
