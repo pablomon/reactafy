@@ -6,10 +6,11 @@ import UnderlineNav from "@/components/ui/UnderlineNav";
 import styles from "@/app/zona-de-usuario/account.module.css";
 
 // Secciones de la zona de usuario (Pablo, 2026-12-09): tres, con
-// entrega y facturación juntas en Direcciones.
+// entrega y facturación juntas en una página (Pablo la llama
+// "Entrega y facturación"; la URL sigue siendo /direcciones/).
 const SECTIONS = [
     { href: "/zona-de-usuario/pedidos/", label: "Pedidos" },
-    { href: "/zona-de-usuario/direcciones/", label: "Direcciones" },
+    { href: "/zona-de-usuario/direcciones/", label: "Entrega y facturación" },
     { href: "/zona-de-usuario/cuenta/", label: "Cuenta" },
 ];
 

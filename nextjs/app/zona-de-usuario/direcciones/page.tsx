@@ -5,7 +5,7 @@ import { getMyAddresses } from "@/services/accountService";
 import { loginUrl } from "@/services/loginRedirect";
 import styles from "../account.module.css";
 
-// Direcciones: la de entrega ("shipping" de Woo) y los datos de
+// Entrega y facturación: la dirección de entrega ("shipping" de Woo) y los datos de
 // facturación ("billing" más razón social, RFC y uso CFDI) en la misma
 // página (Pablo, 2026-12-09). Las dos salen rellenadas en el checkout.
 //
@@ -26,7 +26,7 @@ export default async function AddressesPage() {
 
     return (
         <>
-            <h1 className={styles.title}>Direcciones</h1>
+            <h1 className={styles.title}>Entrega y facturación</h1>
             <p className={styles.intro}>
                 Se usan para tus pedidos y facturas. Puedes cambiarlas también al pagar.
             </p>
