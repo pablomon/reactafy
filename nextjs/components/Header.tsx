@@ -77,8 +77,10 @@ export default async function Header() {
                         />
                     </Link>
 
-                    <HeaderAccount />
-                    <HeaderCart />
+                    <div className={styles.actions}>
+                        <HeaderAccount />
+                        <HeaderCart />
+                    </div>
                 </div>
             </header>
 

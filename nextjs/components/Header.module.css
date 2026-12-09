@@ -12,8 +12,15 @@
     background: var(--color-background);
 }
 
+/* Tres columnas: menú | logo | cuenta y carrito. Con "1fr auto 1fr"
+   las dos laterales miden siempre lo mismo (se reparten el sobrante a
+   partes iguales), así el logo queda en el centro EXACTO de la
+   pantalla aunque a la derecha haya dos botones y a la izquierda uno.
+   Con flex y justify-content: space-between quedaría centrado entre
+   los botones, no en la pantalla. (Pablo, 2026-12-09) */
 .bar {
-    display: flex;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
     align-items: center;
     gap: var(--spacing-md);
     height: 56px;
@@ -21,16 +28,28 @@
     border-bottom: 1px solid var(--color-border);
 }
 
-/* El logo ocupa el hueco libre y empuja Cuenta y carrito a la derecha */
-.logo {
-    display: flex;
-    flex: 1;
-    min-width: 0;
+/* El botón del menú (primer hijo de la barra) pegado a la izquierda
+   de su columna */
+.bar > :first-child {
+    justify-self: start;
 }
 
+.logo {
+    display: flex;
+}
+
+/* 28 px de alto (antes 32): un poco más pequeño (Pablo, 2026-12-09) */
 .logo img {
     width: auto;
-    height: 32px;
+    height: 28px;
+}
+
+/* Cuenta y carrito juntos en la columna derecha, pegados a la derecha */
+.actions {
+    display: flex;
+    align-items: center;
+    justify-self: end;
+    gap: var(--spacing-md);
 }
 
 /* ---- Cuenta ----
