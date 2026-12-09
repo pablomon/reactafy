@@ -47,3 +47,38 @@
         background: none;
     }
 }
+
+/* ---------- Variante sobre fondo de color (botón azul) ----------
+ * Sobre el azul, la franja de .pendingValue se ve como un bloque claro
+ * encima del número (Pablo, 2026-12-09). Aquí el brillo va DENTRO de
+ * las letras: background-clip: text recorta el degradado con la forma
+ * del texto y color: transparent deja ver ese degradado en su lugar.
+ * Pensado para texto blanco.
+ */
+.pendingOnColor {
+    transition: opacity 0.2s ease;
+}
+
+.pendingOnColor[data-pending="true"] {
+    color: transparent;
+    background: linear-gradient(
+        90deg,
+        rgb(255 255 255 / 0.45) 0%,
+        rgb(255 255 255 / 1) 50%,
+        rgb(255 255 255 / 0.45) 100%
+    );
+    background-size: 200% 100%;
+    -webkit-background-clip: text;  /* Safari aún lo pide con prefijo */
+    background-clip: text;
+    animation: pending-shimmer 1.2s linear infinite;
+}
+
+/* Menos movimiento: sin brillo, solo atenuado */
+@media (prefers-reduced-motion: reduce) {
+    .pendingOnColor[data-pending="true"] {
+        color: inherit;
+        background: none;
+        animation: none;
+        opacity: 0.55;
+    }
+}

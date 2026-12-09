@@ -458,8 +458,9 @@
     opacity: 0.9;
 }
 
-/* El número del botón mientras llega el total nuevo: el mismo efecto
-   que los importes del carrito (atenuado + brillo), ui/pending */
+/* El número del botón mientras llega el total nuevo: el brillo de los
+   importes del carrito, en su variante para fondo de color (dentro de
+   las letras, no encima), ui/pending */
 .applyCount {
-    composes: pendingValue from "@/components/ui/pending.module.css";
+    composes: pendingOnColor from "@/components/ui/pending.module.css";
 }
