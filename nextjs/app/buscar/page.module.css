@@ -50,3 +50,42 @@
     min-height: 44px;
     color: var(--color-accent);
 }
+
+/* ============ Escritorio (≥ 992 px) ============
+   Mismo ancho de contenido (1200) y misma rejilla que la tienda: 3
+   columnas y 4 desde 1280 px. Las tarjetas se ponen en vertical solas
+   al quedarse estrechas (container query de la tarjeta lista). */
+@media (min-width: 992px) {
+    .main {
+        max-width: calc(var(--container-content) + 2 * var(--spacing-2xl));
+        padding: var(--spacing-2xl) var(--spacing-2xl) 76px;
+    }
+
+    .title {
+        font-size: var(--text-2xl);
+        line-height: var(--line-height-2xl);
+    }
+
+    /* El carrusel ya no sale del margen: en escritorio es una fila */
+    .rail {
+        margin: var(--spacing-lg) calc(-1 * var(--spacing-2xl)) 0;
+    }
+
+    .list {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: var(--spacing-lg-xl);
+    }
+
+    /* La tarjeta llena el alto de su celda: todas las de una fila
+       acaban a la misma altura, con el botón abajo */
+    .list > li {
+        display: flex;
+    }
+}
+
+@media (min-width: 1280px) {
+    .list {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}

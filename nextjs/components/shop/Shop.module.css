@@ -234,25 +234,6 @@
         visibility 0s linear 0.35s;
 }
 
-/* Escritorio: panel flotante de 380 px a la izquierda con fondo oscuro
-   detrás, como estaba (pendiente del diseño de escritorio) */
-@media (min-width: 992px) {
-    .overlay {
-        display: block;
-    }
-
-    .drawer {
-        top: 12px;
-        right: auto;
-        bottom: 12px;
-        left: 12px;
-        width: 380px;
-        border-radius: 32px;
-        box-shadow: 0 0 32px rgb(0 0 0 / 0.15);
-        transform: translateX(calc(-100% - 24px));
-    }
-}
-
 .drawer[data-open="true"] {
     transform: translateX(0);
     visibility: visible;
@@ -278,12 +259,6 @@
     border-bottom: 1px solid #e3e8f2;
 }
 
-@media (min-width: 992px) {
-    .drawerHeader {
-        padding: var(--spacing-xl) var(--spacing-xl) var(--spacing-lg);
-    }
-}
-
 .drawerTitle {
     margin: 0;
     font-size: var(--text-xl);
@@ -296,12 +271,6 @@
     overflow-y: auto;
     overscroll-behavior: contain;  /* el scroll no "se escapa" a la página */
     padding: 0 var(--spacing-lg) var(--spacing-xl);
-}
-
-@media (min-width: 992px) {
-    .drawerBody {
-        padding: 0 var(--spacing-xl) var(--spacing-xl);
-    }
 }
 
 /* ---------- Una faceta ---------- */
@@ -463,4 +432,86 @@
    las letras, no encima), sobre todo el texto (Pablo), ui/pending */
 .applyLabel {
     composes: pendingOnColor from "@/components/ui/pending.module.css";
+}
+
+/* ============ Escritorio (≥ 992 px): columna de filtros ============
+   Figma D2: filtros en una columna fija de 264 px a la izquierda y los
+   productos a la derecha; cada casilla se aplica al marcarla. El
+   <aside> es el mismo del panel de móvil: aquí deja de ser fixed, se
+   ve siempre y pierde lo que solo tiene sentido en un panel (la ✕, el
+   fondo oscuro, "Ver N productos").
+
+   La rejilla (.layout) la pone la página (tienda/page.module.css); aquí
+   cada pieza dice en qué zona va (grid-area). */
+@media (min-width: 992px) {
+    /* Con la columna a la vista, el botón "Filtros" sobra */
+    .filterButton {
+        display: none;
+    }
+
+    /* La barra queda solo con el orden, encima de los productos. Sin el
+       margen negativo de móvil: en escritorio no va de borde a borde
+       sino en su columna. */
+    .toolbar {
+        grid-area: toolbar;
+        margin: 0 0 var(--spacing-sm);
+        padding: var(--spacing-sm) 0;
+    }
+
+    .overlay {
+        display: none;
+    }
+
+    .drawer {
+        grid-area: filters;
+        position: sticky;
+        /* Deshace el inset: 0 del panel (en sticky, bottom: 0 también
+           pegaría la columna por abajo) */
+        inset: auto;
+        /* Pegada debajo de la cabecera y la fila de departamentos */
+        top: calc(var(--header-height) + var(--subnav-offset, 0px) + var(--spacing-lg));
+        align-self: start;
+        z-index: auto;
+        /* Si las facetas no caben en la pantalla, la columna tiene su
+           propio scroll en vez de cortarse */
+        max-height: calc(100dvh - var(--header-height) - var(--subnav-offset, 0px) - var(--spacing-2xl));
+        overflow-y: auto;
+        background: none;
+        transform: none;
+        visibility: visible;
+        transition: none;
+    }
+
+    /* "Filtros" como título de la columna, con la línea debajo */
+    .drawerHeader {
+        padding: var(--spacing-sm) 0 var(--spacing-md);
+        border-bottom-color: var(--color-border);
+    }
+
+    .drawerTitle {
+        font-size: var(--text-base);
+    }
+
+    /* La ✕ es del panel de móvil */
+    .drawerHeader > button {
+        display: none;
+    }
+
+    .drawerBody {
+        flex: none;
+        overflow: visible;
+        padding: 0;
+    }
+
+    .facet {
+        padding: var(--spacing-lg) 0;
+        border-bottom-color: var(--color-border);
+    }
+
+    /* "Limpiar" y "Ver N productos" son del panel: en escritorio los
+       filtros ya se aplican solos y "Limpiar filtros" está encima de
+       los productos */
+    .drawerFooter {
+        display: none;
+    }
 }

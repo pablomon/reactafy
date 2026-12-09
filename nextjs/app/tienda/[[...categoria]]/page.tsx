@@ -134,6 +134,10 @@ export default async function TiendaPage(props: TiendaPageProps) {
 
             <CategoryNav tabs={categoryTabs} />
 
+            {/* Rejilla de escritorio (Figma D2): filtros a la izquierda;
+                orden, filtros activos y productos a la derecha. En móvil
+                es un bloque normal y todo va en columna, como antes. */}
+            <div className={styles.layout}>
             <ShopFilters
                 facets={data.facets}
                 basePath={basePath}
@@ -141,6 +145,7 @@ export default async function TiendaPage(props: TiendaPageProps) {
                 total={data.pagination.total}
             />
 
+            <div className={styles.results}>
             <ActiveFilters
                 facets={data.facets}
                 basePath={basePath}
@@ -180,6 +185,8 @@ export default async function TiendaPage(props: TiendaPageProps) {
                     filters={filters}
                 />
             )}
+            </div>
+            </div>
         </main>
     );
 }

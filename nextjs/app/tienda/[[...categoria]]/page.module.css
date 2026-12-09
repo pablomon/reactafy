@@ -28,7 +28,43 @@
 @media (min-width: 992px) {
     .main {
         --shop-gutter: var(--spacing-2xl);
+        /* Contenido a 1200 (Figma escritorio): el ancho máximo incluye
+           los dos huecos laterales. Aquí no se usa --page-inset porque
+           --shop-gutter se resta en márgenes negativos de los hijos, y
+           allí el 100 % de --page-inset ya no sería la pantalla. */
+        max-width: calc(var(--container-content) + 2 * var(--shop-gutter));
         padding: var(--spacing-2xl) var(--shop-gutter) 76px;
+    }
+
+    .title {
+        margin-bottom: var(--spacing-lg);
+    }
+
+    /* Filtros (264 px, Figma D2) | resultados. La barra con el orden
+       va encima de los resultados y la columna de filtros ocupa las dos
+       filas. Las zonas (grid-area) las asigna cada pieza en su CSS. */
+    .layout {
+        display: grid;
+        grid-template-columns: 264px minmax(0, 1fr);
+        grid-template-rows: auto 1fr;
+        grid-template-areas:
+            "filters toolbar"
+            "filters results";
+        column-gap: var(--spacing-2xl);
+    }
+
+    /* Sin facetas (algunas categorías) no hay columna: los resultados
+       ocupan todo el ancho. :has() mira si dentro hay un <aside>. */
+    .layout:not(:has(aside)) {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas:
+            "toolbar"
+            "results";
+    }
+
+    .results {
+        grid-area: results;
+        min-width: 0;
     }
 }
 

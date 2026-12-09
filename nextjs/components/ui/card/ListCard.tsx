@@ -22,12 +22,20 @@ export default function ListCard(props: ProductCardProps) {
 
     return (
         <article className={`${styles.card} ${styles.list}`}>
+            {/* .listLayout: la rejilla foto | texto. Va en un <div> aparte
+                porque la tarjeta es el "contenedor" que mide su propio
+                ancho (container query, ver Card.module.css) y un
+                elemento no puede preguntarse por su propio tamaño: solo
+                sus hijos pueden. */}
+            <div className={styles.listLayout}>
             <CardImage
                 imageUrl={imageUrl}
                 name={name}
                 badges={badges}
                 soldOut={soldOut}
-                sizes="132px"
+                // 132 px en horizontal; en escritorio, en vertical, la
+                // foto ocupa el ancho de la tarjeta (unos 220 px)
+                sizes="(min-width: 992px) 240px, 132px"
                 className={styles.listImage}
                 eager={eagerImage}
             />
@@ -65,6 +73,7 @@ export default function ListCard(props: ProductCardProps) {
                         />
                     </div>
                 </div>
+            </div>
             </div>
         </article>
     );

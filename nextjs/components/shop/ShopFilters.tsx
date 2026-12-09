@@ -11,6 +11,8 @@ import {
 } from "react";
 import { useRouter } from "next/navigation";
 
+import useIsDesktop from "@/hooks/useIsDesktop";
+
 import type { Facet } from "@/types/product";
 import {
     clearFilters,
@@ -40,6 +42,12 @@ type ShopFiltersProps = {
 
 // Barra de la tienda (botón Filtros + orden) y panel de filtros.
 //
+// Móvil: los filtros son un panel a pantalla completa que se abre con el
+// botón "Filtros". Escritorio (Figma D2): el mismo <aside> se queda fijo
+// como columna a la izquierda de los productos, siempre visible, y cada
+// casilla se aplica al marcarla (ya era así). Es el mismo HTML con otro
+// CSS: no se duplica la lista de facetas.
+//
 // El estado de los filtros vive en la URL, no en useState: marcar una
 // casilla cambia la URL con router.replace, Next vuelve a pintar la
 // página en el servidor y llegan productos, facetas y conteos nuevos.
@@ -59,6 +67,16 @@ export default function ShopFilters({
     const [optimisticQuery, setOptimisticQuery] = useOptimistic(queryString);
 
     const [isOpen, setIsOpen] = useState(false);
+
+    // En escritorio la columna no es un diálogo (ver hooks/useIsDesktop)
+    const isDesktop = useIsDesktop();
+
+    // Si se agranda la ventana con el panel abierto, se cierra: en
+    // escritorio ya no hay panel, y quedaría la página sin scroll.
+    // Patrón "estado derivado" (sin useEffect): se corrige en el render.
+    if (isDesktop && isOpen) {
+        setIsOpen(false);
+    }
 
     // ¿Está la barra pegada arriba? Solo entonces lleva la línea de abajo.
     // Se compara su posición en pantalla con su "top" de sticky: si ha
@@ -200,122 +218,130 @@ export default function ShopFilters({
                 onClick={() => setIsOpen(false)}
             />
 
-            <aside
-                className={styles.drawer}
-                data-open={isOpen}
-                aria-hidden={!isOpen}
-                role="dialog"
-                aria-modal="true"
-                aria-labelledby="filters-drawer-title"
-            >
-                <header className={styles.drawerHeader}>
-                    <h2 id="filters-drawer-title" className={styles.drawerTitle}>
-                        Filtros
-                    </h2>
+            {/* Sin facetas (alguna categoría pequeña) no hay columna ni
+                panel: el botón "Filtros" tampoco sale.
+                En móvil, el <aside> es un diálogo modal oculto mientras
+                está cerrado. En escritorio, una columna normal de la
+                página: sin role de diálogo y nunca oculta. undefined = el
+                atributo no se pone. */}
+            {facets.length > 0 && (
+                <aside
+                    className={styles.drawer}
+                    data-open={isOpen}
+                    aria-hidden={isDesktop ? undefined : !isOpen}
+                    role={isDesktop ? undefined : "dialog"}
+                    aria-modal={isDesktop ? undefined : true}
+                    aria-labelledby="filters-drawer-title"
+                >
+                    <header className={styles.drawerHeader}>
+                        <h2 id="filters-drawer-title" className={styles.drawerTitle}>
+                            Filtros
+                        </h2>
 
-                    <CloseButton
-                        ref={closeRef}
-                        aria-label="Cerrar los filtros"
-                        onClick={() => setIsOpen(false)}
-                    />
-                </header>
+                        <CloseButton
+                            ref={closeRef}
+                            aria-label="Cerrar los filtros"
+                            onClick={() => setIsOpen(false)}
+                        />
+                    </header>
 
-                <div className={styles.drawerBody}>
-                    {facets.map((facet) => {
-                        const selected = selectedValues(query, facet.slug);
+                    <div className={styles.drawerBody}>
+                        {facets.map((facet) => {
+                            const selected = selectedValues(query, facet.slug);
 
-                        return (
-                            <fieldset key={facet.slug} className={styles.facet}>
-                                <legend className={styles.facetTitle}>
-                                    {facet.name}
-                                    {selected.length > 0 && (
-                                        <span
-                                            className={styles.facetCount}
-                                            aria-label={`${selected.length} seleccionados`}
-                                        >
-                                            {selected.length}
-                                        </span>
-                                    )}
-                                </legend>
+                            return (
+                                <fieldset key={facet.slug} className={styles.facet}>
+                                    <legend className={styles.facetTitle}>
+                                        {facet.name}
+                                        {selected.length > 0 && (
+                                            <span
+                                                className={styles.facetCount}
+                                                aria-label={`${selected.length} seleccionados`}
+                                            >
+                                                {selected.length}
+                                            </span>
+                                        )}
+                                    </legend>
 
-                                {/* Chips: cada uno es un <label> con su casilla dentro.
-                                    La casilla es invisible, pero sigue funcionando con
-                                    clic, teclado y lectores de pantalla. */}
-                                <ul className={styles.chipList}>
-                                    {facet.options.map((option) => {
-                                        const checked = selected.includes(option.slug);
-                                        // 0 productos: no se puede marcar (sí desmarcar)
-                                        const disabled = !checked && option.count === 0;
+                                    {/* Chips: cada uno es un <label> con su casilla dentro.
+                                        La casilla es invisible, pero sigue funcionando con
+                                        clic, teclado y lectores de pantalla. */}
+                                    <ul className={styles.chipList}>
+                                        {facet.options.map((option) => {
+                                            const checked = selected.includes(option.slug);
+                                            // 0 productos: no se puede marcar (sí desmarcar)
+                                            const disabled = !checked && option.count === 0;
 
-                                        return (
-                                            <li key={option.slug}>
-                                                <label
-                                                    className={styles.chip}
-                                                    data-checked={checked}
-                                                    data-disabled={disabled}
-                                                >
-                                                    <input
-                                                        type="checkbox"
-                                                        className={styles.chipInput}
-                                                        checked={checked}
-                                                        disabled={disabled}
-                                                        onChange={() =>
-                                                            navigate(
-                                                                toggleFilter(
-                                                                    query,
-                                                                    facet.slug,
-                                                                    option.slug
+                                            return (
+                                                <li key={option.slug}>
+                                                    <label
+                                                        className={styles.chip}
+                                                        data-checked={checked}
+                                                        data-disabled={disabled}
+                                                    >
+                                                        <input
+                                                            type="checkbox"
+                                                            className={styles.chipInput}
+                                                            checked={checked}
+                                                            disabled={disabled}
+                                                            onChange={() =>
+                                                                navigate(
+                                                                    toggleFilter(
+                                                                        query,
+                                                                        facet.slug,
+                                                                        option.slug
+                                                                    )
                                                                 )
-                                                            )
-                                                        }
-                                                    />
-                                                    {option.name}
-                                                </label>
-                                            </li>
-                                        );
-                                    })}
-                                </ul>
+                                                            }
+                                                        />
+                                                        {option.name}
+                                                    </label>
+                                                </li>
+                                            );
+                                        })}
+                                    </ul>
 
-                            </fieldset>
-                        );
-                    })}
-                </div>
+                                </fieldset>
+                            );
+                        })}
+                    </div>
 
-                <footer className={styles.drawerFooter}>
-                    {activeCount > 0 && (
+                    <footer className={styles.drawerFooter}>
+                        {activeCount > 0 && (
+                            <button
+                                type="button"
+                                className={styles.clearButton}
+                                onClick={() => navigate(clearFilters(query, facetSlugs))}
+                            >
+                                Limpiar
+                            </button>
+                        )}
+
+                        {/* Siempre "Ver N productos", sin "Actualizando…" (Pablo,
+                            2026-12-09). Mientras llega el total nuevo, un brillo
+                            recorre todo el texto, como los importes del carrito
+                            (ui/pending, variante para fondo de color). */}
                         <button
                             type="button"
-                            className={styles.clearButton}
-                            onClick={() => navigate(clearFilters(query, facetSlugs))}
+                            className={styles.applyButton}
+                            onClick={() => setIsOpen(false)}
                         >
-                            Limpiar
+                            <span className={styles.applyLabel} data-pending={isPending}>
+                                Ver {total} {total === 1 ? "producto" : "productos"}
+                            </span>
                         </button>
-                    )}
 
-                    {/* Siempre "Ver N productos", sin "Actualizando…" (Pablo,
-                        2026-12-09). Mientras llega el total nuevo, un brillo
-                        recorre todo el texto, como los importes del carrito
-                        (ui/pending, variante para fondo de color). */}
-                    <button
-                        type="button"
-                        className={styles.applyButton}
-                        onClick={() => setIsOpen(false)}
-                    >
-                        <span className={styles.applyLabel} data-pending={isPending}>
-                            Ver {total} {total === 1 ? "producto" : "productos"}
+                        {/* El lector de pantalla no se entera de que cambia el
+                            texto de un botón: este aviso oculto (siempre montado,
+                            solo cambia el texto) le dice el total nuevo. Va
+                            dentro del panel porque, con aria-modal, lo de fuera
+                            no se lee. */}
+                        <span className={styles.pending} role="status">
+                            {isPending ? "" : `${total} ${total === 1 ? "producto" : "productos"}`}
                         </span>
-                    </button>
-
-                    {/* El lector de pantalla no se entera de que cambia el
-                        texto de un botón: este aviso oculto (siempre montado,
-                        solo cambia el texto) le dice el total nuevo. Va
-                        dentro del panel porque, con aria-modal, lo de fuera
-                        no se lee. */}
-                    <span className={styles.pending} role="status">
-                        {isPending ? "" : `${total} ${total === 1 ? "producto" : "productos"}`}
-                    </span>
-                </footer>
-            </aside>
+                    </footer>
+                </aside>
+            )}
         </>
     );
 }

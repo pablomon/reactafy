@@ -1,6 +1,8 @@
 /* Tarjetas lista (a lo ancho), como el buscador.
-   Móvil: una columna (especificación). Escritorio aún sin diseño
-   (Figma "Wireframe escritorio"): de momento 2 y 3 columnas. */
+   Móvil: una columna (especificación). Tableta: 2. Escritorio (Figma
+   D2): 3 columnas junto a la columna de filtros y 4 desde 1280 px; ahí
+   cada tarjeta mide ~210-290 px y se pone en vertical sola (container
+   query en ui/card/Card.module.css). */
 .grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -13,9 +15,16 @@
     }
 }
 
-@media (min-width: 1280px) {
+@media (min-width: 992px) {
     .grid {
         grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: var(--spacing-lg-xl);
+    }
+}
+
+@media (min-width: 1280px) {
+    .grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 }
 

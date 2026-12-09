@@ -58,11 +58,46 @@
 .list {
     /* Borde, radio, fondo y sombra: la caja blanca común */
     composes: whiteBox from "../surface.module.css";
+    width: 100%;
+    padding: var(--spacing-lg);
+
+    /* La tarjeta es un "contenedor": sus hijos pueden preguntar cuánto
+       mide ELLA (no la pantalla) con @container, más abajo */
+    container: list-card / inline-size;
+}
+
+/* Foto a la izquierda, texto a la derecha */
+.listLayout {
     display: grid;
     grid-template-columns: 132px minmax(0, 1fr);
     gap: var(--spacing-lg);
     width: 100%;
-    padding: var(--spacing-lg);
+}
+
+/* Tarjeta estrecha en una rejilla: foto arriba y texto debajo.
+   Pasa en las rejillas de escritorio (tienda, marcas, buscar: 3 o 4
+   columnas, como las tarjetas del Figma D2).
+   Una @container query decide por el ancho de la TARJETA y no por el de
+   la pantalla (@media): la misma tarjeta se adapta sola a cualquier
+   rejilla sin que el listado tenga que avisarla. Como un control de
+   WPF que cambia su plantilla según el espacio que le da su padre.
+   Ojo: el tamaño que mide @container es el del CONTENIDO de la tarjeta
+   (sin su padding de 16 ni el borde): 300 px de contenido son ~334 de
+   tarjeta.
+   Va dentro de @media (min-width: 768px) para que en móvil, donde
+   siempre hay una sola columna, la tarjeta no cambie nunca (en un móvil
+   de 320 px quedaría por debajo del límite). */
+@media (min-width: 768px) {
+    @container list-card (max-width: 300px) {
+        .listLayout {
+            grid-template-columns: minmax(0, 1fr);
+            gap: var(--spacing-md);
+        }
+
+        .listImage {
+            aspect-ratio: 1 / 1;
+        }
+    }
 }
 
 /* El fondo azul va en la foto (no en la tarjeta): con multiply, el
