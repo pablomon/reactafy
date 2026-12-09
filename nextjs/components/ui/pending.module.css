@@ -1,0 +1,49 @@
+/* ============ Valor que se está actualizando ============
+ * Un número que va a cambiar pero aún no ha llegado (totales del
+ * carrito mientras Woo recalcula, "Ver N productos" de Filtros…).
+ * Con data-pending="true" el valor viejo se queda, atenuado, y un
+ * brillo lo recorre (decisión de Pablo: no se sustituye por un spinner,
+ * así el número no parpadea ni cambia de ancho).
+ *
+ * Uso: composes: pendingValue from "@/components/ui/pending.module.css";
+ * y data-pending={isPending} en el elemento.
+ */
+.pendingValue {
+    position: relative;
+    transition: opacity 0.2s ease;
+}
+
+.pendingValue[data-pending="true"] {
+    opacity: 0.45;
+}
+
+/* El brillo: una franja clara que cruza el valor de izquierda a
+   derecha. Va en ::after para no tocar el texto ni el diseño. */
+.pendingValue[data-pending="true"]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-sm);
+    background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgb(255 255 255 / 0.7) 50%,
+        transparent 100%
+    );
+    background-size: 200% 100%;
+    animation: pending-shimmer 1.2s linear infinite;
+    pointer-events: none;
+}
+
+@keyframes pending-shimmer {
+    from { background-position: 150% 0; }
+    to   { background-position: -50% 0; }
+}
+
+/* Quien pide menos movimiento en su sistema: solo el atenuado. */
+@media (prefers-reduced-motion: reduce) {
+    .pendingValue[data-pending="true"]::after {
+        animation: none;
+        background: none;
+    }
+}

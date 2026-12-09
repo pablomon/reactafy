@@ -458,23 +458,8 @@
     opacity: 0.9;
 }
 
-/* El número del botón: destello al cambiar (se monta de nuevo con
-   key={total}). Crece un poco y vuelve; inline-block para que el
-   transform funcione en un <span>. */
+/* El número del botón mientras llega el total nuevo: el mismo efecto
+   que los importes del carrito (atenuado + brillo), ui/pending */
 .applyCount {
-    display: inline-block;
-    animation: countFlash 0.45s ease;
-}
-
-@keyframes countFlash {
-    0% { transform: scale(1); }
-    35% { transform: scale(1.35); }
-    65% { transform: scale(0.92); }
-    100% { transform: scale(1); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .applyCount {
-        animation: none;
-    }
+    composes: pendingValue from "@/components/ui/pending.module.css";
 }
