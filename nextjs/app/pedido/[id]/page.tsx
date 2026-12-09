@@ -11,6 +11,7 @@ import { formatPrice } from "@/utils/formatPrice";
 import { moneyToNumber } from "@/utils/money";
 
 import CartRefresh from "./CaretRefresh";
+import CreatePasswordForm from "./CreatePasswordForm";
 import styles from "./page.module.css";
 
 // Página privada de un pedido: fuera de Google.
@@ -113,18 +114,56 @@ export default async function OrderPage(props: OrderPageProps) {
             <h1 className={styles.title}>Pedido recibido</h1>
             <p className={styles.meta}>{meta}</p>
 
-            {/* El correo del cliente, los datos de transferencia y el
-                bloque "Repite este pedido en un toque" llegan con el 9b
-                (necesitan datos nuevos de la API) */}
             <section className={styles.thanks} aria-labelledby="thanks-title">
                 <h2 id="thanks-title" className={styles.boxTitle}>
                     Gracias por contar con nosotros
                 </h2>
                 <p className={styles.boxText}>
-                    Te llamaremos para confirmar el día de entrega. Te hemos
-                    enviado el resumen por correo.
+                    Te llamaremos para confirmar el día de entrega.{" "}
+                    {order.email
+                        ? <>Te hemos enviado el resumen a <strong>{order.email}</strong>.</>
+                        : "Te hemos enviado el resumen por correo."}
                 </p>
+
+                {/* Solo si paga por transferencia. Los datos salen de los
+                    ajustes de Woo, nunca del código (ver el plugin) */}
+                {order.bankTransfer && (
+                    <div className={styles.bank}>
+                        <p className={styles.bankTitle}>Para pagar por transferencia:</p>
+                        {order.bankTransfer.map((account, index) => (
+                            <dl key={index} className={styles.bankAccount}>
+                                {account.name && (
+                                    <div>
+                                        <dt>Titular</dt>
+                                        <dd>{account.name}</dd>
+                                    </div>
+                                )}
+                                {account.fields.map((field) => (
+                                    <div key={field.label}>
+                                        <dt>{field.label}</dt>
+                                        <dd>{field.value}</dd>
+                                    </div>
+                                ))}
+                            </dl>
+                        ))}
+                    </div>
+                )}
             </section>
+
+            {/* Cuenta recién creada al pagar: aún no tiene contraseña que
+                conozca. "Vincular con Google" llegará con el bloque 7b. */}
+            {order.isNewCustomer && order.email && (
+                <section className={styles.thanks} aria-labelledby="account-title">
+                    <h2 id="account-title" className={styles.boxTitle}>
+                        Repite este pedido en un toque
+                    </h2>
+                    <p className={styles.boxText}>
+                        Tu cuenta está creada con {order.email}. Crea una contraseña
+                        para entrar la próxima vez.
+                    </p>
+                    <CreatePasswordForm email={order.email} />
+                </section>
+            )}
 
             <details className={styles.summary}>
                 <summary className={styles.summaryToggle}>
