@@ -212,6 +212,13 @@ export default async function OrderPage(props: OrderPageProps) {
                 </div>
             </details>
 
+            {/* Raya arriba (la del resumen) y texto pequeño, como en Figma */}
+            {order.needsInvoice && (
+                <p className={styles.invoice}>
+                    Pediste factura: te la enviaremos por correo.
+                </p>
+            )}
+
             <div className={styles.actions}>
                 {/* A la home (informe de decisiones, pantalla 27) */}
                 <Button href="/" fullWidth>Seguir comprando</Button>

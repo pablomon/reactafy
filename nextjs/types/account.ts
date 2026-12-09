@@ -79,6 +79,7 @@ export type OrderDetail = Omit<OrderSummary, "itemCount"> & {
     email?: string;
     bankTransfer?: BankTransferAccount[] | null;   // solo si paga por transferencia
     isNewCustomer?: boolean;                       // cuenta creada en este checkout
+    needsInvoice?: boolean;                        // marcó "Necesito factura"
     shippingAddress: string[];
     items: OrderDetailItem[];
 };
