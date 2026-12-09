@@ -126,7 +126,7 @@
     }
 }
 
-/* Mensaje final ("te hemos enviado un enlace") */
+/* Mensaje final ("te enviamos un link") */
 .done {
     composes: texto from "@/components/ui/typography.module.css";
     margin: 0 0 var(--spacing-md);
