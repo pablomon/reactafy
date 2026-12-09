@@ -103,9 +103,11 @@
     outline-offset: -2px;
 }
 
-/* El activo: oscuro, bold y subrayado en azul de acento */
+/* El activo: bold, texto y subrayado en azul de acento (Pablo,
+   2026-12-09: antes el texto era oscuro). Va después de :hover para
+   ganarle con la misma especificidad: el activo no cambia al pasar. */
 .link[aria-current="page"] {
     border-bottom-color: var(--color-accent);
-    color: var(--color-text);
+    color: var(--color-accent);
     font-weight: 700;
 }

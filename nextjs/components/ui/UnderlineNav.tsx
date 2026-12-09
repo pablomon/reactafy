@@ -25,7 +25,7 @@ type UnderlineNavProps = {
 };
 
 // Menú de texto con subrayado (Pablo, 2026-12-09): texto 16 gris, el
-// activo en bold oscuro con subrayado azul, sobre una línea fina.
+// activo en bold azul con subrayado azul, sobre una línea fina.
 // Lo usan la zona de usuario (AccountNav) y la fila de departamentos de
 // la cabecera (HeaderSubnav). Como una clase base en C#: el aspecto y
 // el comportamiento se definen aquí una vez; cada sitio solo pone su
