@@ -13,7 +13,7 @@ export default function MiniCard(props: ProductCardProps) {
     const {
         name, format, href, imageUrl, badges, price, showFrom, previousPrice,
         unitPrice, notice, note, soldOut = false,
-        quantity, onQuantityChange, addLabel = "+ Añadir", addQuantity = 1,
+        quantity, onQuantityChange, addLabel = "Añadir", addQuantity = 1,
     } = props;
     // ↑ "Destructuring": saca cada prop a su propia variable. El "= valor"
     // es el valor por defecto si la prop no llega, como un parámetro

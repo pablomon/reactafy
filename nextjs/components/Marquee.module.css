@@ -10,7 +10,7 @@
     padding: 0;
     overflow: hidden;
     border: 0;
-    background: var(--color-main);
+    background: var(--color-main-soft);
     color: var(--color-on-accent);
     font-family: inherit;
     white-space: nowrap;
@@ -33,7 +33,23 @@
 }
 
 .block {
-    padding-right: var(--spacing-xs);
+    display: flex;
+    align-items: center;
+}
+
+/* Cada trozo: icono + texto + "·" */
+.part {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.icon {
+    flex: none;
+}
+
+.dot {
+    margin: 0 var(--spacing-md);
 }
 
 @keyframes marquee {

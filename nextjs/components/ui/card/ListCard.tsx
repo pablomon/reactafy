@@ -16,7 +16,7 @@ export default function ListCard(props: ProductCardProps) {
     const {
         name, format, href, imageUrl, badges, kicker, price, showFrom,
         previousPrice, unitPrice, notice, note, soldOut = false,
-        quantity, onQuantityChange, addLabel = "+ Añadir", addQuantity = 1,
+        quantity, onQuantityChange, addLabel = "Añadir", addQuantity = 1,
         eagerImage = false,
     } = props;
 

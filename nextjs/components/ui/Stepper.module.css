@@ -21,7 +21,7 @@
 
 /* Con relleno azul suave (carrito: va sobre blanco y sin línea) */
 .filled {
-    background: var(--color-surface);
+    background: var(--color-surface-soft);
 }
 
 /* Pastilla (carrito). Alto mínimo de 44 px: la zona táctil. */

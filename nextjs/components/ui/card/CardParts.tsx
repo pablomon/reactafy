@@ -8,6 +8,7 @@ import Button from "@/components/ui/Button";
 import Stepper from "@/components/ui/Stepper";
 import type { CardBadge } from "./types";
 import styles from "./Card.module.css";
+import CartIcon from "../CartIcon";
 
 // ---------- Imagen con badges ----------
 
@@ -200,6 +201,9 @@ export function CardPurchase({
             // "+ Añadir" solo no dice qué se añade: el nombre accesible lo completa
             ariaLabel={`Añadir ${name} al carrito`}
         >
+            {/* Carrito delante del texto, como la maqueta de Pablo
+                (2026-12-09); antes era "+ Añadir" */}
+            <CartIcon size={size === "small" ? 16 : 20} />
             {addLabel}
         </Button>
     );

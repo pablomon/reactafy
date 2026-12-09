@@ -27,9 +27,8 @@
 
 /* Pastilla gris suave sin borde. 36 px de alto, como la captura: por
    debajo de los 44 de la especificación, pero por encima del mínimo de
-   WCAG 2.5.8 (24 px) y con 8 px entre chips.
-   color-mix: el azul oscuro principal al 8 % sobre blanco, un gris
-   azulado sin crear otra variable de color. */
+   WCAG 2.5.8 (24 px) y con 8 px entre chips. Gris azulado de la
+   maqueta (--color-chip). */
 .chip {
     display: inline-flex;
     align-items: center;
@@ -37,7 +36,7 @@
     min-height: 36px;
     padding: 0 var(--spacing-lg);
     border-radius: var(--radius-pill);
-    background: color-mix(in srgb, var(--color-main) 8%, white);
+    background: var(--color-chip);
     color: var(--color-text);
     font-size: var(--text-sm);
     font-weight: 500;
@@ -46,7 +45,8 @@
 }
 
 .chip:hover {
-    background: color-mix(in srgb, var(--color-main) 14%, white);
+    /* color-mix: el gris del chip con un 6 % del marino, algo más oscuro */
+    background: color-mix(in srgb, var(--color-main) 6%, var(--color-chip));
 }
 
 /* outline-offset negativo: la fila tiene overflow y un contorno por
@@ -65,7 +65,7 @@
 /* El activo: relleno oscuro y texto blanco en bold; el número, blanco
    atenuado (opacity sobre el color heredado) */
 .chip[aria-current="page"] {
-    background: var(--color-main);
+    background: var(--color-main-soft);
     color: var(--color-on-accent);
     font-weight: 700;
 }

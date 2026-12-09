@@ -2,14 +2,17 @@
 :root {
   /* Colors */
   --color-main: #000d39;
-  --color-accent: #208bee;
+  --color-accent: #0076de;      /* maqueta de Pablo 2026-12-09 (antes #208bee): 4,5:1 sobre blanco */
   --color-background: #ffffff;
   --color-surface: #ebf3ff;
+  --color-surface-soft: #f4f9fd; /* stepper relleno sobre blanco (maqueta) */
+  --color-main-soft: #012358;   /* marino algo más claro: marquesina y chip activo (maqueta) */
+  --color-chip: #e4eaf4;        /* chips de tipo sin seleccionar (maqueta) */
   --color-text: #000d39;
-  --color-muted: #666666;
+  --color-muted: #4b5263;       /* gris azulado de la maqueta (antes #666666) */
   --color-on-accent: #ffffff;   /* texto/sobre-acento: texto sobre fondo azul */
   --color-border: #c9d2e3;      /* borde: tarjetas, campos, stepper */
-  --color-page-soft: #f5f8fd;   /* fondo de página muy suave tras tarjetas blancas (listado de la tienda) */
+  --color-page-soft: #f8f9fc;   /* fondo de página muy suave tras tarjetas blancas (listado de la tienda) */
 
   /* Typography */
   --font-main: -apple-system, system-ui, "Segoe UI", Roboto,

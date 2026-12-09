@@ -145,7 +145,7 @@ function BuyControl({ productId, title, image, price }: BuyControlProps) {
         <CardPurchase
             quantity={quantity}
             onQuantityChange={changeQuantity}
-            addLabel="+ Añadir"
+            addLabel="Añadir"
             addQuantity={1}
             soldOut={false}
             name={title}

@@ -10,7 +10,7 @@ import { formatPrice } from "@/utils/formatPrice";
 import HeaderAccount from "./HeaderAccount";
 import HeaderCart from "./HeaderCart";
 import HeaderSubnav from "./HeaderSubnav";
-import Marquee from "./Marquee";
+import Marquee, { type MarqueePart } from "./Marquee";
 import MobileMenu, { type MenuDepartment } from "./MobileMenu";
 
 // Departamentos (Bebidas, Alimentos…) = categorías raíz de Woo, cada una
@@ -50,16 +50,19 @@ export default async function Header() {
 
     const departments = buildDepartments(categories);
 
-    const marqueeText =
-        `CDMX y Zona Metropolitana con envío sin costo · ` +
-        `Pedido mínimo ${formatPrice(store.minOrder)} · ` +
-        `WhatsApp ${store.whatsapp}`;
+    // Texto e iconos de la maqueta de Pablo (2026-12-09). Antes:
+    // "CDMX y Zona Metropolitana con envío sin costo · …"
+    const marqueeParts: MarqueePart[] = [
+        { icon: "truck", text: "Envío en CDMX" },
+        { icon: null, text: `Pedido mínimo ${formatPrice(store.minOrder)}` },
+        { icon: "whatsapp", text: `WhatsApp ${store.whatsapp}` },
+    ];
 
     return (
         <>
             {/* Marquesina + barra: fijas arriba siempre (position: sticky) */}
             <header className={styles.header}>
-                <Marquee text={marqueeText} />
+                <Marquee parts={marqueeParts} />
 
                 <div className={styles.bar}>
                     <MobileMenu departments={departments} brands={brands} store={store} />
