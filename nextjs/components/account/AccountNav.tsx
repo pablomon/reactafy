@@ -5,14 +5,12 @@ import { usePathname } from "next/navigation";
 import UnderlineNav from "@/components/ui/UnderlineNav";
 import styles from "@/app/zona-de-usuario/account.module.css";
 
-// Secciones de la zona de usuario. En la barra, la versión corta; el
-// título de cada página dice el nombre completo de la spec (pantalla
-// 26): "Dirección de entrega", "Datos de facturación"…
+// Secciones de la zona de usuario (Pablo, 2026-12-09): tres, con
+// entrega y facturación juntas en Direcciones.
 const SECTIONS = [
     { href: "/zona-de-usuario/pedidos/", label: "Pedidos" },
-    { href: "/zona-de-usuario/entrega/", label: "Entrega" },
-    { href: "/zona-de-usuario/facturacion/", label: "Facturación" },
-    { href: "/zona-de-usuario/cuenta/", label: "Contacto" },
+    { href: "/zona-de-usuario/direcciones/", label: "Direcciones" },
+    { href: "/zona-de-usuario/cuenta/", label: "Cuenta" },
 ];
 
 // Menú de la cuenta: el aspecto y el comportamiento (subrayado,

@@ -63,6 +63,9 @@
     composes: whiteBox from "@/components/ui/surface.module.css";
     margin-top: var(--spacing-lg);
     padding: var(--spacing-lg);
+    /* Al llegar por #entrega o #facturacion, que la cabecera fija no
+       tape el título de la caja */
+    scroll-margin-top: 140px;
 }
 
 /* Título de una caja: 16 bold */
