@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import AccountNav from "@/components/account/AccountNav";
+import LogoutButton from "@/components/account/LogoutButton";
 import { getMe } from "@/services/accountService";
 import styles from "./account.module.css";
 import { loginUrl } from "@/services/loginRedirect";
@@ -27,16 +28,13 @@ export default async function AccountLayout({ children }: { children: React.Reac
     return (
         <main className={styles.page}>
             <div className={styles.container}>
-                <aside className={styles.sidebar}>
-                    <p className={styles.hello}>
-                        Hola, <strong>{me.data.name}</strong>
-                    </p>
-                    <p className={styles.email}>{me.data.email}</p>
-
-                    <AccountNav />
-                </aside>
+                <AccountNav />
 
                 <div className={styles.content}>{children}</div>
+
+                <div className={styles.logoutRow}>
+                    <LogoutButton />
+                </div>
             </div>
         </main>
     );

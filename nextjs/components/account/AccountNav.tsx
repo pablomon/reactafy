@@ -2,43 +2,44 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useContext, useState } from "react";
+import { useEffect, useRef } from "react";
 
-import { AuthContext } from "@/app/context/AuthContext";
 import styles from "@/app/zona-de-usuario/account.module.css";
 
-// Secciones de la zona de usuario
+// Secciones de la zona de usuario. En la barra, la versión corta; el
+// título de cada página dice el nombre completo de la spec (pantalla
+// 26): "Dirección de entrega", "Datos de facturación"…
 const SECTIONS = [
     { href: "/zona-de-usuario/pedidos/", label: "Pedidos" },
     { href: "/zona-de-usuario/entrega/", label: "Entrega" },
     { href: "/zona-de-usuario/facturacion/", label: "Facturación" },
-    { href: "/zona-de-usuario/cuenta/", label: "Cuenta" },
+    { href: "/zona-de-usuario/cuenta/", label: "Contacto" },
 ];
 
-// Menú de la zona de usuario. Es componente de cliente solo por dos
-// cosas: saber qué sección está activa (usePathname) y cerrar sesión.
+// Menú de texto con subrayado (Pablo, 2026-12-09). Componente de
+// cliente porque necesita la URL actual (usePathname) para marcar la
+// sección activa y llevarla a la vista.
+//
+// Accesibilidad: <nav> + aria-current="page", y NO role="tablist". Un
+// tablist anuncia pestañas de un mismo panel que se manejan con las
+// flechas; aquí cada sección es una página con su propia URL. (En C#
+// sería como elegir un menú y no un TabControl.)
 export default function AccountNav() {
     const pathname = usePathname();
-    const { logout } = useContext(AuthContext);
-    const [loggingOut, setLoggingOut] = useState(false);
 
-    async function handleLogout() {
-        setLoggingOut(true);
+    // useRef: una referencia al <a> activo que sobrevive a los renders
+    // sin provocarlos (como un campo privado de la clase en C#)
+    const activeRef = useRef<HTMLAnchorElement>(null);
 
-        try {
-            await logout();
-            // Recarga completa: no queda nada de la sesión en el navegador
-            // (caché de páginas, usuario, carrito). Más lento que navegar,
-            // pero cerrar sesión es raro y así es imposible ver datos viejos
-            // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- recarga completa a propósito
-            window.location.assign("/");
-        } catch {
-            setLoggingOut(false);
-        }
-    }
+    // Si la sección activa no cabe en la pantalla (móvil), la barra se
+    // desliza sola hasta mostrarla. "nearest": solo se mueve si hace
+    // falta, y nunca en vertical.
+    useEffect(() => {
+        activeRef.current?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    }, [pathname]);
 
     return (
-        <nav aria-label="Mi cuenta">
+        <nav className={styles.nav} aria-label="Mi cuenta">
             <ul className={styles.navList}>
                 {SECTIONS.map((section) => {
                     const active = pathname.startsWith(section.href);
@@ -46,8 +47,11 @@ export default function AccountNav() {
                     return (
                         <li key={section.href}>
                             <Link
+                                ref={active ? activeRef : undefined}
                                 href={section.href}
                                 className={styles.navLink}
+                                // Copia del texto para el truco del ancho en bold (CSS)
+                                data-label={section.label}
                                 aria-current={active ? "page" : undefined}
                             >
                                 {section.label}
@@ -56,15 +60,6 @@ export default function AccountNav() {
                     );
                 })}
             </ul>
-
-            <button
-                type="button"
-                className={styles.logout}
-                onClick={handleLogout}
-                disabled={loggingOut}
-            >
-                {loggingOut ? "Cerrando sesión…" : "Cerrar sesión"}
-            </button>
         </nav>
     );
 }

@@ -6,7 +6,7 @@ import { getMe } from "@/services/accountService";
 import { loginUrl } from "@/services/loginRedirect";
 import styles from "../account.module.css";
 
-// Datos de la cuenta: nombre, email y contraseña.
+// Datos de contacto (spec, pantalla 26): nombre, email y contraseña.
 // (El layout ya pide /me para el menú; Next memoiza fetch idénticos
 // solo si se pueden cachear, y este no se cachea: son dos peticiones.)
 export default async function AccountDetailsPage() {
@@ -18,7 +18,7 @@ export default async function AccountDetailsPage() {
 
     return (
         <>
-            <h1 className={styles.title}>Cuenta</h1>
+            <h1 className={styles.title}>Datos de contacto</h1>
 
             <AccountDetailsForm user={me.data} />
             <PasswordForm />

@@ -18,18 +18,18 @@ export default async function DeliveryPage() {
 
     return (
         <>
-            <h1 className={styles.title}>Entrega</h1>
+            <h1 className={styles.title}>Dirección de entrega</h1>
 
             {shipping ? (
                 <>
-                    <p className={styles.muted}>
+                    <p className={styles.intro}>
                         Dónde te llevamos los pedidos. Puedes cambiarla también al pagar.
                     </p>
                     <AddressForm type="shipping" block={shipping} />
                 </>
             ) : (
                 // La tienda envía siempre a la dirección de facturación
-                <p className={styles.muted}>
+                <p className={styles.intro}>
                     Los pedidos se entregan en la dirección de tus datos de facturación.
                 </p>
             )}

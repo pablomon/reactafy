@@ -18,8 +18,8 @@ export default async function BillingPage() {
 
     return (
         <>
-            <h1 className={styles.title}>Facturación</h1>
-            <p className={styles.muted}>
+            <h1 className={styles.title}>Datos de facturación</h1>
+            <p className={styles.intro}>
                 Se usan para tus pedidos y facturas. Puedes cambiarlos también al pagar.
             </p>
 

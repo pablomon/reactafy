@@ -46,7 +46,8 @@ export default function FormField({ label, name, error, help, half, ...input }: 
 
             {error && (
                 <p id={errorId} className={form.fieldError}>
-                    {error}
+                    {/* ⚠ como en ui/TextField (login) */}
+                    ⚠ {error}
                 </p>
             )}
         </div>

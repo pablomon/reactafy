@@ -10,8 +10,19 @@ type FormStatusProps = {
 export default function FormStatus({ state, savedText = "Guardado" }: FormStatusProps) {
     return (
         <p role="status" className={form.formMessage} data-status={state.status}>
-            {state.status === "saved" && savedText}
-            {state.status === "error" && state.message}
+            {/* Los iconos van ocultos al lector de pantalla: el texto ya lo dice */}
+            {state.status === "saved" && (
+                <>
+                    <span aria-hidden="true">✓ </span>
+                    {savedText}
+                </>
+            )}
+            {state.status === "error" && (
+                <>
+                    <span aria-hidden="true">⚠ </span>
+                    {state.message}
+                </>
+            )}
         </p>
     );
 }

@@ -1,7 +1,6 @@
 "use client";
 
 import { useActionState, useId } from "react";
-import { useFormStatus } from "react-dom";
 
 import {
     saveAddress,
@@ -9,6 +8,8 @@ import {
 } from "@/app/zona-de-usuario/actions";
 import styles from "@/app/zona-de-usuario/account.module.css";
 import form from "@/components/forms/Form.module.css";
+import FormStatus from "@/components/forms/FormStatus";
+import SubmitButton from "@/components/forms/SubmitButton";
 import type { AddressBlock, AddressField, AddressType } from "@/types/account";
 
 type AddressFormProps = {
@@ -44,17 +45,9 @@ export default function AddressForm({ type, block }: AddressFormProps) {
                 ))}
 
                 <div className={form.formFooter}>
-                    <SubmitButton />
+                    <SubmitButton pendingText="Guardando…">Guardar</SubmitButton>
 
-                    {/* role="status": los lectores de pantalla lo anuncian */}
-                    <p
-                        role="status"
-                        className={form.formMessage}
-                        data-status={state.status}
-                    >
-                        {state.status === "saved" && "Guardado"}
-                        {state.status === "error" && state.message}
-                    </p>
+                    <FormStatus state={state} />
                 </div>
             </form>
         </section>
@@ -116,21 +109,10 @@ function Field({ field, value, error }: { field: AddressField; value: string; er
 
             {error && (
                 <p id={errorId} className={form.fieldError}>
-                    {error}
+                    {/* ⚠ como en ui/TextField (login) */}
+                    ⚠ {error}
                 </p>
             )}
         </div>
-    );
-}
-
-// useFormStatus solo funciona DENTRO del <form>: por eso el botón es
-// su propio componente. `pending` es true mientras la acción se ejecuta.
-function SubmitButton() {
-    const { pending } = useFormStatus();
-
-    return (
-        <button type="submit" className={form.submit} disabled={pending}>
-            {pending ? "Guardando…" : "Guardar"}
-        </button>
     );
 }
