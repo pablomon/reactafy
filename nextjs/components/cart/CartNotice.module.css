@@ -1,9 +1,13 @@
 .region {
+    /* Distancia del aviso al borde de abajo. La usa también la animación:
+       para salir de la pantalla tiene que bajar su propio alto (100 %)
+       más este hueco. */
+    --notice-gap: calc(var(--spacing-xl) + var(--bottom-bar-height, 0px) + env(safe-area-inset-bottom));
     position: fixed;
     left: 50%;
     /* Encima de la barra fija de la ficha si la hay (0 si no: ver
        globals.css). El segundo valor de var() es el de reserva. */
-    bottom: calc(var(--spacing-xl) + var(--bottom-bar-height, 0px) + env(safe-area-inset-bottom));
+    bottom: var(--notice-gap);
     z-index: 1000;
     transform: translateX(-50%);
     width: min(calc(100% - 2 * var(--spacing-lg)), 420px);
@@ -22,6 +26,43 @@
     line-height: var(--line-height-sm);
     box-shadow: 0 8px 24px rgb(0 13 57 / 0.25);
     pointer-events: auto;
+    /* Animación. Solo transform y opacity: el navegador los mueve en la
+       GPU sin recalcular la página (va fluido en móviles flojos).
+       Entrada: 250 ms, ease-out (frena al llegar a su sitio). */
+    --notice-hidden-offset: calc(100% + var(--notice-gap));
+    transition:
+        transform 250ms cubic-bezier(0.2, 0, 0, 1),
+        opacity 250ms ease-out;
+}
+
+/* Primer fotograma al montarse: fuera de la pantalla y transparente.
+   @starting-style evita JavaScript para la entrada; un navegador que no
+   lo conozca simplemente lo muestra sin animar. */
+@starting-style {
+    .notice {
+        transform: translateY(var(--notice-hidden-offset));
+        opacity: 0;
+    }
+}
+
+/* Salida: vuelve abajo. Más corta (200 ms) y ease-in (acelera al irse):
+   lo que se va molesta menos que lo que llega. Al terminar, CartNotice
+   lo desmonta (onTransitionEnd). */
+.closing {
+    transform: translateY(var(--notice-hidden-offset));
+    opacity: 0;
+    transition-duration: 200ms;
+    transition-timing-function: ease-in;
+}
+
+/* "Reducir movimiento" (iOS/Android): sin desplazamiento, solo fundido.
+   El movimiento puede marear (WCAG 2.3.3). La opacidad sigue animándose
+   para que siga llegando el transitionend que desmonta el aviso. */
+@media (prefers-reduced-motion: reduce) {
+    .notice {
+        --notice-hidden-offset: 0px;
+        transition-duration: 150ms;
+    }
 }
 
 .text {
