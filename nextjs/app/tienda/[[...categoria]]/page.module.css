@@ -1,9 +1,21 @@
 .main {
     /* Margen lateral; la barra de Filtros lo usa para llegar al borde */
     --shop-gutter: var(--spacing-md);
+    /* Fondo de la página; la barra de Filtros pegada lo copia para no
+       verse como una franja blanca */
+    --page-background: var(--color-page-soft);
     max-width: var(--container-main);
     margin: 0 auto;
     padding: var(--spacing-xl) var(--shop-gutter) 60px;
+}
+
+/* Fondo muy suave detrás de las tarjetas blancas (Pablo, 2026-12-09).
+   Se pinta en <body> y no en <main>, que tiene ancho máximo: así llega
+   a los bordes en escritorio. :has() aplica la regla solo si la página
+   contiene este <main>, es decir, solo en la tienda. La cabecera, la
+   subnav y el pie tienen su propio fondo y no cambian. */
+:global(body):has(.main) {
+    background: var(--color-page-soft);
 }
 
 .title {

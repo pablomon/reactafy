@@ -9,6 +9,7 @@
   --color-muted: #666666;
   --color-on-accent: #ffffff;   /* texto/sobre-acento: texto sobre fondo azul */
   --color-border: #c9d2e3;      /* borde: tarjetas, campos, stepper */
+  --color-page-soft: #f5f8fd;   /* fondo de página muy suave tras tarjetas blancas (listado de la tienda) */
 
   /* Typography */
   --font-main: -apple-system, system-ui, "Segoe UI", Roboto,
