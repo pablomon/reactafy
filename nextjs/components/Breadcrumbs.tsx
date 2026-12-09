@@ -22,6 +22,12 @@ type BreadcrumbsProps = {
     // Con `backHref` (adónde va "Volver" si no hay página anterior
     // nuestra), la ruta se ve siempre, aunque tenga un solo nivel.
     backHref?: string;
+
+    // Solo la tienda: con un solo nivel (Bebidas) deja una línea vacía
+    // del mismo alto que la ruta. Así, al pasar de Bebidas a Agua
+    // natural (donde la ruta sí se ve) el título y los chips no saltan
+    // (Pablo, 2026-12-09: sin layout shift).
+    reserveSpace?: boolean;
 };
 
 // Migas de pan visibles + su JSON-LD (BreadcrumbList) para Google.
@@ -30,7 +36,7 @@ type BreadcrumbsProps = {
 // Regla del diseño nuevo: la ruta solo se ve con dos niveles o más
 // ("Bebidas › Agua natural"). En una página de primer nivel no se ve,
 // pero el JSON-LD se sigue enviando: a Google sí le sirve.
-export default function Breadcrumbs({ items, backHref }: BreadcrumbsProps) {
+export default function Breadcrumbs({ items, backHref, reserveSpace = false }: BreadcrumbsProps) {
     const jsonLd = {
         "@context": "https://schema.org",
         "@type": "BreadcrumbList",
@@ -72,7 +78,21 @@ export default function Breadcrumbs({ items, backHref }: BreadcrumbsProps) {
     }
 
     if (items.length < 2) {
-        return jsonLdScript;
+        if (!reserveSpace) {
+            return jsonLdScript;
+        }
+
+        // Hueco con un espacio de no separación (\u00a0): ocupa
+        // exactamente una línea con la misma tipografía que la ruta.
+        // aria-hidden: para el lector de pantalla no hay nada.
+        return (
+            <>
+                {jsonLdScript}
+                <div className={styles.placeholder} aria-hidden="true">
+                    {"\u00a0"}
+                </div>
+            </>
+        );
     }
 
     return (

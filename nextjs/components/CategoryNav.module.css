@@ -1,7 +1,76 @@
+/* ============ Chips de tipo de la tienda (CategoryNav) ============
+   Captura de Pablo (2026-12-09). */
+
 /* La fila llega a los bordes de la pantalla (margen negativo del hueco
-   lateral del <main> de la tienda) y mete ese mismo aire dentro, como
-   los departamentos de la cabecera. El aspecto es el de ui/UnderlineNav. */
-.wrapper {
-    --underline-nav-inset: var(--shop-gutter, 0px);
+   lateral del <main>) y deja ese mismo aire dentro */
+.chips {
     margin: 0 calc(var(--shop-gutter, 0px) * -1) var(--spacing-xl);
+}
+
+/* Una fila; en móvil se desliza en horizontal en vez de saltar de línea.
+   position: relative para que offsetLeft de cada chip se mida desde
+   aquí (lo usa useScrollActiveIntoRow). */
+.list {
+    position: relative;
+    display: flex;
+    gap: var(--spacing-sm);
+    margin: 0;
+    padding: 0 var(--shop-gutter, 0px);
+    list-style: none;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.list::-webkit-scrollbar {
+    display: none;
+}
+
+/* Pastilla gris suave sin borde. 36 px de alto, como la captura: por
+   debajo de los 44 de la especificación, pero por encima del mínimo de
+   WCAG 2.5.8 (24 px) y con 8 px entre chips.
+   color-mix: el azul oscuro principal al 8 % sobre blanco, un gris
+   azulado sin crear otra variable de color. */
+.chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    min-height: 36px;
+    padding: 0 var(--spacing-lg);
+    border-radius: var(--radius-pill);
+    background: color-mix(in srgb, var(--color-main) 8%, white);
+    color: var(--color-text);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    white-space: nowrap;
+    text-decoration: none;
+}
+
+.chip:hover {
+    background: color-mix(in srgb, var(--color-main) 14%, white);
+}
+
+/* outline-offset negativo: la fila tiene overflow y un contorno por
+   fuera quedaría recortado */
+.chip:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: -2px;
+}
+
+/* El número, más claro que el nombre */
+.count {
+    color: var(--color-muted);
+    font-weight: 400;
+}
+
+/* El activo: relleno oscuro y texto blanco en bold; el número, blanco
+   atenuado (opacity sobre el color heredado) */
+.chip[aria-current="page"] {
+    background: var(--color-main);
+    color: var(--color-on-accent);
+    font-weight: 700;
+}
+
+.chip[aria-current="page"] .count {
+    color: inherit;
+    opacity: 0.7;
 }

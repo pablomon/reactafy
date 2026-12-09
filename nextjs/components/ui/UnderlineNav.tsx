@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
+import useScrollActiveIntoRow from "@/hooks/useScrollActiveIntoRow";
 import styles from "./UnderlineNav.module.css";
 
 export type UnderlineNavItem = {
@@ -51,34 +52,11 @@ export default function UnderlineNav({ items, ariaLabel, children }: UnderlineNa
     const [hasMoreRight, setHasMoreRight] = useState(false);
 
     // href del activo (o "" si no hay): cuando cambia, hay que volver a
-    // llevarlo a la vista. Se usa como dependencia del efecto de abajo.
+    // llevarlo a la vista
     const activeHref = items.find((item) => item.active)?.href ?? "";
 
-    // Si el activo no cabe (móvil), la fila se desliza sola hasta
-    // mostrarlo.
-    //
-    // Se mueve SOLO la fila (scrollLeft) y no se usa scrollIntoView: este
-    // también puede desplazar la página en vertical si el elemento no
-    // está a la vista, y en la cabecera la franja se esconde al bajar.
-    useEffect(() => {
-        const list = listRef.current;
-        const active = activeRef.current;
-        if (list === null || active === null) {
-            return;
-        }
-
-        // offsetLeft se mide desde la lista (es position: relative).
-        // El margen deja ver un poco del vecino: así se entiende que hay más.
-        const margin = 32;
-        const start = active.offsetLeft - margin;
-        const end = active.offsetLeft + active.offsetWidth + margin;
-
-        if (start < list.scrollLeft) {
-            list.scrollLeft = start;
-        } else if (end > list.scrollLeft + list.clientWidth) {
-            list.scrollLeft = end - list.clientWidth;
-        }
-    }, [activeHref]);
+    // Si el activo no cabe (móvil), la fila se desliza sola hasta él
+    useScrollActiveIntoRow(listRef, activeRef, activeHref);
 
     // Recalcula el difuminado al deslizar la fila y al cambiar su ancho
     // (girar el móvil, redimensionar la ventana)

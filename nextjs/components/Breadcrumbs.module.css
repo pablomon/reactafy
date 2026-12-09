@@ -6,6 +6,13 @@
     margin-bottom: var(--spacing-md);
 }
 
+/* Hueco del mismo alto que la ruta (reserveSpace): misma tipografía
+   y mismo margen, sin contenido visible */
+.placeholder {
+    composes: pequeno from "./ui/typography.module.css";
+    margin-bottom: var(--spacing-md);
+}
+
 .list {
     display: flex;
     flex-wrap: wrap;

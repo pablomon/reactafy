@@ -121,6 +121,9 @@ export default async function TiendaPage(props: TiendaPageProps) {
                             href: categoryPath(path.slice(0, i + 1)),
                         })),
                     ]}
+                    // En Bebidas (un nivel) la ruta no se ve: se guarda su
+                    // hueco para que nada salte al entrar en Agua natural
+                    reserveSpace
                 />
             )}
 
