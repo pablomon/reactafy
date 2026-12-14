@@ -52,9 +52,30 @@
     color: var(--color-muted);
 }
 
-/* "+ Añadir" o Stepper: 160 px de ancho (especificación) */
+/* "Añadir al carrito" o Stepper. 160 px en la especificación; 200 para
+   que quepa "Añadir al carrito" con el icono en una línea (2026-12-14). */
 .purchase {
-    flex: 0 0 160px;
+    flex: 0 0 200px;
+}
+
+/* "En tu carrito: 2 cajas · $262", encima de precio y Stepper, a todo el
+   ancho. Sin producto en el carrito el <p> sigue ahí (es la región
+   aria-live) pero vacío y sin alto. */
+.inCart {
+    composes: texto from "@/components/ui/typography.module.css";
+    max-width: var(--container-main);
+    margin: 0 auto;
+    padding: var(--spacing-sm) var(--spacing-lg) 0;
+    color: var(--color-text);
+}
+
+.inCart:empty {
+    padding: 0;
+}
+
+.inCartAmount {
+    composes: pendingValue from "@/components/ui/pending.module.css";
+    font-weight: 700;
 }
 
 @media print {
@@ -86,5 +107,15 @@
 
     .purchase {
         flex-basis: 280px;
+    }
+
+    .inCart {
+        max-width: none;
+        margin: 0 0 var(--spacing-sm);
+        padding: 0;
+    }
+
+    .inCart:empty {
+        margin: 0;
     }
 }

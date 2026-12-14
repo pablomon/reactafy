@@ -48,6 +48,109 @@
     border-radius: 50%;
 }
 
+/* ---------- Etiqueta del teléfono (solo con ratón) ----------
+   A la izquierda del botón: número y "Copiar". Sale al pasar el ratón
+   (:hover) o al llegar con Tab (:focus-within: el propio bloque o algo
+   de dentro tiene el foco). Esc la oculta (data-dismissed, ver el .tsx). */
+.phoneWrap {
+    position: relative;
+}
+
+.phoneCard {
+    display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .phoneCard {
+        position: absolute;
+        top: 50%;
+        right: calc(100% + var(--spacing-sm));
+        display: flex;
+        align-items: center;
+        gap: var(--spacing-md);
+        padding: var(--spacing-sm) var(--spacing-sm) var(--spacing-sm) var(--spacing-lg);
+        border-radius: var(--radius-pill);
+        background: var(--color-background);
+        box-shadow: 0 4px 16px rgb(0 13 57 / 0.16);
+        white-space: nowrap;
+        /* Oculta pero en el HTML: visibility (y no display: none) para que
+           la transición funcione. Mientras está oculta tampoco recibe
+           el foco ni los clics. */
+        visibility: hidden;
+        opacity: 0;
+        transform: translate(8px, -50%);
+        transition: opacity 0.15s ease, transform 0.15s ease, visibility 0.15s;
+    }
+
+    /* Puente invisible entre el botón y la etiqueta: sin él, al mover el
+       ratón del botón a "Copiar" se cruza el hueco de 8 px, se pierde
+       el :hover y la etiqueta se cierra a mitad de camino. */
+    .phoneCard::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 100%;
+        width: var(--spacing-sm);
+    }
+
+    .phoneWrap:hover .phoneCard,
+    .phoneWrap:focus-within .phoneCard {
+        visibility: visible;
+        opacity: 1;
+        transform: translate(0, -50%);
+    }
+
+    .phoneWrap[data-dismissed="true"] .phoneCard {
+        visibility: hidden;
+        opacity: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .phoneCard {
+        transition: none;
+    }
+}
+
+.phoneNumber {
+    color: var(--color-text);
+    font-size: var(--text-base);
+    font-weight: 700;
+}
+
+.copyButton {
+    min-height: 36px;
+    padding: 0 var(--spacing-md);
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: var(--color-surface-soft);
+    color: var(--color-accent);
+    font-family: inherit;
+    font-size: var(--text-sm);
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.copyButton:hover {
+    background: color-mix(in srgb, var(--color-accent) 12%, var(--color-background));
+}
+
+.copyButton:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+}
+
+/* Texto solo para lectores de pantalla */
+.visuallyHidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
 @media print {
     .floating {
         display: none;

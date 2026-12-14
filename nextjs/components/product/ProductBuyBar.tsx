@@ -1,6 +1,8 @@
 "use client";
 
-import { Suspense, use } from "react";
+import { Suspense, use, useContext } from "react";
+
+import { CartContext } from "@/app/context/CartContext";
 
 import Button from "@/components/ui/Button";
 import { CardPurchase } from "@/components/ui/card/CardParts";
@@ -8,6 +10,7 @@ import { useSafePrices } from "@/components/PricedCartCard";
 import SkeletonText from "@/components/skeletons/SkeletonText";
 import { useCartLine, useCartQuantity } from "@/hooks/useCartLine";
 import type { ProductPrice } from "@/types/productPrice";
+import { cartLineTotal } from "@/utils/cartLineTotal";
 import { formatPrice } from "@/utils/formatPrice";
 import { tierForQuantity, unitPrice } from "@/utils/productCardData";
 import styles from "./ProductBuyBar.module.css";
@@ -45,6 +48,8 @@ export default function ProductBuyBar(props: ProductBuyBarProps) {
         // "Comprar" desde su lista de regiones.
         // data-bottom-bar: avisa a globals.css para dejar hueco abajo.
         <aside className={styles.bar} aria-label="Comprar" data-bottom-bar="">
+            <InCartSummary productId={props.productId} />
+
             <div className={styles.inner}>
                 <Suspense fallback={<BarPriceSkeleton />}>
                     <BarPrice {...props} pricesPromise={safePrices} />
@@ -114,6 +119,39 @@ function BarPriceSkeleton() {
     );
 }
 
+// ---------- "En tu carrito: 2 cajas · $262" ----------
+
+// Segundo estado de la barra (Pablo, 2026-12-14): antes de añadir, el
+// botón "Añadir al carrito"; después, esta línea y el Stepper. Así se ve
+// que el producto ya está en el carrito y cuánto suma, sin abrirlo.
+//
+// El importe es el de Woo (con el tramo de ADP), igual que la línea del
+// carrito: mientras Woo recalcula se queda el anterior con el brillo de
+// "pendiente" en vez de enseñar una cuenta propia que luego cambie.
+function InCartSummary({ productId }: { productId: number }) {
+    const { cart, isSyncing } = useContext(CartContext);
+
+    // La línea pagada, no la del regalo de una promo (ver useCartLine)
+    const line = cart?.items.find((item) => item.id === productId && !item.isGift);
+
+    return (
+        // aria-live en un contenedor que SIEMPRE existe: si el contenedor
+        // apareciera a la vez que el texto, el lector de pantalla no lo
+        // leería (solo anuncia cambios dentro de una región ya pintada).
+        <p className={styles.inCart} aria-live="polite" aria-atomic="true">
+            {line && (
+                <>
+                    En tu carrito: {line.quantity} {line.quantity === 1 ? "caja" : "cajas"}
+                    {" · "}
+                    <span className={styles.inCartAmount} data-pending={isSyncing}>
+                        {formatPrice(cartLineTotal(line))}
+                    </span>
+                </>
+            )}
+        </p>
+    );
+}
+
 // ---------- "+ Añadir" / Stepper ----------
 
 type BuyControlProps = {
@@ -145,7 +183,9 @@ function BuyControl({ productId, title, image, price }: BuyControlProps) {
         <CardPurchase
             quantity={quantity}
             onQuantityChange={changeQuantity}
-            addLabel="Añadir"
+            // Texto completo: en la ficha hay sitio y no hay duda de qué
+            // hace (Pablo, 2026-12-14). Las tarjetas dicen solo "Añadir".
+            addLabel="Añadir al carrito"
             addQuantity={1}
             soldOut={false}
             name={title}

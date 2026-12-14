@@ -272,3 +272,49 @@
     clip-path: inset(50%);
     white-space: nowrap;
 }
+
+/* ---- Al pasar el ratón (Pablo, 2026-12-14) ----
+   Toda la tarjeta lleva a la ficha (el ::after del link del nombre la
+   cubre); al pasar el ratón tiene que notarse: el nombre se subraya y
+   la tarjeta lista se eleva (sombra más marcada). La mini tarjeta no
+   tiene caja: se eleva la foto.
+
+   :has(.nameLink:hover) = "la tarjeta que tiene el link con el ratón
+   encima". Encima de "Añadir" o del Stepper NO se activa, porque están
+   por encima del link (z-index 2): así no parece que esos botones
+   naveguen, y no navegan.
+
+   Solo con ratón: en el móvil el :hover se queda "pegado" tras tocar. */
+@media (hover: hover) and (pointer: fine) {
+    .list,
+    .miniImage {
+        transition: box-shadow 0.15s ease, transform 0.15s ease;
+    }
+
+    .card:has(.nameLink:hover) .nameLink {
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+
+    .list:has(.nameLink:hover) {
+        box-shadow: 0 4px 16px rgb(0 13 57 / 0.12);
+        transform: translateY(-2px);
+    }
+
+    .mini:has(.nameLink:hover) .miniImage {
+        box-shadow: 0 4px 16px rgb(0 13 57 / 0.12);
+        transform: translateY(-2px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .list,
+    .miniImage {
+        transition: none;
+    }
+
+    .list:has(.nameLink:hover),
+    .mini:has(.nameLink:hover) .miniImage {
+        transform: none;
+    }
+}

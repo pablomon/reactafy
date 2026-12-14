@@ -104,9 +104,11 @@ type CardPurchaseProps = {
     addQuantity: number;
     soldOut: boolean;
     name: string;
-    // La ficha lo reutiliza con el botón grande y el número editable;
-    // las tarjetas usan los valores por defecto.
+    // La ficha lo reutiliza con el botón grande; las tarjetas usan los
+    // valores por defecto.
     size?: "small" | "large";
+    // El número se puede escribir en todas partes, también en las
+    // tarjetas (Pablo, 2026-12-14: quien pide 40 cajas no pulsa + 40 veces)
     editable?: boolean;
     bordered?: boolean;          // Stepper con línea (la ficha, fondo blanco)
     // Stepper con relleno azul suave: para tarjetas sobre fondo blanco,
@@ -122,7 +124,7 @@ export function CardPurchase({
     soldOut,
     name,
     size = "small",
-    editable = false,
+    editable = true,
     bordered = false,
     filled = false,
 }: CardPurchaseProps) {

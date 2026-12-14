@@ -10,7 +10,7 @@ import Stepper from "@/components/ui/Stepper";
 import TrashIcon from "@/components/ui/TrashIcon";
 import { useClientPrices } from "@/hooks/useClientPrices";
 import { formatPrice } from "@/utils/formatPrice";
-import { moneyToNumber, numberToMoney } from "@/utils/money";
+import { cartLineTotal } from "@/utils/cartLineTotal";
 import { cartPromoText, promoTitle } from "@/utils/cartPromoText";
 import { nextTierNotice, unitPrice } from "@/utils/productCardData";
 import { cartLineFormat, cartLineQuantity, cartLineUnitNoun } from "@/utils/productFormat";
@@ -90,20 +90,6 @@ export default function CartLines({ titleId }: CartLinesProps) {
 
         // 0 quita la línea (lo decide CartContext.setQuantity)
         setQuantity(line.key, newQuantity);
-    }
-
-    // Total de la línea TAL COMO LO CALCULA WOO (con el tramo de ADP),
-    // no precio × cantidad: Pablo prefiere esperar a Woo antes que
-    // enseñar un importe que luego cambia (2026-12-08). Al pulsar + o −
-    // la cantidad cambia al instante, pero el total se queda con el valor
-    // anterior y el brillo (isSyncing) hasta que llega la respuesta.
-    // line_total va sin tasas en la Store API; se suman las de la línea
-    // para que cuadre con el precio por unidad, que sí las lleva.
-    function lineTotal(line: CartLine) {
-        const total =
-            moneyToNumber(line.totals.line_total) +
-            moneyToNumber(line.totals.line_total_tax);
-        return numberToMoney(total, line.totals.line_total);
     }
 
     // "($6.29 por botella)": precio de una unidad de la caja, con la
@@ -200,12 +186,15 @@ export default function CartLines({ titleId }: CartLinesProps) {
             <div className={styles.lineActions}>
                 {/* Grande, lo que suma la línea al pedido; pequeño, el
                     precio de cada unidad de la caja (decisión de Pablo). */}
+                {/* Al pulsar + o − la cantidad cambia al instante, pero el
+                    total se queda con el valor anterior y el brillo
+                    (isSyncing) hasta que responde Woo. */}
                 <p className={styles.linePrice}>
                     <span
                         className={`${styles.lineTotal} ${styles.amount}`}
                         data-pending={isSyncing}
                     >
-                        {formatPrice(lineTotal(line))}
+                        {formatPrice(cartLineTotal(line))}
                     </span>
                     <span
                         className={`${styles.lineBoxPrice} ${styles.amount}`}
