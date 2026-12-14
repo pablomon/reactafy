@@ -4,26 +4,24 @@
     gap: var(--spacing-sm);
 }
 
-/* Una fila de banners que se desliza con el dedo o la rueda, y se ajusta
-   sola a cada banner. Con los 16 px de margen de la página a los lados:
-   el banner siguiente asoma por la derecha, así se ve que hay más. */
+/* Embla mueve la lista dentro de esta ventana. El margen interior
+   permite que asome la siguiente tarjeta en los extremos. */
+.viewport {
+    overflow: hidden;
+    padding-inline: var(--page-inset);
+}
+
 .track {
     display: flex;
     gap: var(--spacing-sm);
     margin: 0;
-    padding: 0 var(--page-inset);
+    padding: 0;
     list-style: none;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    scroll-padding-inline: var(--page-inset);
-    scrollbar-width: none;
+    touch-action: pan-y pinch-zoom;
     cursor: grab;
 }
 
-/* Mientras se arrastra con el ratón: sin imán (pelearía contra la mano) y
-   sin seleccionar texto */
-.dragging {
-    scroll-snap-type: none;
+.track:active {
     cursor: grabbing;
     user-select: none;
 }
@@ -32,11 +30,6 @@
    izquierda; 24 + 16 de la derecha) */
 .slide {
     flex: 0 0 calc(100% - var(--spacing-xl));
-    scroll-snap-align: start;
-    /* Un deslizamiento rápido avanza UN banner, no varios. Sin esto, el
-       impulso del dedo puede pasar de largo el siguiente y quedarse en el
-       de después (el imán solo frena donde termina la inercia). */
-    scroll-snap-stop: always;
     aspect-ratio: var(--ratio-mobile);
     overflow: hidden;
     border-radius: var(--radius-md);
@@ -97,12 +90,16 @@
     background: var(--color-main);
 }
 
-/* Escritorio (Figma D1): cada banner mide lo que el contenido (1200) y
-   el siguiente asoma en el margen derecho de la pantalla. El 100 % de
-   flex-basis es el ancho de la fila SIN su padding, es decir, el del
-   contenido. Antes la fila tenía max-width 1280 y el banner asomaba
-   dentro de esos 1280. */
+/* Escritorio (Figma D1): la ventana visible del carrusel mide exactamente
+   lo que el contenido (1200 px). Así se ve un banner cada vez; las demás
+   diapositivas quedan fuera, pero siguen siendo accesibles con arrastre y
+   con los puntos. */
 @media (min-width: 992px) {
+    .viewport {
+        margin-inline: var(--page-inset);
+        padding-inline: 0;
+    }
+
     .track {
         gap: var(--spacing-lg);
     }
@@ -111,9 +108,8 @@
         flex-basis: 100%;
     }
 
-    /* Puntos alineados a la izquierda del contenido, como en el Figma */
+    /* Puntos centrados bajo el banner */
     .dots {
-        justify-content: flex-start;
-        padding: 0 var(--page-inset);
+        justify-content: center;
     }
 }
