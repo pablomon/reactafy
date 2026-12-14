@@ -29,9 +29,9 @@ export type Selector = {
 // (12 × 1 L, 24 × 600 ml…). Por eso:
 //  - al elegir otro volumen no se exige la misma cantidad (si no, casi
 //    todo saldría como "cambia también otras opciones");
-//  - su selector solo ofrece las cantidades que existen para la
-//    presentación actual ("las unidades disponibles dependen de la
-//    presentación", dice la especificación) y se pinta el último.
+//  - su selector se pinta el último, pero muestra todas las cantidades
+//    del grupo; si alguna no existe en la presentación actual, queda como
+//    "other" y al pulsarla cambia a una presentación que sí la tenga.
 const DEPENDENT_ATTRIBUTES = new Set(["cantidad"]);
 
 // Nombres de la especificación ("Presentación", no "Tamaño" ni
@@ -59,19 +59,12 @@ export function productSelectors(
     ];
 
     for (const attribute of attributes) {
-        const isDependent = DEPENDENT_ATTRIBUTES.has(attribute.slug);
         const currentValue = String(attribute.value);
 
-        // Para un dependiente, solo los productos con la misma
-        // presentación (mismos atributos normales) que el actual
-        const candidates = isDependent
-            ? groupProducts.filter((item) => matchesOthers(item, current, attribute.slug))
-            : groupProducts;
-
-        // Valores distintos de este atributo, en orden de aparición
+        // Valores distintos de este atributo en el grupo, en orden de aparición
         const values = [
             ...new Set(
-                candidates
+                groupProducts
                     .map((item) => valueOf(item.attributes, attribute.slug))
                     .filter((value): value is string => value !== undefined)
             ),
@@ -81,14 +74,17 @@ export function productSelectors(
         if (values.length < 2) continue;
 
         const options = values.map((value): SelectorOption => {
-            const withValue = candidates.filter(
+            const withValue = groupProducts.filter(
                 (item) => valueOf(item.attributes, attribute.slug) === value
             );
 
             // Mismo valor que el actual en todos los demás atributos
             const exact = withValue.find((item) => matchesOthers(item, current, attribute.slug));
 
-            const target = exact ?? withValue[0];
+            const target =
+                exact ??
+                withValue.find((item) => item.stock.status !== "out_of_stock") ??
+                withValue[0];
 
             let state: SelectorOptionState;
 

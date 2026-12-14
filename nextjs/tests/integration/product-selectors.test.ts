@@ -39,11 +39,40 @@ describe("productSelectors", () => {
         expect(oneLiter).toEqual({ value: "1 L", productSlug: "12-pet-1 L", state: "out" });
     });
 
-    it("las unidades solo ofrecen las de la presentación actual", () => {
-        // En 1 L solo hay caja de 12: no hay selector de unidades
+    it("las unidades ofrecen todas las cantidades del grupo y cambian de presentación si no existen en la actual", () => {
+        // En 1 L solo hay caja de 12, pero el grupo también tiene caja de 24 (en 355 ml)
         const selectors = productSelectors(group[2], group);
 
+        expect(selectors.map((selector) => selector.slug)).toEqual(["volumen", "cantidad"]);
+        expect(selectors[1].options).toEqual([
+            { value: "24", productSlug: "24-pet-355 ml", state: "other" },
+            { value: "12", productSlug: "12-pet-1 L", state: "active" },
+        ]);
+    });
+
+    it("omite Unidades por caja si todo el grupo tiene una sola cantidad", () => {
+        const singleQtyGroup = [
+            item(1, "355 ml", "24"),
+            item(2, "500 ml", "24"),
+        ];
+
+        const selectors = productSelectors(singleQtyGroup[0], singleQtyGroup);
         expect(selectors.map((selector) => selector.slug)).toEqual(["volumen"]);
+    });
+
+    it("prefiere una presentación con stock si la cantidad elegida no existe en la actual", () => {
+        const mixedStockGroup = [
+            item(1, "355 ml", "24", true),
+            item(2, "500 ml", "24", false),
+            item(3, "1 L", "12", false),
+        ];
+
+        const units = productSelectors(mixedStockGroup[2], mixedStockGroup)[1];
+        expect(units.options[0]).toEqual({
+            value: "24",
+            productSlug: "24-pet-500 ml",
+            state: "other",
+        });
     });
 
     it("marca la opción actual y las disponibles", () => {
