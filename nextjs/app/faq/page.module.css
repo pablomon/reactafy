@@ -58,3 +58,20 @@
 .answer p {
     margin: 0 0 var(--spacing-md);
 }
+
+/* Los paneles comparten una celda. Entrega sigue midiendo su contenido
+   cuando está oculta y fija el mínimo sin duplicar el texto. */
+.page > div:has(> [role="tablist"]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.page [role="tabpanel"] {
+    grid-area: 2 / 1;
+    width: 100%;
+}
+
+.page [data-tab-id="politica-de-entrega"][hidden] {
+    display: block;
+    visibility: hidden;
+}

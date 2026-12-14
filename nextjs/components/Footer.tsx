@@ -37,10 +37,8 @@ const CLIENTS = [
     { name: "Cartier", file: "cartier" },
 ];
 
-// Páginas de WordPress: <a> normales (no <Link>). Cuando Reactafy esté en
-// aguafy.com, WordPress las servirá en estas mismas rutas.
-// Usamos anclajes (#…) y no el ?tab=brxe-… de aguafy.com: ese id lo genera
-// Bricks y cambia en cuanto alguien edita la página.
+// Páginas de información internas (Next.js). Los anclajes (#…) abren
+// directamente la pestaña correspondiente en /faq/.
 const HELP_LINKS = [
     { label: "Contacto", href: "/contacto/" },
     { label: "Preguntas frecuentes", href: "/faq/#preguntas-frecuentes" },
@@ -59,15 +57,9 @@ export default function Footer() {
                         {VALUE_BLOCKS.map((block) => (
                             <li key={block.title} className={styles.value}>
                                 <p className={styles.valueTitle}>{block.title}</p>
-                                {block.href === "/tienda/" ? (
-                                    <Link href={block.href} className={styles.valueLink}>
-                                        {block.cta}
-                                    </Link>
-                                ) : (
-                                    <a href={block.href} className={styles.valueLink}>
-                                        {block.cta}
-                                    </a>
-                                )}
+                                <Link href={block.href} className={styles.valueLink}>
+                                    {block.cta}
+                                </Link>
                             </li>
                         ))}
                     </ul>
@@ -114,9 +106,9 @@ export default function Footer() {
                         <ul className={styles.helpLinks}>
                             {HELP_LINKS.map((link) => (
                                 <li key={link.label}>
-                                    <a href={link.href} className={styles.helpLink}>
+                                    <Link href={link.href} className={styles.helpLink}>
                                         {link.label}
-                                    </a>
+                                    </Link>
                                 </li>
                             ))}
                         </ul>

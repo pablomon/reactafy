@@ -30,10 +30,31 @@ export default function Tabs({ tabs }: { tabs: Tab[] }) {
             }
         }
 
+        function handleClick(event: MouseEvent) {
+            const target = event.target instanceof Element ? event.target : null;
+            const link = target?.closest("a");
+
+            if (!link || link.pathname !== window.location.pathname || !link.hash) {
+                return;
+            }
+
+            const index = tabs.findIndex((tab) => tab.id === link.hash.slice(1));
+
+            if (index >= 0) {
+                setActive(index);
+            }
+        }
+
         openFromAddress();
         window.addEventListener("hashchange", openFromAddress);
+        window.addEventListener("popstate", openFromAddress);
+        document.addEventListener("click", handleClick);
 
-        return () => window.removeEventListener("hashchange", openFromAddress);
+        return () => {
+            window.removeEventListener("hashchange", openFromAddress);
+            window.removeEventListener("popstate", openFromAddress);
+            document.removeEventListener("click", handleClick);
+        };
     }, [tabs]);
 
     // Abrir una pestaña a mano también la deja en la dirección, para poder
@@ -89,6 +110,7 @@ export default function Tabs({ tabs }: { tabs: Tab[] }) {
                 <div
                     key={tab.label}
                     role="tabpanel"
+                    data-tab-id={tab.id}
                     id={`${id}-panel-${index}`}
                     aria-labelledby={`${id}-tab-${index}`}
                     hidden={index !== active}
