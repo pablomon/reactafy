@@ -2,7 +2,26 @@ import type { NextConfig } from "next";
 
 // Aquí no valen los atajos "@/…" ni los servicios del proyecto, por eso
 // esta petición a la API de WordPress se escribe a mano.
-const API_URL = `${process.env.NEXT_PUBLIC_WP_URL}/wp-json/reactafy/v1`;
+function getWordPressUrl(): URL {
+    const value = process.env.NEXT_PUBLIC_WP_URL;
+    if (!value) {
+        throw new Error("Falta NEXT_PUBLIC_WP_URL en las variables de entorno.");
+    }
+
+    if (!URL.canParse(value)) {
+        throw new Error("NEXT_PUBLIC_WP_URL debe ser una URL absoluta válida.");
+    }
+
+    const url = new URL(value);
+    // Los servicios añaden sus propias rutas. Evitamos barras dobles y rutas base.
+    if (url.protocol !== "https:" || value !== url.origin || url.hostname.includes("*")) {
+        throw new Error("NEXT_PUBLIC_WP_URL debe ser un origen HTTPS sin barra final, por ejemplo https://shop.aguafy.mx");
+    }
+    return url;
+}
+
+const wordpressUrl = getWordPressUrl();
+const API_URL = `${wordpressUrl.origin}/wp-json/reactafy/v1`;
 
 async function fetchJson<T>(path: string): Promise<T> {
     const response = await fetch(`${API_URL}${path}`);
@@ -161,12 +180,8 @@ const nextConfig: NextConfig = {
         remotePatterns: [
             {
                 protocol: "https",
-                hostname: "staging.aguafy.com",
-                pathname: "/wp-content/uploads/**",
-            },
-            {
-                protocol: "https",
-                hostname: "aguafy.com",
+                hostname: wordpressUrl.hostname,
+                port: wordpressUrl.port,
                 pathname: "/wp-content/uploads/**",
             },
         ],
