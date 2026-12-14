@@ -15,7 +15,7 @@ export function cartPromoText(promo: CartPromo, quantity: number): string {
     // ↑ Destructuring: saca buy y get del objeto, como
     // var (buy, get) = promo; con un record de C#.
 
-    const title = `Paga ${buy}, llévate ${buy + get}`;
+    const title = promoTitle(promo);
 
     // Regalos que ya tienes y cajas que faltan para el siguiente
     const freeNow = Math.floor(quantity / buy) * get;
@@ -32,4 +32,10 @@ export function cartPromoText(promo: CartPromo, quantity: number): string {
     }
 
     return `${title}: te llevas ${freeNow} gratis. Añade ${boxes(missing)} más y te llevas ${get === 1 ? "otra" : `${get} más`}`;
+}
+
+// Nombre de la promoción: "Paga 4, llévate 5". Lo usan el aviso de la
+// línea pagada y la línea regalo ("Promoción paga 4, llévate 5").
+export function promoTitle(promo: CartPromo): string {
+    return `Paga ${promo.buy}, llévate ${promo.buy + promo.get}`;
 }

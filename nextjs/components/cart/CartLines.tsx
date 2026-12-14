@@ -11,7 +11,7 @@ import TrashIcon from "@/components/ui/TrashIcon";
 import { useClientPrices } from "@/hooks/useClientPrices";
 import { formatPrice } from "@/utils/formatPrice";
 import { moneyToNumber, numberToMoney } from "@/utils/money";
-import { cartPromoText } from "@/utils/cartPromoText";
+import { cartPromoText, promoTitle } from "@/utils/cartPromoText";
 import { nextTierNotice, unitPrice } from "@/utils/productCardData";
 import { cartLineFormat, cartLineQuantity, cartLineUnitNoun } from "@/utils/productFormat";
 import styles from "./Cart.module.css";
@@ -159,6 +159,25 @@ export default function CartLines({ titleId }: CartLinesProps) {
         );
     }
 
+    // Texto bajo "2 gratis": "Promoción paga 4, llévate 5".
+    // La línea regalo llega sin promo (el plugin solo la pone en la
+    // pagada), así que se lee de la línea pagada del mismo producto:
+    // mismo id y !isGift, como en useCartLine.
+    function giftLabel(gift: CartLine) {
+        const paid = cart?.items.find(
+            (item) => item.id === gift.id && !item.isGift,
+        );
+        // ?. y ??: si no hay línea pagada o no trae promo, texto genérico
+        // (como un null-conditional de C# con ?? por defecto).
+        const promo = paid?.promo ?? null;
+        if (promo === null) {
+            return "Regalo de la promoción";
+        }
+        // "Paga 4…" → "paga 4…" detrás de "Promoción"
+        const title = promoTitle(promo);
+        return `Promoción ${title.charAt(0).toLowerCase()}${title.slice(1)}`;
+    }
+
     // Abajo de la línea: Stepper y precios. La línea regalo de ADP no
     // tiene Stepper: su cantidad la decide la regla, no el cliente (si
     // la cambiara, ADP la volvería a poner como estaba).
@@ -167,11 +186,11 @@ export default function CartLines({ titleId }: CartLinesProps) {
             return (
                 <div className={styles.lineActions}>
                     {/* En el chip azul de los avisos (Pablo, 2026-12-08) */}
-                    <p className={`${styles.lineTotal} ${styles.giftChip}`}>Gratis</p>
-                    <p className={styles.giftLabel}>
-                        Regalo de la promoción · {line.quantity}{" "}
-                        {line.quantity === 1 ? "caja" : "cajas"}
+                    {/* "2 gratis": cuántas cajas regala (Pablo, 2026-12-14) */}
+                    <p className={`${styles.lineTotal} ${styles.giftChip}`}>
+                        {line.quantity} gratis
                     </p>
+                    <p className={styles.giftLabel}>{giftLabel(line)}</p>
                 </div>
             );
         }
