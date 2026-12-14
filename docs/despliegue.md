@@ -95,13 +95,15 @@ El fichero `hostinger.env` de tu ordenador es solo tu copia de referencia de
 lo que has puesto en el panel. Git lo ignora a propósito: tiene valores reales
 y no debe subirse nunca.
 
-### En WordPress (`wp-config.php` de staging)
+### En WordPress (`wp-config.php` de Shop)
 
 El plugin espera encontrar tres constantes:
 
 - `REACTAFY_SERVER_SECRET`: debe valer **lo mismo** que `WP_SECRET` de Next.
-- `REACTAFY_NEXT_URL`: la dirección de la tienda, sin barra al final
-  (`https://aguafy.space`). Sin ella, los avisos de caché no se envían.
+- `REACTAFY_FRONTEND_URL` es la URL pública de Next.js sin barra final.
+  En Shop usa `https://aguafy.mx` y en producción `https://aguafy.com`.
+  La usan el retorno del checkout, la recuperación de contraseña y los
+  avisos de caché a `/api/revalidate/`.
 - `JWT_AUTH_SECRET_KEY`: la clave del plugin de inicio de sesión (JWT).
 
 ### Cambiar un secreto
@@ -190,10 +192,6 @@ construir, hazlo en una copia del proyecto.
 - **Producción no tiene `aguafy-core`.** `aguafy.com` solo ofrece 3 rutas de la
   API (las del snippet antiguo); staging ofrece más de 20. Hay que desplegar el
   plugin allí, y `deploy.sh` hoy solo apunta a staging.
-- **`aguafy.space` está escrito a mano** en el plugin:
-  `includes/backend/API/environment.php`, función `GetReactafyBaseUrl()`. De
-  ahí sale la dirección a la que se devuelve al cliente tras pagar. Debería
-  leer `REACTAFY_NEXT_URL`, igual que ya hace `cache.php`.
 - **Variables de producción:** `NEXT_PUBLIC_WP_URL` apuntando al WordPress de
   producción y `NEXT_PUBLIC_SITE_URL=https://aguafy.com`.
 - **Decidir cómo se reparten los dominios** (qué sitio ocupa `aguafy.com` y
