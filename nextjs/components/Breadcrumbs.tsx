@@ -12,7 +12,7 @@ export type BreadcrumbItem = {
 };
 
 type BreadcrumbsProps = {
-    // De la raíz a la página actual, sin "Inicio" ni "Tienda".
+    // De la raíz a la página actual, sin "Inicio".
     // El último es la página actual: se muestra sin enlace.
     items: BreadcrumbItem[];
 
@@ -23,24 +23,22 @@ type BreadcrumbsProps = {
     // nuestra), la ruta se ve siempre, aunque tenga un solo nivel.
     backHref?: string;
 
-    // Solo la tienda: con un solo nivel (Bebidas) deja una línea vacía
-    // del mismo alto que la ruta. Así, al pasar de Bebidas a Agua
-    // natural (donde la ruta sí se ve) el título y los chips no saltan
-    // (Pablo, 2026-12-09: sin layout shift).
-    reserveSpace?: boolean;
 };
 
 // Migas de pan visibles + su JSON-LD (BreadcrumbList) para Google.
 // Server Component: sin estado ni eventos, todo sale en el HTML inicial.
-//
-// Regla del diseño nuevo: la ruta solo se ve con dos niveles o más
-// ("Bebidas › Agua natural"). En una página de primer nivel no se ve,
-// pero el JSON-LD se sigue enviando: a Google sí le sirve.
-export default function Breadcrumbs({ items, backHref, reserveSpace = false }: BreadcrumbsProps) {
+// La ruta siempre empieza por Inicio y se muestra también en páginas
+// de primer nivel ("Inicio › Bebidas").
+export default function Breadcrumbs({ items, backHref }: BreadcrumbsProps) {
+    const itemsWithHome: BreadcrumbItem[] = [
+        { name: "Inicio", href: "/" },
+        ...items,
+    ];
+
     const jsonLd = {
         "@context": "https://schema.org",
         "@type": "BreadcrumbList",
-        itemListElement: items.map((item, index) => ({
+        itemListElement: itemsWithHome.map((item, index) => ({
             "@type": "ListItem",
             position: index + 1,
             name: item.name,
@@ -57,7 +55,7 @@ export default function Breadcrumbs({ items, backHref, reserveSpace = false }: B
 
     if (backHref) {
         // items.slice(0, -1): todos menos el último (el producto)
-        const visibleItems = items.slice(0, -1);
+        const visibleItems = itemsWithHome.slice(0, -1);
 
         return (
             <nav aria-label="Migas de pan" className={`${styles.breadcrumbs} ${styles.withBack}`}>
@@ -77,31 +75,13 @@ export default function Breadcrumbs({ items, backHref, reserveSpace = false }: B
         );
     }
 
-    if (items.length < 2) {
-        if (!reserveSpace) {
-            return jsonLdScript;
-        }
-
-        // Hueco con un espacio de no separación (\u00a0): ocupa
-        // exactamente una línea con la misma tipografía que la ruta.
-        // aria-hidden: para el lector de pantalla no hay nada.
-        return (
-            <>
-                {jsonLdScript}
-                <div className={styles.placeholder} aria-hidden="true">
-                    {"\u00a0"}
-                </div>
-            </>
-        );
-    }
-
     return (
         <nav aria-label="Migas de pan" className={styles.breadcrumbs}>
             {jsonLdScript}
 
             <ol className={styles.list}>
-                {items.map((item, index) => {
-                    const isCurrent = index === items.length - 1;
+                {itemsWithHome.map((item, index) => {
+                    const isCurrent = index === itemsWithHome.length - 1;
 
                     return (
                         <li key={item.href} className={styles.item}>

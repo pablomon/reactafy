@@ -19,7 +19,7 @@ import {
     getGuestProductPrices,
     getProductPrices,
 } from "@/services/pricingService";
-import { categoryPath } from "@/utils/categoryPath";
+import { categoryPath, shopBreadcrumbs } from "@/utils/categoryPath";
 import {
     productFormat,
     productQuantity,
@@ -178,15 +178,12 @@ export default async function ProductPage(props: ProductPageProps) {
     // Ruta = la categoría del producto, nunca la marca (especificación):
     // Bebidas › Agua natural › producto. La lista de categorías es la
     // misma petición que la cabecera: Next la memoiza. Si falla, la
-    // ficha sale igual, solo con "‹ Volver" a la tienda.
+    // ficha sale igual, con la tienda como destino alternativo de «Volver».
     const allCategories = await getAllCategories().catch(() => []);
     const categories = productCategoryPath(product.categories, allCategories);
 
     const breadcrumbs: BreadcrumbItem[] = [
-        ...categories.map((category, index) => ({
-            name: category.name,
-            href: categoryPath(categories.slice(0, index + 1)),
-        })),
+        ...shopBreadcrumbs(categories),
         { name: fullName, href: productPath(product) },
     ];
 

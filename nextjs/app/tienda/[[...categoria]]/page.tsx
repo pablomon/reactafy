@@ -10,7 +10,7 @@ import Button from "@/components/ui/Button";
 import EmptyState from "@/components/ui/EmptyState";
 import { getAllCategories, getCategory, getProducts } from "@/services/productService";
 import { getProductPrices } from "@/services/pricingService";
-import { categoryPath } from "@/utils/categoryPath";
+import { categoryPath, shopBreadcrumbs } from "@/utils/categoryPath";
 import { buildCategoryTabs } from "@/utils/categoryTabs";
 import { toQuery, withQuery, type SearchParams } from "@/utils/filterUrl";
 import styles from "./page.module.css";
@@ -97,6 +97,9 @@ export default async function TiendaPage(props: TiendaPageProps) {
 
     const path = category?.path ?? [];
     const basePath = categoryPath(path);
+    const breadcrumbs = category
+        ? shopBreadcrumbs(path)
+        : [{ name: "Tienda", href: basePath }];
     const hasFilters = data.facets.some((facet) => query.has(facet.slug));
 
     // Chips de tipo, con números fijos (sin filtros) y las hermanas si la
@@ -111,26 +114,11 @@ export default async function TiendaPage(props: TiendaPageProps) {
 
     return (
         <main className={styles.main}>
-            {category && (
-                <Breadcrumbs
-                    items={[
-                        ...path.map((item, i) => ({
-                            name: item.name,
-                            href: categoryPath(path.slice(0, i + 1)),
-                        })),
-                    ]}
-                    // En Bebidas (un nivel) la ruta no se ve: se guarda su
-                    // hueco para que nada salte al entrar en Agua natural
-                    reserveSpace
-                />
-            )}
+            <Breadcrumbs items={breadcrumbs} />
 
-            {category ? (
-                <h1 className={styles.title}>{category.name}</h1>
-            ) : (
-                // Oculto a la vista, pero sigue siendo el título para SEO y lectores de pantalla
-                <h1 className={styles.visuallyHidden}>Tienda</h1>
-            )}
+            <h1 className={styles.title}>
+                {category ? category.name : "Todos los productos"}
+            </h1>
 
             <CategoryNav tabs={categoryTabs} />
 

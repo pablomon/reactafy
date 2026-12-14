@@ -153,9 +153,13 @@
         padding: var(--spacing-lg) var(--page-inset) var(--spacing-3xl);
     }
 
-    /* Los anchos de 640 px eran para centrar la columna de móvil */
+    /* Los anchos de 640 px y margin: 0 auto eran para centrar la columna
+       de móvil; en el grid de escritorio margin: auto encoge el div al
+       ancho de su texto y lo desplaza según el largo de cada formato. */
     .container {
+        width: 100%;
         max-width: none;
+        margin: 0;
         padding: 0;
     }
 

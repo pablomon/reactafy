@@ -186,10 +186,6 @@ export default function MobileMenu({ departments, brands, store }: MobileMenuPro
                             </ul>
                         </details>
                     )}
-
-                    <Link href="/tienda/" className={styles.strongLink} onClick={close}>
-                        Todos los productos
-                    </Link>
                 </nav>
 
                 {/* ---- Información ---- */}
