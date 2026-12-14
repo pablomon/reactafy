@@ -46,71 +46,27 @@
     margin-bottom: var(--spacing-2xl);
 }
 
-/* Marco de la tarjeta, como las reales (ui/card) */
-.skeletonCard {
-    display: flex;
-    min-width: 0;
+/* Anchos definidos incluso cuando los datos todavía no tienen texto. */
+.amount,
+.unit {
+    --color-surface: var(--color-border);
+    max-width: 100%;
+    height: 1lh;
+    transform: scaleY(0.65);
+    border-radius: 6px;
 }
 
-
-/* Tarjeta lista: como la real, caja blanca con borde suave y foto de
-   132 × 118 */
-.skeletonList {
-    align-items: flex-start;
-    gap: var(--spacing-lg);
-    padding: var(--spacing-lg);
-    border: 1px solid var(--color-surface);
-    border-radius: var(--radius-lg);
-    box-shadow: 0 1px 1px #000d390f;   /* Pablo, 2026-12-08 */
+.amount {
+    width: 5em;
 }
 
-.listImage {
-    flex: 0 0 132px;
-    height: 118px;
-    border-radius: var(--radius-md);
+.unit {
+    width: 8em;
 }
 
-.skeletonInfo {
-    flex: 1;
-    min-width: 0;
-}
-
-/* Mini tarjeta: columna de --card-mini-width, como la real */
-.skeletonMini {
-    flex-direction: column;
-    width: var(--card-mini-width);
-}
-
-.cardImage {
-    aspect-ratio: 1 / 1;
-    border-radius: var(--radius-md);
-}
-
-.cardLine {
-    height: 14px;
-    margin-top: var(--spacing-sm);
-}
-
-.cardLineShort {
-    width: 55%;
-}
-
-.cardPrice {
-    width: 40%;
-    height: 20px;
-    margin-top: var(--spacing-sm);
-}
-
-/* Hueco del botón "+ Añadir" (44 px, como el Stepper) */
 .cardButton {
-    height: 44px;
-    margin-top: var(--spacing-sm);
-    border-radius: var(--radius-pill);   /* pastilla, como el botón y el Stepper */
-}
-
-/* En la tarjeta lista, el botón va a todo el ancho de la columna */
-.skeletonList .cardButton {
-    width: 100%;
+    height: var(--purchase-height);
+    border-radius: var(--radius-pill);
 }
 
 /* ---------- Piezas genéricas ---------- */

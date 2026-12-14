@@ -3,8 +3,7 @@
 // Cliente: el botón y el stepper reciben funciones (onClick), que solo
 // existen en el navegador.
 import Link from "next/link";
-import NoticeChip from "@/components/ui/NoticeChip";
-import { CardImage, CardNote, CardPrice, CardPurchase } from "./CardParts";
+import { CardImage, CardOffer, CardPrice, CardPurchase } from "./CardParts";
 import type { ProductCardProps } from "./types";
 import styles from "./Card.module.css";
 
@@ -12,7 +11,7 @@ import styles from "./Card.module.css";
 export default function MiniCard(props: ProductCardProps) {
     const {
         name, format, href, imageUrl, badges, price, showFrom, previousPrice,
-        unitPrice, notice, note, soldOut = false,
+        unitPrice, notice, note, reserveNotice, soldOut = false,
         quantity, onQuantityChange, addLabel = "Añadir", addQuantity = 1,
     } = props;
     // ↑ "Destructuring": saca cada prop a su propia variable. El "= valor"
@@ -41,11 +40,9 @@ export default function MiniCard(props: ProductCardProps) {
 
             <CardPrice price={price} showFrom={showFrom} previousPrice={previousPrice} unitPrice={unitPrice} />
 
-            {notice && <NoticeChip text={notice} />}
-            {note && <CardNote text={note} />}
+            <CardOffer notice={notice} note={note} reserveNotice={reserveNotice} />
 
-            {/* .purchase empuja el botón al fondo: todas las tarjetas de una
-                fila quedan con el botón alineado */}
+            {/* Solo el botón se alinea al fondo de la fila. */}
             <div className={styles.purchase}>
                 <CardPurchase
                     quantity={quantity}

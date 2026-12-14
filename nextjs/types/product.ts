@@ -63,6 +63,8 @@ export type Product = {
     title: string;
     image: string;
     isActive: boolean;
+    // Opcional para respuestas anteriores a la incorporación del indicador.
+    hasVolumeDiscount?: boolean;
     group: ProductGroup;
     categories: ProductCategory[];
     // null si el grupo no tiene marca asignada en Woo

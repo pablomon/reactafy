@@ -1,3 +1,6 @@
+import card from "@/components/ui/card/Card.module.css";
+import PriceSkeleton from "./PriceSkeleton";
+import SkeletonText from "./SkeletonText";
 import styles from "./Skeleton.module.css";
 
 // "list": tarjeta lista (tienda, marcas): imagen 132 × 118 a la izquierda.
@@ -22,16 +25,30 @@ export default function SkeletonCards({ count, variant = "list" }: SkeletonCards
     ));
 }
 
+function PurchaseSkeleton() {
+    return (
+        <>
+            <PriceSkeleton />
+            <div className={card.offer} />
+            <div className={card.purchase}>
+                <div className={`${styles.block} ${styles.cardButton}`} />
+            </div>
+        </>
+    );
+}
+
 function ListCardSkeleton() {
     return (
-        <div className={`${styles.skeletonCard} ${styles.skeletonList}`} aria-hidden="true">
-            <div className={`${styles.block} ${styles.listImage}`} />
-
-            <div className={styles.skeletonInfo}>
-                <div className={`${styles.block} ${styles.cardLine}`} />
-                <div className={`${styles.block} ${styles.cardLine} ${styles.cardLineShort}`} />
-                <div className={`${styles.block} ${styles.cardPrice}`} />
-                <div className={`${styles.block} ${styles.cardButton}`} />
+        <div className={`${card.card} ${card.list}`} aria-hidden="true">
+            <div className={card.listLayout}>
+                <div className={`${card.listImage} ${styles.block}`} />
+                <div className={card.listInfo}>
+                    <div className={card.listName}><SkeletonText width="80%" /></div>
+                    <div className={card.listFormat}><SkeletonText width="65%" /></div>
+                    <div className={card.listActions}>
+                        <PurchaseSkeleton />
+                    </div>
+                </div>
             </div>
         </div>
     );
@@ -39,12 +56,13 @@ function ListCardSkeleton() {
 
 function MiniCardSkeleton() {
     return (
-        <div className={`${styles.skeletonCard} ${styles.skeletonMini}`} aria-hidden="true">
-            <div className={`${styles.block} ${styles.cardImage}`} />
-            <div className={`${styles.block} ${styles.cardLine}`} />
-            <div className={`${styles.block} ${styles.cardLine} ${styles.cardLineShort}`} />
-            <div className={`${styles.block} ${styles.cardPrice}`} />
-            <div className={`${styles.block} ${styles.cardButton}`} />
+        <div className={`${card.card} ${card.mini}`} aria-hidden="true">
+            <div className={`${card.miniImage} ${styles.block}`} />
+            <div>
+                <div className={card.miniName}><SkeletonText width="80%" /></div>
+                <div className={card.secondary}><SkeletonText width="65%" /></div>
+            </div>
+            <PurchaseSkeleton />
         </div>
     );
 }

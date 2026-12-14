@@ -2,6 +2,7 @@
 
 import { Suspense, use, useMemo } from "react";
 
+import { PriceLoadingContext } from "@/components/ui/card/CardParts";
 import CartListCard from "@/components/CartListCard";
 import CartMiniCard from "@/components/home/CartMiniCard";
 import type { Product } from "@/types/product";
@@ -25,9 +26,15 @@ type PricedCartCardProps = {
 // Tarjeta con carrito ("+ Añadir" → Stepper) cuyos precios aún pueden
 // estar llegando. La usan la tienda (list) y "Te puede interesar" (mini).
 export default function PricedCartCard({ product, pricesPromise, variant, eagerImage = false }: PricedCartCardProps) {
+    // Solo el fallback está cargando. Una respuesta sin precio ya es definitiva.
+    const pendingCard = (
+        <PriceLoadingContext.Provider value={true}>
+            <CartCard product={product} variant={variant} eagerImage={eagerImage} />
+        </PriceLoadingContext.Provider>
+    );
+
     return (
-        // Mientras llegan los precios: la misma tarjeta sin precio
-        <Suspense fallback={<CartCard product={product} variant={variant} eagerImage={eagerImage} />}>
+        <Suspense fallback={pendingCard}>
             <CardWithPrice
                 product={product}
                 pricesPromise={pricesPromise}

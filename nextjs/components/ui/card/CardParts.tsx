@@ -2,11 +2,13 @@
 // coloca a su manera; aquí solo está lo que se repite.
 
 import Image from "next/image";
-import { useEffect, useRef } from "react";
+import { createContext, useContext, useEffect, useRef } from "react";
+import NoticeChip from "@/components/ui/NoticeChip";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import Stepper from "@/components/ui/Stepper";
 import type { CardBadge } from "./types";
+import PriceSkeleton from "@/components/skeletons/PriceSkeleton";
 import styles from "./Card.module.css";
 import CartIcon from "../CartIcon";
 
@@ -59,6 +61,8 @@ export function CardImage({ imageUrl, name, badges = [], soldOut = false, sizes,
 
 // ---------- Bloque de precio ----------
 
+export const PriceLoadingContext = createContext(false);
+
 type CardPriceProps = {
     price: string;
     showFrom?: boolean;
@@ -67,8 +71,14 @@ type CardPriceProps = {
 };
 
 export function CardPrice({ price, showFrom = false, previousPrice, unitPrice }: CardPriceProps) {
+    const isLoading = useContext(PriceLoadingContext);
+
+    if (isLoading) {
+        return <PriceSkeleton />;
+    }
+
     return (
-        <div>
+        <div className={styles.priceBlock}>
             <p className={styles.prices}>
                 {showFrom && <span className={styles.from}>desde</span>}
                 <span className={styles.price}>{price}</span>
@@ -81,18 +91,33 @@ export function CardPrice({ price, showFrom = false, previousPrice, unitPrice }:
                     </del>
                 )}
             </p>
-            {unitPrice && <p className={styles.secondary}>{unitPrice}</p>}
+            <p className={styles.secondary}>{unitPrice}</p>
         </div>
     );
 }
 
 // ---------- Avisos ----------
 
-// El aviso resaltado ("$120 añadiendo 15 más") es ui/NoticeChip,
-// compartido con el carrito y la ficha.
+type CardOfferProps = {
+    notice?: string;
+    note?: string;
+    reserveNotice?: boolean;
+};
 
-export function CardNote({ text }: { text: string }) {
-    return <p className={styles.secondary}>{text}</p>;
+export function CardOffer({ notice, note, reserveNotice }: CardOfferProps) {
+    const isLoading = useContext(PriceLoadingContext);
+    const reserveSpace = isLoading && reserveNotice;
+
+    if (!notice && !note && !reserveSpace) {
+        return null;
+    }
+
+    return (
+        <div className={styles.offer}>
+            {notice && <NoticeChip text={notice} />}
+            {note && <p className={styles.secondary}>{note}</p>}
+        </div>
+    );
 }
 
 // ---------- Compra: "+ Añadir" o stepper ----------

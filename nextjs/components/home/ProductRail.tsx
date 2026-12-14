@@ -1,6 +1,8 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import SkeletonCards from "@/components/skeletons/SkeletonCards";
+import ProductRailTrack from "./ProductRailTrack";
 import styles from "./ProductRail.module.css";
 
 type Props = {
@@ -14,9 +16,9 @@ type Props = {
 };
 
 // Carrusel horizontal de mini tarjetas con su título y "Ver todas … →".
-// Componente de servidor y sin JavaScript: el deslizamiento lo hace el
-// CSS (overflow + scroll-snap). Lo usan Más pedidas y, en 3b, Tus
-// habituales.
+// La fila interactiva es un Client Component pequeño: permite arrastrar
+// con ratón sin mover las tarjetas, que siguen llegando ya renderizadas
+// desde el servidor.
 export default function ProductRail({ title, linkLabel, href, children }: Props) {
     return (
         <section className={styles.rail}>
@@ -29,7 +31,7 @@ export default function ProductRail({ title, linkLabel, href, children }: Props)
                 )}
             </div>
 
-            <ul className={styles.track}>{children}</ul>
+            <ProductRailTrack>{children}</ProductRailTrack>
         </section>
     );
 }
@@ -42,10 +44,10 @@ export function ProductRailSkeleton() {
             <div className={styles.header}>
                 <span className={`${styles.skeleton} ${styles.skeletonTitle}`} />
             </div>
-            <div className={styles.track}>
-                {Array.from({ length: 3 }, (_, index) => (
-                    <span key={index} className={`${styles.skeleton} ${styles.skeletonCard}`} />
-                ))}
+            <div className={styles.viewport}>
+                <div className={styles.track}>
+                    <SkeletonCards count={5} variant="mini" />
+                </div>
             </div>
         </div>
     );

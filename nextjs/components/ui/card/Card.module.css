@@ -2,6 +2,7 @@
    Figma: "Mini tarjeta" y "Tarjeta lista". */
 
 .card {
+    --purchase-height: 44px;
     position: relative;        /* para el enlace que cubre la tarjeta */
     display: flex;
     min-width: 0;
@@ -34,13 +35,11 @@
     left: var(--spacing-sm);
 }
 
-/* Nombre: 14 bold, en una línea */
+/* El nombre ocupa solo las líneas que necesita. */
 .miniName {
     composes: destacado from "../typography.module.css";
     margin: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
 }
 
 /* Precio: 16 bold (en la tarjeta lista, 20) */
@@ -91,6 +90,7 @@
     @container list-card (max-width: 300px) {
         .listLayout {
             grid-template-columns: minmax(0, 1fr);
+            grid-template-rows: auto 1fr;
             gap: var(--spacing-md);
         }
 
@@ -122,12 +122,14 @@
 }
 
 .listName {
+    overflow-wrap: anywhere;
     composes: subtitulo from "../typography.module.css";   /* 16 bold */
     margin: 0;
 }
 
 /* Formato: 14 gris, pegado al nombre como en el carrito */
 .listFormat {
+    min-height: 1lh;
     composes: texto from "../typography.module.css";
     margin: 2px 0 0;
     color: var(--color-muted);
@@ -166,6 +168,21 @@
 .listActions .purchase {
     align-self: stretch;
     padding-top: 0;
+}
+
+/* En vertical, el espacio libre de la fila queda antes del botón.
+   La foto, el nombre, el formato y el precio mantienen su separación. */
+@media (min-width: 768px) {
+    @container list-card (max-width: 300px) {
+        .listFormat {
+            margin-top: 0;
+        }
+
+        .listActions {
+            flex: 1;
+            margin-top: 0;
+        }
+    }
 }
 
 /* ---- Piezas comunes ---- */
@@ -245,6 +262,27 @@
     composes: destacado from "../typography.module.css";
 }
 
+/* El precio ocupa toda la columna incluso cuando aún no contiene texto. */
+.priceBlock {
+    align-self: stretch;
+}
+
+.priceBlock .price,
+.priceBlock .secondary {
+    min-height: 1lh;
+}
+
+/* Dos líneas de aviso más el relleno del chip cuando hay promoción. */
+.offer {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    font-size: var(--text-xs);
+    line-height: var(--line-height-xs);
+    min-height: calc(2lh + 2 * var(--spacing-xs));
+}
+
 .previousPrice {
     composes: pequeno from "../typography.module.css";
     color: var(--color-muted);
@@ -257,9 +295,10 @@
 }
 
 .purchase {
+    min-height: var(--purchase-height);
+    margin-top: auto;          /* empuja el botón al fondo de la tarjeta */
     position: relative;
     z-index: 2;                /* por encima del enlace que cubre la tarjeta */
-    margin-top: auto;          /* empuja el botón al fondo de la tarjeta */
     padding-top: var(--spacing-xs);
 }
 

@@ -26,6 +26,7 @@ export type ProductCardData = {
     previousPrice?: string;      // precio anterior, tachado
     unitPrice?: string;          // "$16.21 por botella"
 
+    reserveNotice?: boolean;     // solo mientras se carga el precio
     notice?: string;             // aviso resaltado: "$120 añadiendo 15 más"
     note?: string;               // nota secundaria sin resaltar
 

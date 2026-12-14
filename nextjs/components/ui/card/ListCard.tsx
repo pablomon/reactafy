@@ -3,8 +3,7 @@
 // Cliente: el botón y el stepper reciben funciones (onClick), que solo
 // existen en el navegador.
 import Link from "next/link";
-import NoticeChip from "@/components/ui/NoticeChip";
-import { CardImage, CardNote, CardPrice, CardPurchase } from "./CardParts";
+import { CardImage, CardOffer, CardPrice, CardPurchase } from "./CardParts";
 import type { ProductCardProps } from "./types";
 import styles from "./Card.module.css";
 
@@ -15,7 +14,7 @@ import styles from "./Card.module.css";
 export default function ListCard(props: ProductCardProps) {
     const {
         name, format, href, imageUrl, badges, kicker, price, showFrom,
-        previousPrice, unitPrice, notice, note, soldOut = false,
+        previousPrice, unitPrice, notice, note, reserveNotice, soldOut = false,
         quantity, onQuantityChange, addLabel = "Añadir", addQuantity = 1,
         eagerImage = false,
     } = props;
@@ -53,11 +52,7 @@ export default function ListCard(props: ProductCardProps) {
                 <div className={styles.listActions}>
                     <CardPrice price={price} showFrom={showFrom} previousPrice={previousPrice} unitPrice={unitPrice} />
 
-                    {/* Sin `oneLine`: la columna de texto mide unos 170 px en
-                        un móvil de 375 y "$900 añadiendo 6 más" no cabe en
-                        una línea; con nowrap se salía de la tarjeta */}
-                    {notice && <NoticeChip text={notice} />}
-                    {note && <CardNote text={note} />}
+                    <CardOffer notice={notice} note={note} reserveNotice={reserveNotice} />
 
                     <div className={styles.purchase}>
                         <CardPurchase

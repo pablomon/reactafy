@@ -54,6 +54,27 @@ describe("tierForQuantity / nextTier", () => {
 });
 
 describe("toCardData", () => {
+    it("reserva el aviso durante la carga según el indicador del catálogo", () => {
+        expect(toCardData(product({ hasVolumeDiscount: true }), undefined, 0).reserveNotice).toBe(true);
+        expect(toCardData(product({ hasVolumeDiscount: false }), undefined, 0).reserveNotice).toBe(false);
+        expect(toCardData(product(), undefined, 0).reserveNotice).toBe(true);
+    });
+
+    it("los precios recibidos prevalecen sobre un indicador desactualizado", () => {
+        const card = toCardData(product({ hasVolumeDiscount: false }), tiered, 0);
+        expect(card.notice).toBe("$356.34 añadiendo 15 más");
+
+        const withoutTiers = toCardData(product({ hasVolumeDiscount: true }), flat, 0);
+        expect(withoutTiers.notice).toBeUndefined();
+        expect(withoutTiers.reserveNotice).toBeFalsy();
+    });
+
+    it("libera el espacio al alcanzar el último tramo", () => {
+        const card = toCardData(product({ hasVolumeDiscount: true }), tiered, 30);
+        expect(card.notice).toBeUndefined();
+        expect(card.reserveNotice).toBeFalsy();
+    });
+
     it("fuera del carrito: 'desde', precio por botella del último tramo y aviso del siguiente", () => {
         const card = toCardData(product(), tiered, 0);
 

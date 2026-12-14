@@ -91,9 +91,10 @@ export function toCardData(
         price: "",
     };
 
-    // Sin precio (falló la petición de precios): la tarjeta sale igual,
-    // solo que sin bloque de precio.
+    // Sin indicador (caché anterior) conservamos la reserva durante la carga.
+    // Una vez resuelto el precio manda el aviso calculado para este carrito.
     if (!price) {
+        base.reserveNotice = product.hasVolumeDiscount !== false;
         return base;
     }
 
