@@ -215,12 +215,39 @@
 }
 
 /* ============ Escritorio (≥ 992 px) ============
-   El panel sigue a pantalla completa (decisión de Pablo para los paneles
-   de la cabecera), pero su contenido se alinea con el de la web: 1200 px
-   centrados (--page-inset). Los productos, en rejilla como en /buscar. */
+   El panel ya no baja desde arriba tapándolo todo: aparece DEBAJO de la
+   barra de la cabecera (marquesina + barra = --header-height), que
+   sigue a la vista con su campo, donde se escribe (Pablo, 2026-12-15).
+   Tapa la fila de departamentos y la página hasta abajo. Va dentro de
+   la cabecera (no en un portal), así que su z-index cuenta dentro de la
+   de esta (31): por encima de la fila de departamentos (30).
+   El contenido se alinea con el de la web: 1200 px centrados
+   (--page-inset). Los productos, en rejilla como en /buscar. */
 @media (min-width: 992px) {
-    .head,
+    .panel {
+        top: var(--header-height);
+        z-index: 1;
+        border-top: 1px solid var(--color-border);
+        /* Aparece con un fundido y un desliz corto, sin salir de detrás
+           de la barra (un translateY(-100%) la cruzaría por encima) */
+        opacity: 0;
+        transform: translateY(-8px);
+        transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s linear 0.2s;
+    }
+
+    .panel[data-open="true"] {
+        opacity: 1;
+        transform: none;
+        transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s;
+    }
+
+    /* Por si se pinta antes de saber que es escritorio (primer pintado) */
+    .head {
+        display: none;
+    }
+
     .body {
+        padding-top: var(--spacing-xl);
         padding-right: var(--page-inset);
         padding-left: var(--page-inset);
     }
@@ -233,6 +260,15 @@
 
     .products > li {
         display: flex;
+    }
+}
+
+/* Va después de las reglas de escritorio: si no, sus transiciones
+   pisarían el "sin movimiento" de arriba */
+@media (prefers-reduced-motion: reduce) {
+    .panel,
+    .panel[data-open="true"] {
+        transition: none;
     }
 }
 

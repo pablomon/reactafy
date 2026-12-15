@@ -9,7 +9,7 @@ import type { CategorySummary } from "@/types/category";
 import { formatPrice } from "@/utils/formatPrice";
 import HeaderAccount from "./HeaderAccount";
 import HeaderCart from "./HeaderCart";
-import { HeaderSearchButton, HeaderSearchProvider } from "./HeaderSearch";
+import { HeaderSearchBar, HeaderSearchProvider } from "./HeaderSearch";
 import HeaderSubnav from "./HeaderSubnav";
 import Marquee, { type MarqueePart } from "./Marquee";
 import MobileMenu, { type MenuDepartment } from "./MobileMenu";
@@ -60,7 +60,7 @@ export default async function Header() {
     ];
 
     // HeaderSearchProvider envuelve la barra y la franja porque las dos
-    // tienen un botón que abre el mismo buscador (ver HeaderSearch.tsx)
+    // manejan el mismo buscador (ver HeaderSearch.tsx)
     return (
         <HeaderSearchProvider brands={brands} departments={departments} whatsappUrl={store.whatsappUrl}>
             {/* Marquesina + barra: fijas arriba siempre (position: sticky) */}
@@ -80,8 +80,15 @@ export default async function Header() {
                         />
                     </Link>
 
-                    {/* Buscador en la barra: solo en escritorio (CSS) */}
-                    <HeaderSearchButton className={styles.search} />
+                    {/* Buscador en la barra: campo de verdad, solo en
+                        escritorio (CSS). Lleva detrás el panel de
+                        resultados, que en móvil se abre a pantalla
+                        completa desde el botón de la franja. */}
+                    <HeaderSearchBar
+                        className={styles.search}
+                        fieldClassName={styles.searchField}
+                        inputClassName={styles.searchInput}
+                    />
 
                     <div className={styles.actions}>
                         <HeaderAccount />

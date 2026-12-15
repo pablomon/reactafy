@@ -2,8 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent, type KeyboardEvent, type RefObject } from "react";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef, useSyncExternalStore, type RefObject } from "react";
 import { createPortal } from "react-dom";
 
 import BrandsGrid from "@/components/BrandsGrid";
@@ -11,20 +11,24 @@ import CartListCard from "@/components/CartListCard";
 import CloseButton from "@/components/CloseButton";
 import type { MenuDepartment } from "@/components/MobileMenu";
 import Chip from "@/components/ui/Chip";
-import { usePopularProducts, useSearchSuggestions } from "@/hooks/useSearchSuggestions";
+import useIsDesktop from "@/hooks/useIsDesktop";
+import type { SearchCombobox } from "@/hooks/useSearchCombobox";
+import { usePopularProducts } from "@/hooks/useSearchSuggestions";
 import type { BrandSummary } from "@/types/brand";
-import { brandPath } from "@/utils/brandPath";
 import { categoryPath } from "@/utils/categoryPath";
 import { groupBrandsByType } from "@/utils/groupBrandsByType";
 import { searchPath } from "@/utils/searchPath";
-import { SEARCH_MAX_LENGTH, toSafeSearchQuery } from "@/utils/security/toSafeSearchQuery";
+import { SEARCH_MAX_LENGTH } from "@/utils/security/toSafeSearchQuery";
 import styles from "./SearchPanel.module.css";
 
 type SearchPanelProps = {
     open: boolean;
     onClose: () => void;
-    // Referencia al campo, creada por quien abre el panel: así puede darle
-    // el foco DENTRO del mismo toque que lo abre (ver HeaderSubnav).
+    // Texto, sugerencias y teclado: viven fuera (HeaderSearchProvider)
+    // porque en escritorio el campo es el de la barra, no uno del panel
+    combobox: SearchCombobox;
+    // Referencia al campo de MÓVIL, creada por quien abre el panel: así
+    // puede darle el foco DENTRO del mismo toque que lo abre.
     // RefObject es una "caja" { current } que React rellena con el <input>.
     inputRef: RefObject<HTMLInputElement | null>;
     brands: BrandSummary[];
@@ -33,16 +37,12 @@ type SearchPanelProps = {
     whatsappUrl: string;
 };
 
-// Una sugerencia que se puede señalar con las flechas: marca o categoría.
-// Es una "unión discriminada": `kind` dice cuál de las dos es, y
-// TypeScript sabe qué campos tiene cada una (como un switch sobre un
-// enum en C#, pero comprobado por el compilador).
-type Option =
-    | { kind: "brand"; id: string; href: string; name: string; image: string | null }
-    | { kind: "category"; id: string; href: string; name: string; parent: string | null };
-
-// Pantalla de búsqueda (Figma 7, 8 y 9). Baja desde arriba, a pantalla
-// completa, como el panel de marcas.
+// Pantalla de búsqueda (Figma 7, 8 y 9).
+//   - Móvil: baja desde arriba, a pantalla completa, con su propio campo
+//     (diálogo modal, como el panel de marcas).
+//   - Escritorio: aparece DEBAJO de la barra de la cabecera, sin campo:
+//     se escribe en el de la barra (HeaderSearchBar). Ya no es un
+//     diálogo modal, porque el campo que lo maneja queda fuera de él.
 //
 // ACCESIBILIDAD: patrón "combobox con listbox" de la W3C (ARIA APG).
 // El foco se queda SIEMPRE en el campo; las flechas mueven una opción
@@ -50,41 +50,15 @@ type Option =
 // aria-activedescendant. Las tarjetas de producto llevan botones (el
 // stepper) y una opción de listbox no puede contener controles, así que
 // los productos van en una lista normal debajo, alcanzable con Tab.
-export default function SearchPanel({ open, onClose, inputRef, brands, departments, whatsappUrl }: SearchPanelProps) {
-    const router = useRouter();
+export default function SearchPanel({ open, onClose, combobox, inputRef, brands, departments, whatsappUrl }: SearchPanelProps) {
     const pathname = usePathname();
+    const isDesktop = useIsDesktop();
 
-    const [text, setText] = useState("");
-    // Opción señalada con las flechas; -1 = ninguna
-    const [activeIndex, setActiveIndex] = useState(-1);
+    const {
+        text, changeText, query, status, results, prices, options, active,
+        setActiveIndex, total, nothingFound, go, handleKeyDown, handleSubmit,
+    } = combobox;
 
-    const query = toSafeSearchQuery(text);
-    const { status, results, prices } = useSearchSuggestions(text);
-
-    const options: Option[] = results
-        ? [
-            ...results.brands.map((brand): Option => ({
-                kind: "brand",
-                id: `search-brand-${brand.slug}`,
-                href: brandPath(brand.slug),
-                name: brand.name,
-                image: brand.image,
-            })),
-            ...results.categories.map((category): Option => ({
-                kind: "category",
-                id: `search-category-${category.slug}`,
-                href: categoryPath(category.path),
-                name: category.name,
-                parent: category.parent,
-            })),
-        ]
-        : [];
-
-    // Si la lista se acorta, la señalada puede quedar fuera
-    const active = activeIndex < options.length ? activeIndex : -1;
-
-    const total = results?.pagination.total ?? 0;
-    const nothingFound = status === "ready" && results !== null && total === 0 && options.length === 0;
     const popular = usePopularProducts(open && nothingFound);
 
     // Marcas por tipo, cada tipo ordenado por ventas (la especificación
@@ -98,9 +72,12 @@ export default function SearchPanel({ open, onClose, inputRef, brands, departmen
     useEffect(() => {
         if (!open) return;
 
-        // Respaldo (escritorio, teclado): normalmente el campo ya tiene el
-        // foco, porque se lo da HeaderSubnav al abrir.
-        inputRef.current?.focus();
+        // Móvil: respaldo por si el campo no tiene ya el foco (se lo da
+        // HeaderSearchButton al abrir). En escritorio el foco está en el
+        // campo de la barra y ahí se queda.
+        if (!isDesktop) {
+            inputRef.current?.focus();
+        }
 
         function onKeyDown(event: globalThis.KeyboardEvent) {
             if (event.key === "Escape") onClose();
@@ -113,7 +90,7 @@ export default function SearchPanel({ open, onClose, inputRef, brands, departmen
             document.removeEventListener("keydown", onKeyDown);
             document.body.style.overflow = "";
         };
-    }, [open, onClose, inputRef]);
+    }, [open, onClose, inputRef, isDesktop]);
 
     // Se cierra al llegar a otra página (tocar una tarjeta, una marca…).
     // Se guarda la ruta anterior en una ref para no cerrarlo al montar.
@@ -124,35 +101,6 @@ export default function SearchPanel({ open, onClose, inputRef, brands, departmen
             onClose();
         }
     }, [pathname, onClose]);
-
-    function go(href: string) {
-        router.push(href);
-        onClose();
-    }
-
-    function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
-        if (options.length === 0) return;
-
-        if (event.key === "ArrowDown") {
-            event.preventDefault();   // si no, el cursor salta al final del texto
-            setActiveIndex((active + 1) % options.length);
-        } else if (event.key === "ArrowUp") {
-            event.preventDefault();
-            setActiveIndex(active <= 0 ? options.length - 1 : active - 1);
-        } else if (event.key === "Enter" && active >= 0) {
-            event.preventDefault();   // abre la señalada en vez de enviar
-            go(options[active].href);
-        }
-    }
-
-    // Enter sin opción señalada: página de resultados. El formulario
-    // también funciona sin JavaScript (action + method GET).
-    function handleSubmit(event: FormEvent<HTMLFormElement>) {
-        event.preventDefault();
-        if (query !== null) {
-            go(searchPath(query));
-        }
-    }
 
     // Lo que anuncia el lector de pantalla al cambiar los resultados
     let announcement = "";
@@ -167,50 +115,57 @@ export default function SearchPanel({ open, onClose, inputRef, brands, departmen
     // Mismo truco que BrandsPanel: en el servidor no hay document.body
     const isClient = useSyncExternalStore(subscribeNothing, () => true, () => false);
 
+    // Escritorio: zona de la página con nombre (region), no diálogo.
+    // Móvil: diálogo modal a pantalla completa.
+    // Es un objeto con los atributos que luego se "esparcen" en el <div>
+    // con {...dialogProps} (spread: como pasar todas las propiedades de
+    // un objeto de golpe).
+    const dialogProps = isDesktop
+        ? { role: "region", "aria-label": "Resultados de la búsqueda" }
+        : { role: "dialog", "aria-modal": true, "aria-label": "Buscar" };
+
     const panel = (
         <div
             id="search-panel"
             className={styles.panel}
             data-open={open}
-            role="dialog"
-            aria-modal="true"
-            aria-label="Buscar"
+            {...dialogProps}
             inert={!open}
         >
-            <form role="search" action="/buscar/" method="get" className={styles.head} onSubmit={handleSubmit}>
-                <div className={styles.field}>
-                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-                        <circle cx="9" cy="9" r="7.5" stroke="currentColor" strokeWidth="1.5" />
-                        <path d="M14.5 14.5 19 19" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-                    </svg>
-                    <input
-                        ref={inputRef}
-                        type="search"
-                        name="q"
-                        value={text}
-                        onChange={(event) => {
-                            setText(event.target.value);
-                            setActiveIndex(-1);
-                        }}
-                        onKeyDown={handleKeyDown}
-                        placeholder="Buscar producto o marca"
-                        aria-label="Buscar producto o marca"
-                        role="combobox"
-                        aria-expanded={options.length > 0}
-                        aria-controls={options.length > 0 ? "search-listbox" : undefined}
-                        aria-autocomplete="list"
-                        aria-activedescendant={active >= 0 ? options[active].id : undefined}
-                        // Teclado del móvil: tecla "Buscar" y sin autocorrector
-                        enterKeyHint="search"
-                        autoComplete="off"
-                        autoCorrect="off"
-                        spellCheck={false}
-                        maxLength={SEARCH_MAX_LENGTH}
-                        className={styles.input}
-                    />
-                </div>
-                <CloseButton aria-label="Cerrar el buscador" onClick={onClose} />
-            </form>
+            {/* Campo propio solo en móvil: en escritorio se usa el de la barra */}
+            {!isDesktop && (
+                <form role="search" action="/buscar/" method="get" className={styles.head} onSubmit={handleSubmit}>
+                    <div className={styles.field}>
+                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                            <circle cx="9" cy="9" r="7.5" stroke="currentColor" strokeWidth="1.5" />
+                            <path d="M14.5 14.5 19 19" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+                        </svg>
+                        <input
+                            ref={inputRef}
+                            type="search"
+                            name="q"
+                            value={text}
+                            onChange={(event) => changeText(event.target.value)}
+                            onKeyDown={handleKeyDown}
+                            placeholder="Buscar producto o marca"
+                            aria-label="Buscar producto o marca"
+                            role="combobox"
+                            aria-expanded={options.length > 0}
+                            aria-controls={options.length > 0 ? "search-listbox" : undefined}
+                            aria-autocomplete="list"
+                            aria-activedescendant={active >= 0 ? options[active].id : undefined}
+                            // Teclado del móvil: tecla "Buscar" y sin autocorrector
+                            enterKeyHint="search"
+                            autoComplete="off"
+                            autoCorrect="off"
+                            spellCheck={false}
+                            maxLength={SEARCH_MAX_LENGTH}
+                            className={styles.input}
+                        />
+                    </div>
+                    <CloseButton aria-label="Cerrar el buscador" onClick={() => onClose()} />
+                </form>
+            )}
 
             {/* Solo para lectores de pantalla: aria-live lee los cambios */}
             <p className={styles.visuallyHidden} aria-live="polite">{announcement}</p>
@@ -289,7 +244,7 @@ export default function SearchPanel({ open, onClose, inputRef, brands, departmen
                         )}
 
                         {total > 0 && (
-                            <Link href={searchPath(query)} className={styles.seeAll} onClick={onClose}>
+                            <Link href={searchPath(query)} className={styles.seeAll} onClick={() => onClose()}>
                                 Ver {total === 1 ? "el resultado" : `los ${total} resultados`} →
                             </Link>
                         )}
@@ -337,7 +292,9 @@ export default function SearchPanel({ open, onClose, inputRef, brands, departmen
         </div>
     );
 
-    return isClient ? createPortal(panel, document.body) : panel;
+    // Móvil: al final del <body> (portal), por encima de todo. Escritorio:
+    // donde se declara, detrás del campo de la barra (ver HeaderSearchBar).
+    return isClient && !isDesktop ? createPortal(panel, document.body) : panel;
 }
 
 function subscribeNothing() {

@@ -1,39 +1,65 @@
 "use client";
 
-import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type FocusEvent, type ReactNode, type RefObject } from "react";
 import { flushSync } from "react-dom";
 
+import { useSearchCombobox, type SearchCombobox } from "@/hooks/useSearchCombobox";
+import useIsDesktop from "@/hooks/useIsDesktop";
 import type { BrandSummary } from "@/types/brand";
+import { SEARCH_MAX_LENGTH } from "@/utils/security/toSafeSearchQuery";
 import type { MenuDepartment } from "./MobileMenu";
 import SearchPanel from "./search/SearchPanel";
 
-// Buscador de la cabecera, separado en dos piezas que comparten estado:
+// Buscador de la cabecera, en tres piezas que comparten estado:
 //
-//   - HeaderSearchProvider: guarda si el panel está abierto y pinta el
-//     panel UNA sola vez.
-//   - HeaderSearchButton: el "campo" que lo abre. Hay dos: en móvil va
-//     en la franja de debajo (HeaderSubnav) y en escritorio en la barra
-//     principal, entre el logo y la cuenta (Figma "Cabecera
-//     escritorio"). El CSS esconde el que no toca.
+//   - HeaderSearchProvider: guarda si el panel está abierto y el texto
+//     escrito (useSearchCombobox). No pinta nada propio.
+//   - HeaderSearchButton (MÓVIL, en la franja de debajo): parece un
+//     campo pero es un botón; abre el panel a pantalla completa, que
+//     lleva dentro su propio campo.
+//   - HeaderSearchBar (ESCRITORIO, en la barra principal): un campo de
+//     verdad. Al pulsarlo, el panel aparece DEBAJO de la barra, sin
+//     campo propio: se escribe en el de la barra (Pablo, 2026-12-15).
+//     También es quien coloca el panel en la página.
 //
-// ¿Por qué un contexto? Los dos botones viven en ramas distintas del
-// árbol (la barra y la franja) y los dos tienen que abrir el mismo
-// panel. Un contexto de React es como un servicio registrado en la
-// inyección de dependencias de C#: el proveedor lo crea y cualquier
-// componente de dentro lo pide con useContext, sin pasarlo de mano en
-// mano por props.
+// ¿Por qué un contexto? Los botones y el campo viven en ramas distintas
+// del árbol (la barra y la franja) y todos manejan el mismo buscador.
+// Un contexto de React es como un servicio registrado en la inyección
+// de dependencias de C#: el proveedor lo crea y cualquier componente de
+// dentro lo pide con useContext, sin pasarlo de mano en mano por props.
+
+type CloseOptions = {
+    // Devolver el foco a quien abrió el buscador (sí con Escape o ✕; no
+    // si se cerró porque el usuario pulsó o tabuló a otra cosa: quitarle
+    // el foco de donde lo acaba de poner sería un tirón)
+    restoreFocus: boolean;
+};
 
 type HeaderSearchContextValue = {
     searchOpen: boolean;
     openSearch: (trigger: HTMLButtonElement) => void;
+    openFromBar: (input: HTMLInputElement) => void;
+    closeSearch: (options?: CloseOptions) => void;
+    combobox: SearchCombobox;
+    // Campo del panel de móvil (en escritorio no se pinta)
+    panelInputRef: RefObject<HTMLInputElement | null>;
+    brands: BrandSummary[];
+    departments: MenuDepartment[];
+    whatsappUrl: string;
 };
 
-// Valor por defecto: solo se usa si un botón se pinta fuera del
-// proveedor (no debería pasar); así no rompe, simplemente no abre nada.
-const HeaderSearchContext = createContext<HeaderSearchContextValue>({
-    searchOpen: false,
-    openSearch: () => {},
-});
+// Sin valor por defecto útil: el buscador no puede funcionar fuera del
+// proveedor (necesita el estado), así que es mejor que falle en
+// desarrollo a que no haga nada en silencio.
+const HeaderSearchContext = createContext<HeaderSearchContextValue | null>(null);
+
+function useHeaderSearch(): HeaderSearchContextValue {
+    const value = useContext(HeaderSearchContext);
+    if (value === null) {
+        throw new Error("El buscador de la cabecera tiene que ir dentro de HeaderSearchProvider");
+    }
+    return value;
+}
 
 type HeaderSearchProviderProps = {
     brands: BrandSummary[];
@@ -46,14 +72,15 @@ type HeaderSearchProviderProps = {
 export function HeaderSearchProvider({ brands, departments, whatsappUrl, children }: HeaderSearchProviderProps) {
     const [searchOpen, setSearchOpen] = useState(false);
 
-    // El campo de verdad vive en SearchPanel, pero la referencia se crea
-    // aquí para poder darle el foco desde el mismo toque que abre el panel.
-    const searchInputRef = useRef<HTMLInputElement>(null);
+    // El campo del panel de móvil vive en SearchPanel, pero la referencia
+    // se crea aquí para poder darle el foco desde el mismo toque que abre
+    // el panel.
+    const panelInputRef = useRef<HTMLInputElement>(null);
 
-    // Botón que abrió el panel (el de móvil o el de escritorio): al
-    // cerrar, el foco vuelve a él y quien navega con teclado o lector de
-    // pantalla no pierde su sitio.
-    const triggerRef = useRef<HTMLButtonElement | null>(null);
+    // Quien abrió el panel (botón de móvil o campo de escritorio): al
+    // cerrar con Escape, el foco vuelve a él y quien navega con teclado o
+    // lector de pantalla no pierde su sitio.
+    const triggerRef = useRef<HTMLElement | null>(null);
 
     // Abrir el buscador CON el teclado del móvil ya fuera.
     //
@@ -71,42 +98,51 @@ export function HeaderSearchProvider({ brands, departments, whatsappUrl, childre
     const openSearch = useCallback((trigger: HTMLButtonElement) => {
         triggerRef.current = trigger;
         flushSync(() => setSearchOpen(true));
-        searchInputRef.current?.focus();
+        panelInputRef.current?.focus();
+    }, []);
+
+    // Escritorio: el foco ya está en el campo de la barra (el usuario lo
+    // ha pulsado o está escribiendo en él), así que basta con abrir.
+    const openFromBar = useCallback((input: HTMLInputElement) => {
+        triggerRef.current = input;
+        setSearchOpen(true);
     }, []);
 
     // useCallback guarda la misma función entre renders: SearchPanel la
     // usa dentro de un useEffect y, si cambiara en cada render, el
     // efecto se volvería a ejecutar sin necesidad.
-    const closeSearch = useCallback(() => {
+    //
+    // `options?: CloseOptions` = parámetro opcional, como un parámetro
+    // con valor por defecto en C# (CloseOptions? options = null).
+    const closeSearch = useCallback((options?: CloseOptions) => {
         setSearchOpen(false);
-        triggerRef.current?.focus();
+        const restoreFocus = options?.restoreFocus ?? true;   // ?? = el ?? de C#
+        if (restoreFocus) {
+            triggerRef.current?.focus();
+        }
     }, []);
 
+    const combobox = useSearchCombobox(closeSearch);
+
     return (
-        <HeaderSearchContext.Provider value={{ searchOpen, openSearch }}>
+        <HeaderSearchContext.Provider
+            value={{ searchOpen, openSearch, openFromBar, closeSearch, combobox, panelInputRef, brands, departments, whatsappUrl }}
+        >
             {children}
-            <SearchPanel
-                open={searchOpen}
-                onClose={closeSearch}
-                inputRef={searchInputRef}
-                brands={brands}
-                departments={departments}
-                whatsappUrl={whatsappUrl}
-            />
         </HeaderSearchContext.Provider>
     );
 }
 
 type HeaderSearchButtonProps = {
-    // El aspecto lo pone quien lo coloca (la barra o la franja)
+    // El aspecto lo pone quien lo coloca (la franja de móvil)
     className: string;
 };
 
-// Parece un campo, pero es un botón: abre la pantalla de búsqueda
+// MÓVIL. Parece un campo, pero es un botón: abre la pantalla de búsqueda
 // (especificación: "al tocarlo abre la pantalla de búsqueda"), donde
 // está el campo de verdad.
 export function HeaderSearchButton({ className }: HeaderSearchButtonProps) {
-    const { searchOpen, openSearch } = useContext(HeaderSearchContext);
+    const { searchOpen, openSearch } = useHeaderSearch();
 
     return (
         <button
@@ -119,12 +155,138 @@ export function HeaderSearchButton({ className }: HeaderSearchButtonProps) {
             aria-expanded={searchOpen}
             aria-controls="search-panel"
         >
-            {/* Lupa en SVG: el carácter ⌕ salía demasiado pequeño */}
-            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-                <circle cx="9" cy="9" r="7.5" stroke="currentColor" strokeWidth="1.5" />
-                <path d="M14.5 14.5 19 19" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-            </svg>
+            <SearchIcon />
             Buscar producto o marca
         </button>
+    );
+}
+
+type HeaderSearchBarProps = {
+    // Zona del buscador en la barra (oculta en móvil por CSS)
+    className: string;
+    fieldClassName: string;
+    inputClassName: string;
+};
+
+// ESCRITORIO. Campo de verdad en la barra + el panel de resultados.
+//
+// El panel se pinta aquí, justo detrás del campo, y no al final de la
+// cabecera: el orden del HTML es el orden del tabulador, así que con Tab
+// se pasa del campo a los resultados, sin cruzar la cuenta, el carrito
+// y la fila de departamentos (que quedan tapados por el panel).
+// En móvil el panel se "teletransporta" al final del <body> (portal) y
+// esta zona está oculta: allí da igual dónde se declare.
+export function HeaderSearchBar({ className, fieldClassName, inputClassName }: HeaderSearchBarProps) {
+    const { searchOpen, openFromBar, closeSearch, combobox, panelInputRef, brands, departments, whatsappUrl } =
+        useHeaderSearch();
+    const isDesktop = useIsDesktop();
+    const areaRef = useRef<HTMLDivElement>(null);
+
+    // Escritorio, abierto: un clic FUERA del campo y del panel (logo,
+    // cuenta, carrito, marquesina) lo cierra. pointerdown y no click:
+    // así se cierra antes de que se abra, por ejemplo, el carrito.
+    useEffect(() => {
+        if (!isDesktop || !searchOpen) return;
+
+        function onPointerDown(event: PointerEvent) {
+            // `as Node`: el evento dice EventTarget (algo genérico) y
+            // contains() pide un Node. Es un cast, como (Node)target en C#.
+            if (!areaRef.current?.contains(event.target as Node)) {
+                closeSearch({ restoreFocus: false });
+            }
+        }
+
+        document.addEventListener("pointerdown", onPointerDown);
+        return () => document.removeEventListener("pointerdown", onPointerDown);
+    }, [isDesktop, searchOpen, closeSearch]);
+
+    // Escritorio: si el foco sale de la zona con el teclado (Tab desde el
+    // último resultado, Mayús+Tab desde el campo), se cierra.
+    // onBlur de React avisa también cuando el foco sale de un hijo (es el
+    // evento "focusout" del navegador). relatedTarget = a dónde va el
+    // foco; null si se pulsa en un hueco sin foco (eso no cierra).
+    function handleBlur(event: FocusEvent<HTMLDivElement>) {
+        if (!isDesktop || !searchOpen) return;
+
+        const next = event.relatedTarget;
+        if (next !== null && !event.currentTarget.contains(next)) {
+            closeSearch({ restoreFocus: false });
+        }
+    }
+
+    const { text, changeText, options, active, handleKeyDown, handleSubmit } = combobox;
+
+    return (
+        <div ref={areaRef} className={className} onBlur={handleBlur}>
+            <form role="search" action="/buscar/" method="get" className={fieldClassName} onSubmit={handleSubmit}>
+                <SearchIcon />
+                <input
+                    type="search"
+                    name="q"
+                    value={text}
+                    onChange={(event) => {
+                        changeText(event.target.value);
+                        // Borrar el texto no abre (ver Escape, abajo)
+                        if (!searchOpen && event.target.value !== "") {
+                            openFromBar(event.currentTarget);
+                        }
+                    }}
+                    // Abre al pulsar, no al recibir el foco: el foco
+                    // también vuelve aquí solo (al cerrar con Escape) y
+                    // entonces no debe reabrirse.
+                    onPointerDown={(event) => openFromBar(event.currentTarget)}
+                    onKeyDown={(event) => {
+                        // Escape en un <input type="search"> BORRA el texto
+                        // por defecto (y eso lanza onChange). Aquí Escape
+                        // solo cierra el panel (lo hace SearchPanel) y el
+                        // texto se queda, por si se quiere seguir.
+                        if (event.key === "Escape") {
+                            event.preventDefault();
+                            return;
+                        }
+
+                        // Con teclado: la flecha abajo también lo abre
+                        if (!searchOpen && event.key === "ArrowDown") {
+                            event.preventDefault();
+                            openFromBar(event.currentTarget);
+                            return;
+                        }
+                        handleKeyDown(event);
+                    }}
+                    placeholder="Buscar producto o marca"
+                    aria-label="Buscar producto o marca"
+                    role="combobox"
+                    aria-expanded={searchOpen && options.length > 0}
+                    aria-controls={options.length > 0 ? "search-listbox" : "search-panel"}
+                    aria-autocomplete="list"
+                    aria-activedescendant={searchOpen && active >= 0 ? options[active].id : undefined}
+                    autoComplete="off"
+                    autoCorrect="off"
+                    spellCheck={false}
+                    maxLength={SEARCH_MAX_LENGTH}
+                    className={inputClassName}
+                />
+            </form>
+
+            <SearchPanel
+                open={searchOpen}
+                onClose={closeSearch}
+                combobox={combobox}
+                inputRef={panelInputRef}
+                brands={brands}
+                departments={departments}
+                whatsappUrl={whatsappUrl}
+            />
+        </div>
+    );
+}
+
+// Lupa en SVG: el carácter ⌕ salía demasiado pequeño
+function SearchIcon() {
+    return (
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <circle cx="9" cy="9" r="7.5" stroke="currentColor" strokeWidth="1.5" />
+            <path d="M14.5 14.5 19 19" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+        </svg>
     );
 }

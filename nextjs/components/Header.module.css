@@ -53,23 +53,44 @@
 }
 
 /* Buscador de la barra: solo en escritorio (se muestra más abajo).
-   Mismo aspecto que el de móvil (pastilla azul suave). composes va aquí
-   y no dentro del @media: CSS Modules no lo admite en reglas anidadas. */
+   .search es la zona (campo + panel de resultados, que va con
+   position: fixed y no ocupa sitio en la rejilla); .searchField, la
+   pastilla azul suave, igual que la de móvil. composes va aquí y no
+   dentro del @media: CSS Modules no lo admite en reglas anidadas. */
 .search {
-    composes: texto from "./ui/typography.module.css";
     display: none;
+}
+
+.searchField {
+    display: flex;
     align-items: center;
     gap: var(--spacing-sm);
     width: 100%;
     min-height: 44px;
     padding: 0 var(--spacing-lg);
-    border: 0;
     border-radius: var(--radius-pill);
     background: var(--color-surface);
     color: var(--color-muted);
+    cursor: text;
+}
+
+.searchInput {
+    composes: texto from "./ui/typography.module.css";
+    flex: 1;
+    min-width: 0;
+    padding: var(--spacing-sm) 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-text);
     font-family: inherit;
-    text-align: left;
-    cursor: pointer;
+}
+
+.searchInput::placeholder {
+    color: var(--color-muted);
+}
+
+.searchInput:focus {
+    outline: none;
 }
 
 /* ---- Cuenta ----
@@ -225,14 +246,15 @@
     }
 
     .search {
-        display: flex;
+        display: block;
     }
 
-    .search:hover {
+    .searchField:hover {
         color: var(--color-text);
     }
 
-    .search:focus-visible {
+    /* Con el foco en el campo, el anillo va en toda la pastilla */
+    .searchField:focus-within {
         outline: 2px solid var(--color-accent);
         outline-offset: 1px;
     }
