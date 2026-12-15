@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { notFound, redirect } from "next/navigation";
 
 import AccountBreadcrumbs from "@/components/account/AccountBreadcrumbs";
@@ -18,9 +19,9 @@ type OrderPageProps = {
 
 // Detalle de un pedido (Figma: 24 en móvil, D20 en escritorio): migas,
 // título, fecha y dirección de entrega en una línea, productos en filas
-// sencillas (nombre, × cantidad, importe), totales y "Repetir este
-// pedido" a todo el ancho. Más ligero que antes (fotos y cajas de
-// dirección): es una pantalla para consultar y repetir, no para comprar.
+// sencillas (foto, nombre, × cantidad, importe), totales y "Repetir este
+// pedido" a todo el ancho. La foto pequeña no está en el Figma; Pablo la
+// quiso (2026-12-15) para reconocer los productos de un vistazo.
 //
 // Si el pedido no existe o es de otra persona, 404 (el plugin comprueba
 // que sea del usuario del token).
@@ -86,6 +87,11 @@ export default async function OrderPage({ params }: OrderPageProps) {
                         // id + posición: un mismo producto puede venir en dos
                         // líneas (p. ej. la de regalo de una promoción)
                         <li key={`${item.id}-${index}`} className={styles.line}>
+                            {/* alt="": el nombre ya está al lado; leerlo
+                                dos veces no aporta */}
+                            <span className={styles.lineImage}>
+                                {item.image && <Image src={item.image} alt="" width={96} height={96} />}
+                            </span>
                             <span className={styles.lineName}>{item.name}</span>
                             {/* "× 10" a la vista; "10 cajas" para el lector */}
                             <span className={styles.lineQuantity}>

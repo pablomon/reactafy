@@ -32,14 +32,34 @@
    ahí la pone .lines, que cierra la lista antes de los totales) */
 .line {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto auto;
-    align-items: baseline;
+    grid-template-columns: 48px minmax(0, 1fr) auto auto;
+    align-items: center;
     gap: var(--spacing-md);
     padding: var(--spacing-md) 0;
 }
 
 .line + .line {
     border-top: 1px solid var(--color-border);
+}
+
+/* Foto de 48 px sobre el azul suave, como en el carrito */
+.lineImage {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+}
+
+/* multiply: el blanco de la foto se funde con el azul del fondo */
+.lineImage img {
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+    mix-blend-mode: multiply;
 }
 
 .lineName {
