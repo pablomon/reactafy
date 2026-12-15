@@ -200,7 +200,8 @@ export default async function ProductPage(props: ProductPageProps) {
     // arriba, gana el más útil para decidir: Agotado > Top ventas > Nuevo.
     const statusBadge = topBadge(outOfStock, product);
 
-    // Agotado: las alternativas suben justo debajo del aviso (estado 4b)
+    // Agotado: las alternativas suben justo debajo del aviso (estado 4b).
+    // El aviso no las menciona porque no siempre hay (upsells vacíos).
     const alternatives = (
         <ProductCarousel
             title="Otros formatos y marcas"
@@ -264,7 +265,7 @@ export default async function ProductPage(props: ProductPageProps) {
                         <>
                             {/* role="status": se anuncia al llegar a la página */}
                             <p className={styles.soldOutNotice} role="status">
-                                Agotado por ahora en esta presentación. Tienes alternativas justo debajo.
+                                Agotado por ahora en esta presentación.
                             </p>
                             {alternatives}
                         </>
