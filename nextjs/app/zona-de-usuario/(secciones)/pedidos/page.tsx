@@ -1,11 +1,13 @@
 import { redirect } from "next/navigation";
 
+import AccountBreadcrumbs from "@/components/account/AccountBreadcrumbs";
 import OrderCard from "@/components/account/OrderCard";
+import OrdersTable from "@/components/account/OrdersTable";
 import Button from "@/components/ui/Button";
 import EmptyState from "@/components/ui/EmptyState";
 import { getMyOrders } from "@/services/accountService";
 import { getStore } from "@/services/storeService";
-import styles from "../account.module.css";
+import styles from "@/app/zona-de-usuario/account.module.css";
 import { loginUrl } from "@/services/loginRedirect";
 
 type OrdersPageProps = {
@@ -27,6 +29,8 @@ export default async function OrdersPage({ searchParams }: OrdersPageProps) {
 
     return (
         <>
+            <AccountBreadcrumbs items={[{ name: "Mis pedidos" }]} />
+
             <h1 className={styles.title}>Mis pedidos</h1>
 
             {orders.length === 0 ? (
@@ -39,13 +43,26 @@ export default async function OrdersPage({ searchParams }: OrdersPageProps) {
                     <Button href="/tienda/">Ir a la tienda</Button>
                 </EmptyState>
             ) : (
-                <ul className={styles.orderList}>
-                    {orders.map((order) => (
-                        <li key={order.id}>
-                            <OrderCard order={order} timeZone={store.timezone} />
-                        </li>
-                    ))}
-                </ul>
+                // Dos versiones de la misma lista y el CSS enseña una:
+                // tarjetas en móvil (Figma 23) y tabla en escritorio (D19).
+                // display: none las quita también del lector de pantalla,
+                // así que nadie oye la lista dos veces. Se eligió esto y no
+                // "convertir la tabla en tarjetas con CSS" porque cambiar el
+                // display de una <table> hace que Safari pierda la
+                // semántica de tabla. Coste: el HTML de 10 pedidos, dos veces.
+                <>
+                    <ul className={`${styles.orderList} ${styles.mobileOnly}`}>
+                        {orders.map((order) => (
+                            <li key={order.id}>
+                                <OrderCard order={order} timeZone={store.timezone} />
+                            </li>
+                        ))}
+                    </ul>
+
+                    <div className={styles.desktopOnly}>
+                        <OrdersTable orders={orders} timeZone={store.timezone} />
+                    </div>
+                </>
             )}
 
             {pagination.totalPages > 1 && (

@@ -39,7 +39,7 @@ export default function HeaderAccount() {
 
     return (
         <Link
-            href={user ? "/zona-de-usuario/pedidos/" : loginHref}
+            href={user ? "/zona-de-usuario/" : loginHref}
             className={styles.account}
             aria-label={label}
         >

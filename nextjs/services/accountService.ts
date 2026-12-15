@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import { cache } from "react";
 
 import { siteConfig } from "@/config/site";
 import type {
@@ -64,9 +65,15 @@ async function accountFetch<T>(path: string): Promise<AccountResult<T>> {
     return { ok: true, data: (await response.json()) as T };
 }
 
-export function getMe() {
+// cache() de React: dentro de UNA petición, la segunda llamada devuelve
+// la misma promesa en vez de ir otra vez a WordPress. El layout de la
+// cuenta, el menú lateral y la página de contacto piden /me y así se
+// hace una sola petición. Es como un servicio "scoped" en ASP.NET: vive
+// lo que dura la petición, no se comparte entre usuarios. (Fuera del
+// render, en una Server Action, simplemente llama a la función.)
+export const getMe = cache(function getMe() {
     return accountFetch<AccountUser>("/me");
-}
+});
 
 export function getMyOrders(page = 1, perPage = siteConfig.ORDERS_PER_PAGE) {
     return accountFetch<OrdersPage>(`/me/orders?page=${page}&perPage=${perPage}`);

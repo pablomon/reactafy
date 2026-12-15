@@ -3,7 +3,7 @@
 import { useActionState, useContext, useEffect, useId } from "react";
 
 import { AuthContext } from "@/app/context/AuthContext";
-import { saveAccount, type AccountFormState } from "@/app/zona-de-usuario/cuenta/actions";
+import { saveAccount, type AccountFormState } from "@/app/zona-de-usuario/(secciones)/cuenta/actions";
 import FormField from "@/components/forms/FormField";
 import SubmitButton from "@/components/forms/SubmitButton";
 import FormStatus from "@/components/forms/FormStatus";

@@ -1,49 +1,239 @@
-/* ============ Estructura: menú de texto arriba + contenido ============
-   Una sola columna en móvil y escritorio (Pablo, 2026-12-09). En
-   pantallas anchas no se estira más de 760 px: los formularios a
-   1200 px de ancho se leen mal. */
+/* ============ Estructura ============
+   Figma "Aguafy v3 UX" (Pablo, 2026-12-15): índice "Mi cuenta" (D21,
+   26) y secciones con menú lateral en escritorio (D19, D20). Sustituye
+   a la columna de 760 px con pestañas arriba (2026-12-09). */
 .page {
     padding: var(--spacing-lg) 0 76px;
 }
 
 @media (min-width: 992px) {
     .page {
-        padding-top: var(--spacing-2xl);
+        padding-top: var(--spacing-xl);
     }
 }
 
+/* --page-inset: 16 px en móvil; en escritorio deja el contenido a
+   1200 px centrado (globals.css), como el resto de la web */
 .container {
-    max-width: 760px;
-    margin: 0 auto;
-    padding: 0 var(--spacing-md);
+    padding-inline: var(--page-inset);
+}
+
+/* ---------- Secciones: menú lateral + página ----------
+   Móvil: una columna, sin menú (se vuelve al índice con las migas).
+   Escritorio: 240 px de menú, 64 de hueco y el resto para la página
+   (896 px a 1440, como el Figma). minmax(0, 1fr) y no 1fr: deja que la
+   columna encoja por debajo del ancho de su contenido (una tabla
+   ancha haría scroll dentro, no empujaría la página). */
+.sections {
+    display: block;
+}
+
+.sidebar {
+    display: none;
+}
+
+@media (min-width: 992px) {
+    .sections {
+        display: grid;
+        grid-template-columns: 240px minmax(0, 1fr);
+        gap: 64px;
+        align-items: start;
+    }
+
+    /* En el Figma el saludo va a la altura del título de la página, y
+       las migas por encima de los dos. Las migas las pinta cada página
+       (solo ella sabe su nombre, p. ej. "Pedido #10482"), así que el
+       menú baja lo mismo que ocupan: una línea de 16 px + su margen. */
+    .sidebar {
+        display: flex;
+        flex-direction: column;
+        gap: var(--spacing-xs);
+        position: sticky;
+        top: calc(var(--header-height) + var(--spacing-xl));
+        padding-top: calc(var(--text-xs) * var(--line-height-xs) + var(--spacing-xl));
+    }
 }
 
 .content {
     min-width: 0;
-    margin-top: var(--spacing-xl);
     color: var(--color-text);
 }
 
-/* "Cerrar sesión" al final: es una acción, no una sección del menú */
-.logoutRow {
-    margin-top: var(--spacing-2xl);
+/* Migas de cada página: más aire debajo en escritorio (24, Figma) */
+.content > nav:first-child {
+    margin-bottom: var(--spacing-md);
 }
 
-/* ---------- Menú de la cuenta ----------
-   El aspecto está en ui/UnderlineNav. Aquí solo se coloca: en móvil la
-   fila sale del margen del contenedor y llega a los bordes de la
-   pantalla (la línea base y el difuminado también), con el mismo aire
-   dentro; desde 768 px las secciones caben y se queda en la columna. */
-.nav {
-    --underline-nav-inset: var(--spacing-md);
-    margin: 0 calc(var(--spacing-md) * -1);
-}
-
-@media (min-width: 768px) {
-    .nav {
-        --underline-nav-inset: 0;
-        margin: 0;
+@media (min-width: 992px) {
+    .content > nav:first-child {
+        margin-bottom: var(--spacing-xl);
     }
+}
+
+/* Esqueleto de las migas (loading.tsx): mismo alto y margen */
+.crumbsSkeleton {
+    composes: pequeno from "@/components/ui/typography.module.css";
+    margin: 0 0 var(--spacing-md);
+}
+
+@media (min-width: 992px) {
+    .crumbsSkeleton {
+        margin-bottom: var(--spacing-xl);
+    }
+}
+
+/* "Hola, Hotel Marquis": 16 bold */
+.sidebarGreeting {
+    composes: subtitulo from "@/components/ui/typography.module.css";
+    margin: 0 0 var(--spacing-sm);
+}
+
+.navList {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* 40 px de alto, texto a 12 px del borde (Figma). La activa, con el
+   fondo azul suave de la marca en vez del gris del wireframe: es el
+   mismo que usan el chip y el stepper activos. */
+.navLink {
+    composes: texto from "@/components/ui/typography.module.css";
+    display: flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0 var(--spacing-md);
+    border-radius: var(--radius-sm);
+    color: var(--color-text);
+    text-decoration: none;
+}
+
+.navLink:hover {
+    background: var(--color-surface-soft);
+}
+
+.navLink[aria-current="page"] {
+    composes: textoFuerte from "@/components/ui/typography.module.css";
+    background: var(--color-surface);
+}
+
+.navLink:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+}
+
+/* Línea y "Cerrar sesión" debajo, separado de las secciones */
+.sidebarFooter {
+    margin-top: var(--spacing-xs);
+    padding-top: var(--spacing-xs);
+    border-top: 1px solid var(--color-border);
+}
+
+.sidebarFooter .logout {
+    padding: 0 var(--spacing-md);
+}
+
+/* "Cerrar sesión": un <button> que se ve como texto gris (Figma) */
+.logout {
+    composes: texto from "@/components/ui/typography.module.css";
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-muted);
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.logout:hover {
+    color: var(--color-text);
+    text-decoration: underline;
+}
+
+.logout:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+}
+
+.logout:disabled {
+    cursor: progress;
+    text-decoration: none;
+}
+
+/* ---------- Índice "Mi cuenta" ----------
+   Una lista de links a todo el ancho con "›", separados por líneas.
+   En escritorio, columna de 608 px centrada (Figma D21). */
+.home {
+    max-width: 608px;
+    margin: 0 auto;
+}
+
+@media (min-width: 992px) {
+    .home {
+        padding-top: var(--spacing-2xl);
+    }
+}
+
+.homeTitle {
+    composes: titulo from "@/components/ui/typography.module.css";
+    margin: 0 0 var(--spacing-md);
+}
+
+.homeList {
+    margin: 0 0 var(--spacing-sm);
+    padding: 0;
+    list-style: none;
+}
+
+.homeList > li {
+    border-bottom: 1px solid var(--color-border);
+}
+
+/* Todo el renglón es el link (zona táctil grande); el "›" va con CSS
+   porque es decoración, no texto que deba leer el lector de pantalla */
+.homeLink {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-rows: auto auto;
+    column-gap: var(--spacing-md);
+    row-gap: 2px;
+    align-items: center;
+    padding: var(--spacing-lg) 0;
+    color: var(--color-text);
+    text-decoration: none;
+}
+
+.homeLink::after {
+    content: "›";
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    font-size: var(--text-lg);
+    color: var(--color-muted);
+}
+
+.homeLink:hover .homeLabel {
+    text-decoration: underline;
+}
+
+.homeLink:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+}
+
+.homeLabel {
+    composes: subtitulo from "@/components/ui/typography.module.css";
+    grid-column: 1;
+}
+
+.homeDescription {
+    composes: texto from "@/components/ui/typography.module.css";
+    grid-column: 1;
+    color: var(--color-muted);
 }
 
 /* ============ Piezas comunes ============ */
@@ -118,6 +308,21 @@
     margin: 0;
     padding: 0;
     list-style: none;
+}
+
+/* Mis pedidos: tarjetas en móvil, tabla en escritorio */
+.desktopOnly {
+    display: none;
+}
+
+@media (min-width: 992px) {
+    .mobileOnly {
+        display: none;
+    }
+
+    .desktopOnly {
+        display: block;
+    }
 }
 
 .pager {

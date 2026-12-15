@@ -130,17 +130,13 @@ const SEARCH_REDIRECTS = [
     },
 ];
 
-// Zona de usuario: entrega y facturación se juntaron en "Direcciones"
-// (Pablo, 2026-12-09). El #… baja directamente a su caja.
+// Zona de usuario: /entrega/ fue el nombre antiguo de "Direcciones de
+// entrega". /facturacion/ vuelve a ser una página (Pablo, 2026-12-15),
+// así que ya no se redirige.
 const ACCOUNT_REDIRECTS = [
     {
         source: "/zona-de-usuario/entrega/",
-        destination: "/zona-de-usuario/direcciones/#entrega",
-        permanent: true,
-    },
-    {
-        source: "/zona-de-usuario/facturacion/",
-        destination: "/zona-de-usuario/direcciones/#facturacion",
+        destination: "/zona-de-usuario/direcciones/",
         permanent: true,
     },
 ];

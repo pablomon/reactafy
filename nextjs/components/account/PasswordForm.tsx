@@ -2,7 +2,7 @@
 
 import { useActionState, useId } from "react";
 
-import { changePassword, type AccountFormState } from "@/app/zona-de-usuario/cuenta/actions";
+import { changePassword, type AccountFormState } from "@/app/zona-de-usuario/(secciones)/cuenta/actions";
 import FormField from "@/components/forms/FormField";
 import SubmitButton from "@/components/forms/SubmitButton";
 import FormStatus from "@/components/forms/FormStatus";

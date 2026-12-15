@@ -1,10 +1,10 @@
 import SkeletonText from "@/components/skeletons/SkeletonText";
 import skeleton from "@/components/skeletons/Skeleton.module.css";
-import styles from "./account.module.css";
+import styles from "@/app/zona-de-usuario/account.module.css";
 
 // Se enseña al momento al cambiar de sección dentro de la zona de
 // usuario, mientras la página nueva pide sus datos a WordPress.
-// Va DENTRO del layout: el menú lateral se queda quieto y solo la
+// Va DENTRO del layout de (secciones): el menú lateral se queda quieto y solo la
 // zona de contenido pasa a "cargando".
 //
 // Sirve para todas las secciones (pedidos, entrega,
@@ -14,6 +14,11 @@ export default function AccountLoading() {
     return (
         <div role="status" aria-live="polite">
             <span className={skeleton.srOnly}>Cargando…</span>
+
+            {/* Hueco de las migas: así el título no salta al cargar */}
+            <p className={styles.crumbsSkeleton} aria-hidden="true">
+                <SkeletonText width="10em" />
+            </p>
 
             <p className={styles.title} aria-hidden="true">
                 <SkeletonText width="8em" />

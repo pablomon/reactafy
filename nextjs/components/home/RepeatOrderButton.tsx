@@ -39,6 +39,8 @@ type RepeatOrderButtonProps = {
     ariaLabel?: string;
     // A todo el ancho (detalle del pedido)
     fullWidth?: boolean;
+    // "small": el botón compacto de la tabla de Mis pedidos (escritorio)
+    size?: "large" | "small";
 };
 
 // Precios de hoy por id (con el rol del usuario, vía /api/products/pricing).
@@ -62,6 +64,7 @@ export default function RepeatOrderButton({
     label = "Repetir pedido",
     ariaLabel,
     fullWidth = false,
+    size = "large",
 }: RepeatOrderButtonProps) {
     const { addItem, openCart, showRepeatNotice } = useContext(CartContext);
     const [status, setStatus] = useState<Status>("idle");
@@ -150,7 +153,7 @@ export default function RepeatOrderButton({
     return (
         <>
             <Button
-                size="large"
+                size={size}
                 onClick={repeat}
                 disabled={status === "adding"}
                 ariaLabel={ariaLabel}

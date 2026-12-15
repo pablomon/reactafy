@@ -1,0 +1,107 @@
+/* ============ Detalle de pedido (Figma 24 y D20) ============
+   Filas sencillas separadas por líneas, sin cajas ni fotos; totales
+   con ui/TotalsList y el botón de repetir a todo el ancho. */
+
+/* Mismo tamaño que el título de las demás páginas de la cuenta */
+.title {
+    margin: 0 0 var(--spacing-sm);
+    font-size: var(--text-2xl);
+    line-height: var(--line-height-2xl);
+}
+
+/* Fecha · pago, y "Entrega en: …": 12 gris */
+.meta {
+    composes: pequeno from "@/components/ui/typography.module.css";
+    margin: 0;
+    color: var(--color-muted);
+}
+
+/* ---------- Productos ---------- */
+.linesSection {
+    margin-top: var(--spacing-xl);
+}
+
+.lines {
+    margin: 0;
+    padding: 0;
+    border-bottom: 1px solid var(--color-border);
+    list-style: none;
+}
+
+/* Nombre | × 10 | $1,310. Las líneas, entre filas (no tras la última:
+   ahí la pone .lines, que cierra la lista antes de los totales) */
+.line {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: baseline;
+    gap: var(--spacing-md);
+    padding: var(--spacing-md) 0;
+}
+
+.line + .line {
+    border-top: 1px solid var(--color-border);
+}
+
+.lineName {
+    composes: texto from "@/components/ui/typography.module.css";
+}
+
+.lineQuantity {
+    composes: texto from "@/components/ui/typography.module.css";
+    color: var(--color-muted);
+    white-space: nowrap;
+}
+
+.lineTotal {
+    composes: destacado from "@/components/ui/typography.module.css";
+    min-width: 72px;
+    text-align: right;
+    white-space: nowrap;
+}
+
+/* ---------- Resumen ---------- */
+.summary {
+    margin-top: var(--spacing-lg);
+}
+
+/* "Gratis": el chip azul del carrito, aquí sobre blanco */
+.freeChip {
+    display: inline-block;
+    padding: 2px var(--spacing-md);
+    border-radius: var(--radius-pill);
+    background: var(--color-surface);
+    color: var(--color-accent);
+    font-weight: 600;
+}
+
+/* [Repetir este pedido] y, debajo, el mensaje si no se pudo añadir nada */
+.repeat {
+    display: flex;
+    flex-direction: column;
+    margin-top: var(--spacing-xl);
+}
+
+.repeat > p {
+    margin: 0;
+}
+
+.repeat > p:not(:empty) {
+    margin-top: var(--spacing-sm);
+}
+
+/* "Se añade todo al carrito…": 12 gris bajo el botón */
+.repeatNote {
+    composes: pequeno from "@/components/ui/typography.module.css";
+    margin: var(--spacing-sm) 0 0;
+    color: var(--color-muted);
+}
+
+/* Visible solo para lectores de pantalla */
+.srOnly {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}

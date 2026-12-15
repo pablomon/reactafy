@@ -3,10 +3,12 @@
 import { useContext, useState } from "react";
 
 import { AuthContext } from "@/app/context/AuthContext";
-import Button from "@/components/ui/Button";
+import styles from "@/app/zona-de-usuario/account.module.css";
 
-// "Cerrar sesión" al final de la zona de usuario. Fuera del menú de
-// secciones: es una acción, no una página. (También está en el menú ≡.)
+// "Cerrar sesión" bajo el menú de la cuenta (índice y menú lateral).
+// Fuera de la lista de secciones: es una acción, no una página. Por eso
+// es un <button> aunque se vea como texto gris (Figma D19/D21/26).
+// (También está en el menú ≡.)
 export default function LogoutButton() {
     const { logout } = useContext(AuthContext);
     const [loggingOut, setLoggingOut] = useState(false);
@@ -27,8 +29,8 @@ export default function LogoutButton() {
     }
 
     return (
-        <Button variant="outline" size="small" onClick={handleLogout} disabled={loggingOut}>
+        <button type="button" className={styles.logout} onClick={handleLogout} disabled={loggingOut}>
             {loggingOut ? "Cerrando sesión…" : "Cerrar sesión"}
-        </Button>
+        </button>
     );
 }

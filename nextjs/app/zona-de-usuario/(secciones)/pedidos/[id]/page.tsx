@@ -1,24 +1,29 @@
-import Image from "next/image";
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
+import AccountBreadcrumbs from "@/components/account/AccountBreadcrumbs";
+import RepeatOrderButton, { type RepeatLine } from "@/components/home/RepeatOrderButton";
+import { TotalsList, TotalsRow } from "@/components/ui/TotalsList";
 import { getMyOrder } from "@/services/accountService";
+import { loginUrl } from "@/services/loginRedirect";
 import { getStore } from "@/services/storeService";
 import { formatDate, formatShortDate, formatTime } from "@/utils/formatDate";
 import { formatPrice } from "@/utils/formatPrice";
 import { moneyToNumber } from "@/utils/money";
-import RepeatOrderButton, { type RepeatLine } from "@/components/home/RepeatOrderButton";
-import { TotalsList, TotalsRow } from "@/components/ui/TotalsList";
-import styles from "./page.module.css";
-import { loginUrl } from "@/services/loginRedirect";
 import { toRepeatLines } from "@/utils/repeatOrder";
+import styles from "./page.module.css";
 
 type OrderPageProps = {
     params: Promise<{ id: string }>;
 };
 
-// Detalle de un pedido. Si no existe o es de otra persona, 404
-// (el plugin comprueba que el pedido sea del usuario del token).
+// Detalle de un pedido (Figma: 24 en móvil, D20 en escritorio): migas,
+// título, fecha y dirección de entrega en una línea, productos en filas
+// sencillas (nombre, × cantidad, importe), totales y "Repetir este
+// pedido" a todo el ancho. Más ligero que antes (fotos y cajas de
+// dirección): es una pantalla para consultar y repetir, no para comprar.
+//
+// Si el pedido no existe o es de otra persona, 404 (el plugin comprueba
+// que sea del usuario del token).
 export default async function OrderPage({ params }: OrderPageProps) {
     const id = Number((await params).id);
 
@@ -49,22 +54,30 @@ export default async function OrderPage({ params }: OrderPageProps) {
         order.paymentMethod ? `Pago: ${order.paymentMethod}` : "",
     ].filter(Boolean).join(" · ");
 
+    // La dirección de entrega en una línea, como en el Figma:
+    // "Hotel Marquis, Reforma 465, CDMX"
+    const shippingLine = order.shippingAddress.join(", ");
+
     return (
         <>
-            <Link href="/zona-de-usuario/pedidos/" className={styles.backLink}>
-                <span aria-hidden="true">‹</span> Mis pedidos
-            </Link>
+            <AccountBreadcrumbs
+                items={[
+                    { name: "Mis pedidos", href: "/zona-de-usuario/pedidos/" },
+                    { name: `Pedido #${order.number}` },
+                ]}
+            />
 
             {/* Sin estado por ahora (Pablo, 2026-12-08). Para volver a
                 ponerlo: <OrderStatus status={order.status} label={order.statusLabel} />
                 (y su import de "@/components/account/OrderStatus") */}
             <h1 className={styles.title}>Pedido #{order.number}</h1>
             <p className={styles.meta}>{meta}</p>
+            {shippingLine && <p className={styles.meta}>Entrega en: {shippingLine}</p>}
 
-            {/* Líneas como las del carrito, pero sin Stepper: un pedido
-                hecho no se edita (para eso está Repetir) */}
-            <section className={styles.linesBox} aria-labelledby="order-lines-title">
-                <h2 id="order-lines-title" className={styles.sectionTitle}>
+            {/* Productos: una lista con un título solo para lectores de
+                pantalla (a la vista ya se entiende qué es) */}
+            <section className={styles.linesSection} aria-labelledby="order-lines-title">
+                <h2 id="order-lines-title" className={styles.srOnly}>
                     Productos
                 </h2>
 
@@ -73,24 +86,22 @@ export default async function OrderPage({ params }: OrderPageProps) {
                         // id + posición: un mismo producto puede venir en dos
                         // líneas (p. ej. la de regalo de una promoción)
                         <li key={`${item.id}-${index}`} className={styles.line}>
-                            <div className={styles.lineImage}>
-                                {item.image && <Image src={item.image} alt="" width={160} height={160} />}
-                            </div>
-
-                            <div className={styles.lineInfo}>
-                                <p className={styles.lineName}>{item.name}</p>
-                                <p className={styles.lineMeta}>
+                            <span className={styles.lineName}>{item.name}</span>
+                            {/* "× 10" a la vista; "10 cajas" para el lector */}
+                            <span className={styles.lineQuantity}>
+                                <span aria-hidden="true">× {item.quantity}</span>
+                                <span className={styles.srOnly}>
                                     {item.quantity} {item.quantity === 1 ? "caja" : "cajas"}
-                                </p>
-                                <p className={styles.lineTotal}>{formatPrice(item.total)}</p>
-                            </div>
+                                </span>
+                            </span>
+                            <span className={styles.lineTotal}>{formatPrice(item.total)}</span>
                         </li>
                     ))}
                 </ul>
             </section>
 
             <section className={styles.summary} aria-labelledby="order-summary-title">
-                <h2 id="order-summary-title" className={styles.sectionTitle}>
+                <h2 id="order-summary-title" className={styles.srOnly}>
                     Resumen de pedido
                 </h2>
 
@@ -121,32 +132,11 @@ export default async function OrderPage({ params }: OrderPageProps) {
                         fullWidth
                     />
                 </div>
+
+                <p className={styles.repeatNote}>
+                    Se añade todo al carrito y podrás cambiar cantidades antes de pagar.
+                </p>
             </section>
-
-            {/* Bloques informativos: azul suave sin borde */}
-            <div className={styles.addresses}>
-                <section className={styles.addressBox} aria-labelledby="shipping-title">
-                    <h2 id="shipping-title" className={styles.sectionTitle}>
-                        Dirección de envío
-                    </h2>
-                    <address className={styles.address}>
-                        {order.shippingAddress.length > 0
-                            ? order.shippingAddress.map((line, i) => <span key={i}>{line}</span>)
-                            : <span className={styles.muted}>Sin dirección de envío</span>}
-                    </address>
-                </section>
-
-                <section className={styles.addressBox} aria-labelledby="billing-title">
-                    <h2 id="billing-title" className={styles.sectionTitle}>
-                        Datos de facturación
-                    </h2>
-                    <address className={styles.address}>
-                        {order.billingAddress.length > 0
-                            ? order.billingAddress.map((line, i) => <span key={i}>{line}</span>)
-                            : <span className={styles.muted}>Sin datos de facturación</span>}
-                    </address>
-                </section>
-            </div>
         </>
     );
 }
