@@ -167,6 +167,16 @@ export default function SearchPanel({ open, onClose, combobox, inputRef, brands,
                 </form>
             )}
 
+            {/* Escritorio: el campo está en la barra, pero la ✕ va en el
+                panel, arriba a la derecha (Pablo, 2026-12-15) */}
+            {isDesktop && (
+                <CloseButton
+                    aria-label="Cerrar el buscador"
+                    className={styles.desktopClose}
+                    onClick={() => onClose()}
+                />
+            )}
+
             {/* Solo para lectores de pantalla: aria-live lee los cambios */}
             <p className={styles.visuallyHidden} aria-live="polite">{announcement}</p>
 
