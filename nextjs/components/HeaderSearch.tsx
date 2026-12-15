@@ -7,6 +7,7 @@ import { useSearchCombobox, type SearchCombobox } from "@/hooks/useSearchCombobo
 import useIsDesktop from "@/hooks/useIsDesktop";
 import type { BrandSummary } from "@/types/brand";
 import { SEARCH_MAX_LENGTH } from "@/utils/security/toSafeSearchQuery";
+import CloseButton from "./CloseButton";
 import type { MenuDepartment } from "./MobileMenu";
 import SearchPanel from "./search/SearchPanel";
 
@@ -266,6 +267,14 @@ export function HeaderSearchBar({ className, fieldClassName, inputClassName }: H
                     maxLength={SEARCH_MAX_LENGTH}
                     className={inputClassName}
                 />
+
+                {/* La misma ✕ que el panel de móvil, dentro de la pastilla
+                    y solo con el panel abierto (Pablo, 2026-12-15). type
+                    "button" (lo pone CloseButton): dentro de un <form>, un
+                    botón sin type enviaría el formulario. */}
+                {searchOpen && (
+                    <CloseButton aria-label="Cerrar el buscador" onClick={() => closeSearch()} />
+                )}
             </form>
 
             <SearchPanel

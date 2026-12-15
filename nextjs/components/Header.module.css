@@ -67,7 +67,9 @@
     gap: var(--spacing-sm);
     width: 100%;
     min-height: 44px;
-    padding: 0 var(--spacing-lg);
+    /* A la derecha, 9 px: la ✕ (26 px) queda a la misma distancia del
+       borde por arriba, abajo y a la derecha ((44 - 26) / 2) */
+    padding: 0 9px 0 var(--spacing-lg);
     border-radius: var(--radius-pill);
     background: var(--color-surface);
     color: var(--color-muted);
@@ -91,6 +93,14 @@
 
 .searchInput:focus {
     outline: none;
+}
+
+/* Chrome y Safari pintan su propia ✕ pequeña en los type="search" para
+   borrar el texto. Se quita para no tener dos ✕ con usos distintos (la
+   nuestra cierra el panel). */
+.searchInput::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    appearance: none;
 }
 
 /* ---- Cuenta ----
