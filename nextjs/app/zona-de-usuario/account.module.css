@@ -115,8 +115,10 @@
     background: var(--color-surface-soft);
 }
 
+/* Sin "composes": solo vale en selectores de una sola clase (con
+   [aria-current] Turbopack da un 500). Es el peso de Texto fuerte. */
 .navLink[aria-current="page"] {
-    composes: textoFuerte from "@/components/ui/typography.module.css";
+    font-weight: 600;
     background: var(--color-surface);
 }
 
