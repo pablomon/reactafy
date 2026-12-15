@@ -9,6 +9,7 @@ import RepeatOrderButton, { type RepeatLine } from "./RepeatOrderButton";
 import UsualProducts from "./UsualProducts";
 import styles from "./CustomerGreeting.module.css";
 import { toRepeatLines } from "@/utils/repeatOrder";
+import { accountGreetingName } from "@/utils/accountGreetingName";
 
 // Productos que se nombran en el resumen del último pedido; el resto
 // se cuenta ("y 3 más")
@@ -41,9 +42,9 @@ export default async function CustomerGreeting() {
     }
 
     const user = me.data;
-    // El negocio si lo tiene; si no, su nombre. "||" (y no "??") porque
-    // también queremos saltar el texto vacío "", no solo undefined.
-    const greetingName = user.company || user.firstName || user.name;
+    // Nombre de pila, no la razón social: mismo criterio que la cuenta
+    // (Pablo, 2026-12-15)
+    const greetingName = accountGreetingName(user);
 
     const lastOrder = await getLastOrder();
 
