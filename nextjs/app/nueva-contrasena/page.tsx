@@ -13,14 +13,21 @@ type ResetPasswordPageProps = {
     searchParams: Promise<{
         key?: string;
         login?: string;
+        action?: string;
     }>;
 };
 
-// Llega desde el enlace del correo de recuperación:
-// /nueva-contrasena/?key=…&login=…
+// Llega desde dos correos:
+// - Recuperar contraseña:  /nueva-contrasena/?key=…&login=…
+// - Cuenta nueva (WooCommerce, al comprar creando cuenta, registrarse o
+//   entrar con Google): /nueva-contrasena/?action=newaccount&key=…&login=…
+//   (ver new-account-email.php en aguafy-core). El formulario es el
+//   mismo; solo cambian los textos, porque esa persona aún no tiene
+//   contraseña que "restablecer".
 // Los parámetros se leen aquí, en el servidor, y se pasan al formulario.
 export default async function ResetPasswordPage({ searchParams }: ResetPasswordPageProps) {
-    const { key, login } = await searchParams;
+    const { key, login, action } = await searchParams;
+    const isNewAccount = action === "newaccount";
 
     if (!key || !login) {
         return (
@@ -35,7 +42,10 @@ export default async function ResetPasswordPage({ searchParams }: ResetPasswordP
     }
 
     return (
-        <AuthLayout title="Crea tu contraseña nueva">
+        <AuthLayout
+            title={isNewAccount ? "Elige tu contraseña" : "Crea tu contraseña nueva"}
+            intro={isNewAccount ? "Tu cuenta ya está creada. Elige una contraseña para entrar cuando quieras." : undefined}
+        >
             <ResetPasswordForm resetKey={key} login={login} />
         </AuthLayout>
     );
