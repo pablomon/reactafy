@@ -99,3 +99,21 @@
     height: 100%;
     object-fit: contain;
 }
+
+/* Escritorio: logos más pequeños y más juntos (Pablo 2026-12-15, con
+   captura). Con 1fr las columnas se estiraban hasta llenar los 1200 px
+   y cada logo salía de ~110 px. Ahora la columna tiene ancho fijo
+   (96 px, para que el nombre quepa en una o dos líneas) y el logo
+   80 px centrado en ella; auto-fill mete tantas columnas como quepan y
+   el sobrante queda a la derecha, no repartido entre las marcas.
+   Paso entre logos: 96 + 24 de hueco = 120 px, como la captura. */
+@media (min-width: 992px) {
+    .grid {
+        grid-template-columns: repeat(auto-fill, 96px);
+        gap: var(--spacing-xl);    /* 24 px entre filas y entre columnas */
+    }
+
+    .logoBox {
+        width: 80px;
+    }
+}
