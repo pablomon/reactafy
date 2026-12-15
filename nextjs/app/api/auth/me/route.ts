@@ -2,6 +2,8 @@ import { cookies } from "next/headers";
 
 import { siteConfig } from "@/config/site";
 import { readJson } from "@/services/wordpressAuth";
+import { AUTH_COOKIE, CART_COOKIE } from "@/utils/security/cookieNames";
+import { deleteSessionCookie } from "@/utils/security/sessionCookieOptions";
 
 const WORDPRESS_URL = siteConfig.WORDPRESS_URL;
 
@@ -37,7 +39,7 @@ function noSession(): Response {
 export async function GET() {
     const cookieStore = await cookies();
 
-    const token = cookieStore.get("authToken")?.value;
+    const token = cookieStore.get(AUTH_COOKIE)?.value;
 
     if (!token) {
         return noSession();
@@ -79,8 +81,8 @@ export async function GET() {
             { tokenUserId, responseUserId: data.id }
         );
 
-        cookieStore.delete("authToken");
-        cookieStore.delete("cartToken");
+        deleteSessionCookie(cookieStore, AUTH_COOKIE);
+        deleteSessionCookie(cookieStore, CART_COOKIE);
 
         return noSession();
     }

@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 
 import { sessionCookieOptions } from "@/utils/security/sessionCookieOptions";
+import { AUTH_COOKIE } from "@/utils/security/cookieNames";
 
 // El plugin JWT firma tokens de 7 días salvo que alguien toque el
 // filtro jwt_auth_expire. Solo se usa si el token no trae un `exp`
@@ -44,7 +45,7 @@ export async function setAuthCookie(token: string) {
     const cookieStore = await cookies();
 
     cookieStore.set(
-        "authToken",
+        AUTH_COOKIE,
         token,
         sessionCookieOptions(getMaxAge(token))
     );

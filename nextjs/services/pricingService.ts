@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import {ProductPrice} from "@/types/productPrice";
 import {siteConfig} from "@/config/site";
 import { cached, CacheTag } from "@/services/wpCache";
+import { AUTH_COOKIE } from "@/utils/security/cookieNames";
 
 const API_URL =
     `${siteConfig.WORDPRESS_URL}/wp-json/reactafy/v1`;
@@ -23,7 +24,7 @@ export async function getProductPrices(
     const ids = productIds.join(",");
 
     const authToken =
-        (await cookies()).get("authToken")?.value;
+        (await cookies()).get(AUTH_COOKIE)?.value;
 
     const start = performance.now();
 

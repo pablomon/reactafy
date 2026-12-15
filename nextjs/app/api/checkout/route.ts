@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 
 import { siteConfig } from "@/config/site";
+import { AUTH_COOKIE, CART_COOKIE } from "@/utils/security/cookieNames";
 const WORDPRESS_URL = siteConfig.WORDPRESS_URL;
 
 export async function POST() {
@@ -9,10 +10,10 @@ export async function POST() {
         await cookies();
 
     const authToken =
-        cookieStore.get("authToken")?.value;
+        cookieStore.get(AUTH_COOKIE)?.value;
 
     const cartToken =
-        cookieStore.get("cartToken")?.value;
+        cookieStore.get(CART_COOKIE)?.value;
 
     // Usuario autenticado
     if (authToken) {

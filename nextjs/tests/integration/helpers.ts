@@ -15,8 +15,15 @@ export function createCookieStore(initial: Record<string, string> = {}) {
             values.has(name) ? { name, value: values.get(name)! } : undefined
         ),
         has: vi.fn((name: string) => values.has(name)),
+        // Como el navegador: maxAge 0 borra la cookie (así borra
+        // deleteSessionCookie). Las opciones se guardan igualmente para
+        // poder comprobar que el borrado lleva Secure.
         set: vi.fn((name: string, value: string, opts: Record<string, unknown> = {}) => {
-            values.set(name, value);
+            if (opts.maxAge === 0) {
+                values.delete(name);
+            } else {
+                values.set(name, value);
+            }
             options.set(name, opts);
         }),
         delete: vi.fn((name: string) => {

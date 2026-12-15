@@ -3,6 +3,7 @@ import { readJson } from "@/services/wordpressAuth";
 import { sessionCookieOptions } from "@/utils/security/sessionCookieOptions";
 import { pkceChallenge, randomToken } from "@/utils/security/oauthChecks";
 
+
 // Flujo del acceso con Google (OpenID Connect, "authorization code" con
 // PKCE). Lo usan las dos rutas:
 //   1. /api/auth/google/          → prepara el intento y manda a Google
@@ -58,23 +59,21 @@ export type GoogleAttempt = {
     next: string;
 };
 
-export const ATTEMPT_COOKIE = "googleAuthAttempt";
-
 // 10 minutos: de sobra para elegir cuenta en Google; si tarda más, se
 // empieza de nuevo.
 const ATTEMPT_MAX_AGE = 10 * 60;
 
-// Mismas opciones que las cookies de sesión (httpOnly, Secure en
-// producción, sameSite lax) pero:
-//   - path: solo viaja a /api/auth/google/…, no a cada página.
+// Las mismas opciones que las cookies de sesión (httpOnly, Secure en
+// producción, sameSite lax, path "/"). El nombre está en
+// utils/security/cookieNames.ts (GOOGLE_ATTEMPT_COOKIE).
+//   - path "/" y no "/api/auth/google/": el prefijo __Host- exige
+//     Path=/. Viaja a cada página durante esos 10 minutos, pero son
+//     unos cientos de bytes y es httpOnly.
 //   - sameSite "lax" y no "strict": la vuelta es una navegación que
 //     viene de accounts.google.com (otro sitio). Con "strict" el
 //     navegador no mandaría la cookie y el state nunca coincidiría.
-export function attemptCookieOptions(maxAge: number = ATTEMPT_MAX_AGE) {
-    return {
-        ...sessionCookieOptions(maxAge),
-        path: "/api/auth/google/",
-    };
+export function attemptCookieOptions() {
+    return sessionCookieOptions(ATTEMPT_MAX_AGE);
 }
 
 export function createAttempt(next: string): GoogleAttempt {

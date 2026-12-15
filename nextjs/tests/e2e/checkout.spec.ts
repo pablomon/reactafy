@@ -6,6 +6,7 @@ import {
     emptyCart,
     expectCartCount,
     expectOrderCompleted,
+    isAuthCookie,
     login,
     newEmail,
     NEW_ACCOUNT_PASSWORD,
@@ -72,7 +73,7 @@ test("invitado: compra creando cuenta y vuelve con sesión al pedido", async ({ 
     // Vuelta por /api/auth/order-auth/: abre sesión y lleva al pedido
     await expectOrderCompleted(page);
     await expect(accountLink(page)).toBeVisible();
-    expect((await context.cookies()).map((c) => c.name)).toContain("authToken");
+    expect((await context.cookies()).some(isAuthCookie)).toBe(true);
 
     // El carrito de invitado ya pagado no reaparece
     await expectCartCount(page, 0);
@@ -90,5 +91,5 @@ test("la vuelta del pago con un código falso no abre sesión", async ({ page, c
     expect(response?.status()).toBeGreaterThanOrEqual(400);
     await expect(page.getByText("Tu compra está registrada.")).toBeVisible();
     await expect(page.getByText("ORDER_AUTH_REJECTED")).toBeVisible();
-    expect((await context.cookies()).map((c) => c.name)).not.toContain("authToken");
+    expect((await context.cookies()).some(isAuthCookie)).toBe(false);
 });

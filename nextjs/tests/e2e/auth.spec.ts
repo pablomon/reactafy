@@ -4,6 +4,7 @@ import {
     accountLink,
     env,
     fillLogin,
+    isAuthCookie,
     login,
     loginLink,
     logout,
@@ -44,10 +45,10 @@ test.describe("Login y logout", () => {
         await login(page);
 
         await expect(page.getByRole("heading", { name: "Pedidos" })).toBeVisible();
-        expect((await context.cookies()).map((c) => c.name)).toContain("authToken");
+        expect((await context.cookies()).some(isAuthCookie)).toBe(true);
 
         // La cookie de sesión no es accesible desde JavaScript
-        const authCookie = (await context.cookies()).find((c) => c.name === "authToken")!;
+        const authCookie = (await context.cookies()).find(isAuthCookie)!;
         expect(authCookie.httpOnly).toBe(true);
         expect(authCookie.secure).toBe(true);
         // Persiste al cerrar el navegador (no es cookie de sesión)
@@ -55,7 +56,7 @@ test.describe("Login y logout", () => {
 
         await logout(page);
 
-        expect((await context.cookies()).map((c) => c.name)).not.toContain("authToken");
+        expect((await context.cookies()).some(isAuthCookie)).toBe(false);
 
         // Tras cerrar sesión, la zona de usuario vuelve a pedir login
         await page.goto("/zona-de-usuario/pedidos/");

@@ -12,6 +12,8 @@ import {
     WordPressAuthError,
     wordpressServerFetch,
 } from "@/services/wordpressAuth";
+import { CART_COOKIE } from "@/utils/security/cookieNames";
+import { deleteSessionCookie } from "@/utils/security/sessionCookieOptions";
 
 // Server Actions de las páginas de acceso: login, registro, recuperar
 // contraseña y elegir una nueva. Sustituyen a las rutas /api/auth/…
@@ -112,7 +114,7 @@ export async function login(_previous: AuthFormState, formData: FormData): Promi
 
     // El usuario ya tiene su carrito guardado en Woo: el de invitado se
     // descarta para que no se mezclen
-    (await cookies()).delete("cartToken");
+    deleteSessionCookie(await cookies(), CART_COOKIE);
 
     return { status: "session", next };
 }

@@ -20,7 +20,8 @@ vi.mock("next/headers", () => ({
 
 import { GET as start } from "@/app/api/auth/google/route";
 import { GET as callback } from "@/app/api/auth/google/callback/route";
-import { ATTEMPT_COOKIE, parseAttempt, serializeAttempt, type GoogleAttempt } from "@/services/googleAuth";
+import { parseAttempt, serializeAttempt, type GoogleAttempt } from "@/services/googleAuth";
+import { GOOGLE_ATTEMPT_COOKIE as ATTEMPT_COOKIE } from "@/utils/security/cookieNames";
 
 const CLIENT_ID = "cliente.apps.googleusercontent.com";
 
@@ -88,7 +89,7 @@ function mockGoogleAndWordPress(options: {
 }
 
 describe("GET /api/auth/google/ (ida a Google)", () => {
-    it("guarda el intento en una cookie limitada y manda a Google con PKCE S256", async () => {
+    it("guarda el intento en una cookie httpOnly de 10 minutos y manda a Google con PKCE S256", async () => {
         const response = await start(new Request("https://shop.test/api/auth/google/?next=/carrito/"));
 
         expect(response.status).toBe(303);
@@ -97,7 +98,7 @@ describe("GET /api/auth/google/ (ida a Google)", () => {
         expect(attempt.next).toBe("/carrito/");
 
         const options = state.cookies.options.get(ATTEMPT_COOKIE)!;
-        expect(options).toMatchObject({ httpOnly: true, sameSite: "lax", path: "/api/auth/google/", maxAge: 600 });
+        expect(options).toMatchObject({ httpOnly: true, sameSite: "lax", path: "/", maxAge: 600 });
 
         const google = new URL(response.headers.get("Location")!);
         expect(google.origin + google.pathname).toBe("https://accounts.google.com/o/oauth2/v2/auth");
@@ -179,8 +180,8 @@ describe("GET /api/auth/google/callback/ (vuelta de Google)", () => {
 
         await callback(callbackRequest("state=otro&code=codigo"));
 
-        expect(state.cookies.values.get(ATTEMPT_COOKIE)).toBe("");
-        expect(state.cookies.options.get(ATTEMPT_COOKIE)).toMatchObject({ maxAge: 0, path: "/api/auth/google/" });
+        expect(state.cookies.values.has(ATTEMPT_COOKIE)).toBe(false);
+        expect(state.cookies.options.get(ATTEMPT_COOKIE)).toMatchObject({ maxAge: 0, path: "/" });
     });
 
     it("state distinto (CSRF de login): no canjea nada", async () => {

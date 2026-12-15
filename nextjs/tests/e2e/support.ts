@@ -57,6 +57,13 @@ export async function expectCartCount(page: Page, count: number) {
 
 // ---------- Sesión ----------
 
+// La cookie de sesión se llama "__Host-authToken" en un build de
+// producción (staging, aguafy.mx) y "authToken" con `npm run dev`
+// (ver utils/security/cookieNames.ts). Los tests valen para los dos.
+export function isAuthCookie(cookie: { name: string }) {
+    return cookie.name === "__Host-authToken" || cookie.name === "authToken";
+}
+
 export async function fillLogin(page: Page, email: string, password: string) {
     await page.getByLabel("Correo electrónico").fill(email);
     await page.getByLabel("Contraseña").fill(password);

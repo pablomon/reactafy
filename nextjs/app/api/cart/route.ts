@@ -5,6 +5,7 @@ import type { Money } from "@/types/money";
 import { siteConfig } from "@/config/site";
 import { readCartItemExtension, readCrossSells } from "@/utils/security/readCartExtensions";
 import { sessionCookieOptions } from "@/utils/security/sessionCookieOptions";
+import { AUTH_COOKIE, CART_COOKIE } from "@/utils/security/cookieNames";
 
 const WORDPRESS_URL = siteConfig.WORDPRESS_URL;
 
@@ -40,10 +41,10 @@ async function getIdentity(): Promise<Identity> {
     const cookieStore = await cookies();
 
     const authToken =
-        cookieStore.get("authToken")?.value;
+        cookieStore.get(AUTH_COOKIE)?.value;
 
     const cartToken =
-        cookieStore.get("cartToken")?.value;
+        cookieStore.get(CART_COOKIE)?.value;
 
     if (authToken) {
         return {
@@ -98,7 +99,7 @@ async function saveCartToken(
     const cookieStore = await cookies();
 
     cookieStore.set(
-        "cartToken",
+        CART_COOKIE,
         newCartToken,
         sessionCookieOptions(CART_TOKEN_MAX_AGE)
     );

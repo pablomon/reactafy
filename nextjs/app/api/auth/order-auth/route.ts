@@ -2,6 +2,8 @@ import { cookies } from "next/headers";
 import { siteConfig } from "@/config/site";
 const WORDPRESS_URL = siteConfig.WORDPRESS_URL;
 import { setAuthCookie } from "@/services/authCookie";
+import { AUTH_COOKIE, CART_COOKIE } from "@/utils/security/cookieNames";
+import { deleteSessionCookie } from "@/utils/security/sessionCookieOptions";
 
 // El canje es de un solo uso: ninguna capa debe guardar estas
 // respuestas.
@@ -93,7 +95,7 @@ export async function GET(request: Request) {
     // Si ya hay sesión, el canje anterior funcionó: esto es una
     // recarga o un botón de atrás, no un error.
     const hasSession = Boolean(
-        cookieStore.get("authToken")?.value
+        cookieStore.get(AUTH_COOKIE)?.value
     );
 
     if (orderParam && !orderId) {
@@ -199,7 +201,7 @@ export async function GET(request: Request) {
 
     await setAuthCookie(data.token);
 
-    cookieStore.delete("cartToken");
+    deleteSessionCookie(cookieStore, CART_COOKIE);
 
     return redirectToOrder(orderId);
 }

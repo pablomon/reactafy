@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 import { constantTimeEquals } from "@/utils/security/constantTimeEquals";
+import { AUTH_COOKIE } from "@/utils/security/cookieNames";
 
 // Proxy (antes "middleware"): se ejecuta ANTES de las rutas que indica
 // `matcher`, al final del fichero. Hace dos cosas, por este orden:
@@ -75,7 +76,7 @@ function protectUserZone(request: NextRequest): NextResponse {
     const { pathname, search } = request.nextUrl;
     const path = pathname + search;
 
-    if (!request.cookies.has("authToken")) {
+    if (!request.cookies.has(AUTH_COOKIE)) {
         const url = new URL("/login/", request.url);
         url.searchParams.set("next", path);
 

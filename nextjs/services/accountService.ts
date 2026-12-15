@@ -10,6 +10,7 @@ import type {
     OrdersPage,
     UsualProduct,
 } from "@/types/account";
+import { AUTH_COOKIE } from "@/utils/security/cookieNames";
 
 const API_URL = `${siteConfig.WORDPRESS_URL}/wp-json/reactafy/v1`;
 
@@ -25,7 +26,7 @@ type AccountResult<T> =
 // la cookie es httpOnly y el token nunca llega al navegador.
 // Nunca se cachea: son datos de una persona concreta.
 async function accountFetch<T>(path: string): Promise<AccountResult<T>> {
-    const token = (await cookies()).get("authToken")?.value;
+    const token = (await cookies()).get(AUTH_COOKIE)?.value;
 
     if (!token) {
         return { ok: false, reason: "unauthorized" };
@@ -95,7 +96,7 @@ export type SaveResult<T> =
 
 // POST a WordPress con el token de la cookie (solo en el servidor)
 async function accountPost<T>(path: string, body: unknown): Promise<SaveResult<T>> {
-    const token = (await cookies()).get("authToken")?.value;
+    const token = (await cookies()).get(AUTH_COOKIE)?.value;
 
     if (!token) {
         return { ok: false, reason: "unauthorized" };

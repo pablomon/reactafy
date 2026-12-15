@@ -1,8 +1,6 @@
 import { cookies, headers } from "next/headers";
 
 import {
-    ATTEMPT_COOKIE,
-    attemptCookieOptions,
     exchangeCode,
     googleConfig,
     loginErrorLocation,
@@ -15,6 +13,8 @@ import { safeNext } from "@/utils/safeNext";
 import { checkAuthAttempt } from "@/utils/security/authAttempts";
 import { checkIdTokenClaims, statesMatch } from "@/utils/security/oauthChecks";
 import { clientIp } from "@/utils/security/rateLimit";
+import { CART_COOKIE, GOOGLE_ATTEMPT_COOKIE } from "@/utils/security/cookieNames";
+import { deleteSessionCookie } from "@/utils/security/sessionCookieOptions";
 
 // Paso 2 del acceso con Google: Google devuelve al cliente aquí con
 // ?code=…&state=… (o ?error=… si canceló).
@@ -57,13 +57,12 @@ export async function GET(request: Request) {
     const params = new URL(request.url).searchParams;
     const cookieStore = await cookies();
 
-    const attempt = parseAttempt(cookieStore.get(ATTEMPT_COOKIE)?.value);
+    const attempt = parseAttempt(cookieStore.get(GOOGLE_ATTEMPT_COOKIE)?.value);
 
     // 1. Un solo uso: se borra antes de mirar nada más. Si alguien recarga
     //    esta URL o la abre otra vez, ya no hay intento con el que cuadrar.
-    //    (set con maxAge 0 y el mismo path: delete() a secas usaría path "/"
-    //    y no borraría esta cookie.)
-    cookieStore.set(ATTEMPT_COOKIE, "", attemptCookieOptions(0));
+    //    (deleteSessionCookie y no delete(): ver sessionCookieOptions.ts.)
+    deleteSessionCookie(cookieStore, GOOGLE_ATTEMPT_COOKIE);
 
     // Segunda barrera del open redirect (la primera, en /api/auth/google/)
     const next = safeNext(attempt?.next);
@@ -156,7 +155,7 @@ export async function GET(request: Request) {
     // existía, su carrito está guardado en Woo y el de invitado se
     // descarta para que no se mezclen; si es nueva, se conserva.
     if (data.created !== true) {
-        cookieStore.delete("cartToken");
+        deleteSessionCookie(cookieStore, CART_COOKIE);
     }
 
     return redirect(next);

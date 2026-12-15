@@ -1,7 +1,6 @@
 import { cookies } from "next/headers";
 
 import {
-    ATTEMPT_COOKIE,
     attemptCookieOptions,
     authorizationUrl,
     createAttempt,
@@ -10,6 +9,7 @@ import {
     serializeAttempt,
 } from "@/services/googleAuth";
 import { safeNext } from "@/utils/safeNext";
+import { GOOGLE_ATTEMPT_COOKIE } from "@/utils/security/cookieNames";
 
 // Paso 1 del acceso con Google: el botón "Continuar con Google" es un
 // link a /api/auth/google/?next=… Aquí se prepara el intento (state,
@@ -44,7 +44,7 @@ export async function GET(request: Request) {
     const attempt = createAttempt(next);
 
     // Un intento nuevo pisa al anterior (dos pestañas: gana la última)
-    (await cookies()).set(ATTEMPT_COOKIE, serializeAttempt(attempt), attemptCookieOptions());
+    (await cookies()).set(GOOGLE_ATTEMPT_COOKIE, serializeAttempt(attempt), attemptCookieOptions());
 
     return redirect(authorizationUrl(config, attempt));
 }
