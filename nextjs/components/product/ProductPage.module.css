@@ -82,6 +82,9 @@
 /* ---------- Agotado (estado 4b) ---------- */
 .soldOutNotice {
     composes: textoFuerte from "@/components/ui/typography.module.css";
+    /* Un <p> es de bloque y ocupa todo el ancho: fit-content lo
+       ajusta al texto para que el borde lo envuelva. */
+    width: fit-content;
     margin: 0 0 var(--spacing-lg);
     padding: var(--spacing-lg);
     border: 2px solid var(--color-text);
