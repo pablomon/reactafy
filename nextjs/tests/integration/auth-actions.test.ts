@@ -113,6 +113,34 @@ describe("login", () => {
         expect(state.cookies.values.has("cartToken")).toBe(false);
     });
 
+    // WordPress solo acepta el login JWT con el secreto de servidor
+    // (jwt-token-guard.php en aguafy-core)
+    it("manda el secreto de servidor a WordPress", async () => {
+        const fetchMock = mockFetch(wordpressLoginOk);
+
+        await login(IDLE, formData({ username: "a@b.com", password: "x" }));
+
+        const headers = new Headers(fetchMock.mock.calls[0][1]?.headers);
+        expect(headers.get("x-reactafy-secret")).toBe("test-secret");
+    });
+
+    it("si WordPress rechaza el secreto, da un mensaje genérico", async () => {
+        mockFetch(() =>
+            jsonResponse(
+                { code: "forbidden", message: "No autorizado.", data: { status: 403 } },
+                { status: 403 }
+            )
+        );
+        const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+
+        const result = await login(IDLE, formData({ username: "a@b.com", password: "x" }));
+
+        expect(result).toMatchObject({ status: "error", message: "No se pudo iniciar sesión." });
+        expect(consoleError).toHaveBeenCalled();
+        expect(state.cookies.values.has("authToken")).toBe(false);
+        consoleError.mockRestore();
+    });
+
     it("la cookie dura lo que le queda al token (no es de sesión)", async () => {
         mockFetch(() => jsonResponse({ token: fakeJwt(42, 3600) }));
 

@@ -58,6 +58,12 @@ export async function readJson(
 
 // Único sitio donde se pide el JWT y se abre la sesión. Lo usan el
 // login y el registro. No toca cartToken: eso lo decide cada ruta.
+//
+// WordPress solo acepta esta petición con el secreto compartido
+// (includes/security/jwt-token-guard.php en aguafy-core): así nadie puede
+// probar contraseñas directamente contra WordPress saltándose el límite
+// de intentos de Next. Si falta WP_SECRET, WordPress responde 403 y el
+// login falla con un mensaje genérico.
 export async function startSession(
     username: string,
     password: string
@@ -68,6 +74,7 @@ export async function startSession(
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
+                "X-Reactafy-Secret": siteConfig.WORDPRESS_SECRET ?? "",
             },
             body: JSON.stringify({
                 username,
@@ -78,6 +85,14 @@ export async function startSession(
     );
 
     const data = await readJson(response);
+
+    // 403 "forbidden" = WordPress no aceptó el secreto (falta WP_SECRET
+    // o no coincide con REACTAFY_SERVER_SECRET). Es un fallo de
+    // configuración, no del cliente: se registra y se da el mensaje genérico.
+    if (response.status === 403 && data.code === "forbidden") {
+        console.error("jwt-auth/v1/token: WordPress rechazó X-Reactafy-Secret (revisa WP_SECRET).");
+        throw new WordPressAuthError("No se pudo iniciar sesión.", 502, "forbidden");
+    }
 
     if (!response.ok || typeof data.token !== "string") {
         throw new WordPressAuthError(
