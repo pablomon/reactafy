@@ -24,32 +24,10 @@
     padding: var(--spacing-md) var(--spacing-lg);
 }
 
+/* El precio (ProductPriceInfo, variante "bar"): sus estilos van en
+   ProductPriceInfo.module.css; aquí solo su sitio en la fila. */
 .price {
     min-width: 0;
-}
-
-.boxPrice,
-.unitPrice {
-    margin: 0;
-    white-space: nowrap;
-}
-
-/* "$131": Título (20 bold), como pide la especificación */
-.amount {
-    composes: titulo from "@/components/ui/typography.module.css";
-    color: var(--color-text);
-}
-
-/* "por caja" y "$5.46 por botella": texto secundario */
-.per {
-    composes: texto from "@/components/ui/typography.module.css";
-    color: var(--color-muted);
-}
-
-.unitPrice {
-    /* 14 gris, como el precio por unidad de la línea del carrito */
-    composes: texto from "@/components/ui/typography.module.css";
-    color: var(--color-muted);
 }
 
 /* "Añadir al carrito" o Stepper. 160 px en la especificación; 200 para
@@ -92,7 +70,7 @@
 @media (min-width: 992px) {
     .bar {
         position: static;
-        margin: var(--spacing-lg) 0 var(--spacing-xl);
+        margin: var(--spacing-lg) 0;
         padding-bottom: 0;
         border-top: 0;
         background: none;
@@ -105,6 +83,13 @@
         padding: 0;
     }
 
+    /* El precio sube bajo el título (Figma D3, "Precio"): aquí sobra.
+       display: none también lo quita del lector de pantalla. */
+    .price {
+        display: none;
+    }
+
+    /* Solo el botón, a 280 px como "Compra ficha" del Figma */
     .purchase {
         flex-basis: 280px;
     }

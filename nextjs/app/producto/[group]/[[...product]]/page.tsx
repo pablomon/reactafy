@@ -11,10 +11,12 @@ import ProductCarousel from "@/components/product/ProductCarousel";
 import ProductDetails from "@/components/product/ProductDetails";
 import ProductImage from "@/components/product/ProductImage";
 import ProductNotes from "@/components/product/ProductNotes";
+import ProductPriceInfo from "@/components/product/ProductPriceInfo";
 import ProductSelectors from "@/components/product/ProductSelectors";
 import type { Product } from "@/types/product";
 import type { ProductPrice } from "@/types/productPrice";
 import { getAllCategories, resolveProduct } from "@/services/productService";
+import { getStore } from "@/services/storeService";
 import {
     getGuestProductPrices,
     getProductPrices,
@@ -32,6 +34,7 @@ import { serializeJsonLd } from "@/utils/jsonLd";
 import { productJsonLd } from "@/utils/productJsonLd";
 import { productPath } from "@/utils/productPath";
 import { brandPath } from "@/utils/brandPath";
+import { formatPrice } from "@/utils/formatPrice";
 
 // /producto/{group}                   → product = undefined
 // /producto/{group}/{product}         → product = ["24-lata-500-ml"]
@@ -190,6 +193,11 @@ export default async function ProductPage(props: ProductPageProps) {
     // "Volver" sin página anterior nuestra: a la categoría del producto
     const backHref = categoryPath(categories);
 
+    // Ajustes de la tienda, para la caja "Entrega" (pedido mínimo). Es la
+    // misma petición que la cabecera (Next la memoiza). Si falla, la
+    // ficha sale igual, sin esa caja.
+    const store = await getStore().catch(() => null);
+
     const units = productUnits(product);
     const selectors = productSelectors(product, product.groupProducts);
     const isAlcohol = product.tags.some((tag) => tag.slug === "alcohol");
@@ -224,7 +232,11 @@ export default async function ProductPage(props: ProductPageProps) {
             </div>
 
             {/* .product: zona que se atenúa mientras llega otra
-                presentación (ver :has([data-pending]) en el CSS) */}
+                presentación (ver :has([data-pending]) en el CSS).
+                Tres hijos en el orden de MÓVIL: foto, compra, desplegables.
+                En escritorio una rejilla (grid-template-areas) pone los
+                desplegables bajo la foto sin cambiar este orden, que es
+                el que siguen el tabulador y el lector de pantalla. */}
             <div className={styles.product}>
                 <div className={styles.media}>
                     {product.image ? (
@@ -245,7 +257,7 @@ export default async function ProductPage(props: ProductPageProps) {
                     )}
                 </div>
 
-                <div className={styles.container}>
+                <div className={`${styles.container} ${styles.buy}`}>
                     <div className={styles.info}>
                         {product.brand && (
                             <Link href={brandPath(product.brand.slug)} className={styles.brand}>
@@ -260,6 +272,17 @@ export default async function ProductPage(props: ProductPageProps) {
 
                         <ProductNotes isAlcohol={isAlcohol} />
                     </div>
+
+                    {/* Precio bajo el título: solo en escritorio (Figma D3).
+                        En móvil está en la barra fija de compra. */}
+                    <ProductPriceInfo
+                        variant="header"
+                        className={styles.headerPrice}
+                        productId={product.id}
+                        units={productQuantity(product)}
+                        unitNoun={productUnitNoun(product)}
+                        pricesPromise={pricesPromise}
+                    />
 
                     {outOfStock && (
                         <>
@@ -279,18 +302,32 @@ export default async function ProductPage(props: ProductPageProps) {
                         fixed), así que su sitio en el HTML no se ve; en
                         escritorio deja de ser fija y queda aquí, bajo la
                         tabla de precios (Figma D3, "Compra ficha"). */}
-                <ProductBuyBar
-                    // Otro producto = barra nueva (sin estado del anterior)
-                    key={product.id}
-                    productId={product.id}
-                    title={product.title}
-                    image={product.image}
-                    units={productQuantity(product)}
-                    unitNoun={productUnitNoun(product)}
-                    outOfStock={outOfStock}
-                    pricesPromise={pricesPromise}
-                />
+                    <ProductBuyBar
+                        // Otro producto = barra nueva (sin estado del anterior)
+                        key={product.id}
+                        productId={product.id}
+                        title={product.title}
+                        image={product.image}
+                        units={productQuantity(product)}
+                        unitNoun={productUnitNoun(product)}
+                        outOfStock={outOfStock}
+                        pricesPromise={pricesPromise}
+                    />
 
+                    {/* "Entrega con equipo propio" (Figma D3): solo en
+                        escritorio; en móvil ya lo dice la marquesina. */}
+                    {store && (
+                        <div className={styles.delivery}>
+                            <p className={styles.deliveryTitle}>Entrega con equipo propio</p>
+                            <p className={styles.deliveryText}>
+                                CDMX y Zona Metropolitana con envío sin costo.
+                                Pedido mínimo {formatPrice(store.minOrder)}.
+                            </p>
+                        </div>
+                    )}
+                </div>
+
+                <div className={`${styles.container} ${styles.more}`}>
                     <ProductDetails
                         attributes={product.attributes}
                         sku={product.sku}

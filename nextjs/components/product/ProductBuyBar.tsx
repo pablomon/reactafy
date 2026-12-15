@@ -7,12 +7,11 @@ import { CartContext } from "@/app/context/CartContext";
 import Button from "@/components/ui/Button";
 import { CardPurchase } from "@/components/ui/card/CardParts";
 import { useSafePrices } from "@/components/PricedCartCard";
-import SkeletonText from "@/components/skeletons/SkeletonText";
-import { useCartLine, useCartQuantity } from "@/hooks/useCartLine";
+import { useCartLine } from "@/hooks/useCartLine";
 import type { ProductPrice } from "@/types/productPrice";
 import { cartLineTotal } from "@/utils/cartLineTotal";
 import { formatPrice } from "@/utils/formatPrice";
-import { tierForQuantity, unitPrice } from "@/utils/productCardData";
+import ProductPriceInfo from "./ProductPriceInfo";
 import styles from "./ProductBuyBar.module.css";
 
 type Prices = Record<number, ProductPrice>;
@@ -30,12 +29,8 @@ type ProductBuyBarProps = {
 };
 
 // Barra fija abajo de la ficha (especificación, pantalla 4, punto 10):
-// a la izquierda el precio por caja y por unidad, a la derecha
-// "+ Añadir" o el Stepper. Es el ÚNICO sitio de la ficha para añadir.
-//
-// El precio es el del tramo de la cantidad que ya tienes en el carrito
-// ("el precio en grande es siempre el que se paga con la cantidad
-// actual"): al llegar a 15 cajas pasa solo de $131 a $120.
+// a la izquierda el precio por caja y por unidad (ProductPrice), a la
+// derecha "Añadir" o el Stepper. Es el ÚNICO sitio de la ficha para añadir.
 //
 // Isla de cliente dentro de una página de servidor: lee la promesa de
 // precios que crea page.tsx (la misma que la tabla y los carruseles) y
@@ -51,9 +46,16 @@ export default function ProductBuyBar(props: ProductBuyBarProps) {
             <InCartSummary productId={props.productId} />
 
             <div className={styles.inner}>
-                <Suspense fallback={<BarPriceSkeleton />}>
-                    <BarPrice {...props} pricesPromise={safePrices} />
-                </Suspense>
+                {/* En escritorio se esconde: el precio va bajo el título
+                    (ver ProductPriceInfo y la ficha) */}
+                <ProductPriceInfo
+                    variant="bar"
+                    className={styles.price}
+                    productId={props.productId}
+                    units={props.units}
+                    unitNoun={props.unitNoun}
+                    pricesPromise={props.pricesPromise}
+                />
 
                 <div className={styles.purchase}>
                     {props.outOfStock ? (
@@ -71,51 +73,6 @@ export default function ProductBuyBar(props: ProductBuyBarProps) {
                 </div>
             </div>
         </aside>
-    );
-}
-
-// ---------- Precio ----------
-
-function BarPrice({ productId, units, unitNoun, pricesPromise }: ProductBuyBarProps) {
-    const price = use(pricesPromise)[productId];
-    const quantityInCart = useCartQuantity(productId);
-
-    // Sin precio (falló la petición): la barra queda solo con el botón
-    if (!price) {
-        return <div className={styles.price} />;
-    }
-
-    // 0 cajas cuenta como 1: es lo que pagarías al tocar "+ Añadir"
-    const quantity = Math.max(quantityInCart, 1);
-    const tiers = price.tiers ?? [];
-    const boxPrice = tierForQuantity(tiers, quantity)?.price ?? price.price;
-
-    return (
-        // aria-live="polite": cuando el precio cambia de tramo, el lector
-        // de pantalla lo lee al terminar lo que esté diciendo, sin mover
-        // el foco. aria-atomic: lee el bloque entero, no solo lo cambiado.
-        <div className={styles.price} aria-live="polite" aria-atomic="true">
-            <p className={styles.boxPrice}>
-                <span className={styles.amount}>{formatPrice(boxPrice)}</span>{" "}
-                <span className={styles.per}>por caja</span>
-            </p>
-
-            {units !== null && (
-                <p className={styles.unitPrice}>
-                    {/* "($5.46 por botella)", como en el carrito */}
-                    ({formatPrice(unitPrice(boxPrice, units))} por {unitNoun})
-                </p>
-            )}
-        </div>
-    );
-}
-
-function BarPriceSkeleton() {
-    return (
-        <div className={styles.price} aria-hidden="true">
-            <p className={styles.boxPrice}><SkeletonText width="6em" /></p>
-            <p className={styles.unitPrice}><SkeletonText width="7em" /></p>
-        </div>
     );
 }
 

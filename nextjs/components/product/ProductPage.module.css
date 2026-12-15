@@ -79,6 +79,31 @@
     color: var(--color-muted);
 }
 
+/* ---------- Solo escritorio (Figma D3) ----------
+   El precio bajo el título y la caja "Entrega": en móvil el precio va en
+   la barra fija de compra y la entrega ya la dice la marquesina. */
+/* ".buy .headerPrice" y no solo ".headerPrice": el mismo elemento lleva
+   la clase .header de ProductPriceInfo.module.css (display: flex), y con
+   la misma especificidad ganaría la que el navegador cargue después.
+   Dos clases pesan más que una, así que esta gana siempre. */
+.buy .headerPrice,
+.delivery {
+    display: none;
+}
+
+/* "Entrega con equipo propio": caja con borde, título y texto gris */
+.deliveryTitle {
+    composes: textoFuerte from "@/components/ui/typography.module.css";
+    margin: 0 0 var(--spacing-xs);
+    color: var(--color-text);
+}
+
+.deliveryText {
+    composes: texto from "@/components/ui/typography.module.css";
+    margin: 0;
+    color: var(--color-muted);
+}
+
 /* ---------- Agotado (estado 4b) ---------- */
 .soldOutNotice {
     composes: textoFuerte from "@/components/ui/typography.module.css";
@@ -144,13 +169,16 @@
 
 /* ============ Escritorio (≥ 992 px) ============
    Figma D3: contenido a 1200; foto (560) a la izquierda y columna de
-   compra (592) a la derecha, con 48 de hueco; los carruseles debajo, a
-   todo el ancho.
-   Diferencia con el Figma: "Características" y "Sobre la marca" siguen
-   en la columna de compra y no bajo la foto. Para ponerlos bajo la foto
-   habría que cambiar el orden del HTML, y en móvil deben ir después de
-   la tabla de precios. A cambio, la foto se queda fija (sticky)
-   mientras se lee la columna, que es más larga. */
+   compra (592) a la derecha, con 48 de hueco; "Características" y
+   "Sobre la marca" bajo la foto; los carruseles debajo, a todo el ancho.
+
+   El HTML va en el orden de móvil (foto, compra, desplegables) y la
+   rejilla los coloca con grid-template-areas: cada nombre es una celda
+   y la columna de compra ("buy") ocupa las dos filas. Es como un Grid
+   de WPF con Grid.RowSpan="2" en la columna derecha. El orden de
+   lectura y de tabulación no cambia: solo cambia dónde se ve cada cosa.
+
+   La foto ya no es sticky: ahora tiene los desplegables debajo. */
 @media (min-width: 992px) {
     .page {
         padding: var(--spacing-lg) var(--page-inset) var(--spacing-3xl);
@@ -170,22 +198,50 @@
         display: grid;
         /* 560 : 592, como el Figma; fr para que encoja entre 992 y 1200 */
         grid-template-columns: minmax(0, 560fr) minmax(0, 592fr);
+        grid-template-areas:
+            "media buy"
+            "more  buy";
+        /* La 2.ª fila se lleva el sobrante: si la compra es más alta que
+           foto + desplegables, la foto no se estira ni se separa. */
+        grid-template-rows: auto 1fr;
         align-items: start;
-        gap: var(--spacing-3xl);
+        column-gap: var(--spacing-3xl);
+        /* 32 entre la foto y los desplegables, como el Figma */
+        row-gap: var(--spacing-2xl);
         margin-top: var(--spacing-lg);
     }
 
     .media {
-        position: sticky;
-        top: calc(var(--header-height) + var(--subnav-offset, 0px) + var(--spacing-lg));
+        grid-area: media;
         max-width: none;
         margin: 0;
         overflow: hidden;
         border-radius: var(--radius-lg);
     }
 
+    .buy {
+        grid-area: buy;
+    }
+
+    .more {
+        grid-area: more;
+    }
+
     .info {
         padding-top: 0;
+    }
+
+    /* "$131 por caja ($5.46 por botella)" bajo el título */
+    .buy .headerPrice {
+        display: flex;
+        margin-bottom: var(--spacing-lg);
+    }
+
+    .delivery {
+        display: block;
+        padding: var(--spacing-lg);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-md);
     }
 
     .title {

@@ -1,0 +1,52 @@
+/* ============ Precio de la ficha (ProductPriceInfo) ============
+   Dos variantes del mismo bloque: .bar (barra fija de compra, móvil) y
+   .header (bajo el título, escritorio, Figma D3 "Precio"). */
+
+.price {
+    min-width: 0;
+}
+
+.boxPrice,
+.unitPrice {
+    margin: 0;
+    white-space: nowrap;
+}
+
+.amount {
+    color: var(--color-text);
+}
+
+/* "por caja" y "($5.46 por botella)": texto secundario, 14 gris.
+   Dos reglas iguales y no ".per, .unitPrice": composes solo funciona
+   en selectores de una sola clase (con Turbopack, error 500). */
+.per {
+    composes: texto from "@/components/ui/typography.module.css";
+    color: var(--color-muted);
+}
+
+.unitPrice {
+    composes: texto from "@/components/ui/typography.module.css";
+    color: var(--color-muted);
+}
+
+/* ---------- Barra de compra: "$131" en Título (20 bold) ---------- */
+.bar .amount {
+    font-size: var(--text-lg);
+    line-height: var(--line-height-lg);
+    font-weight: 700;
+}
+
+/* ---------- Bajo el título: "$131" en Display (28 bold) y el resto
+   en la misma línea, alineado por la base del texto ---------- */
+.header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: var(--spacing-sm);
+}
+
+.header .amount {
+    font-size: var(--text-2xl);
+    line-height: var(--line-height-2xl);
+    font-weight: 700;
+}
