@@ -167,20 +167,20 @@ export default function SearchPanel({ open, onClose, combobox, inputRef, brands,
                 </form>
             )}
 
-            {/* Escritorio: el campo está en la barra, pero la ✕ va en el
-                panel, arriba a la derecha (Pablo, 2026-12-15) */}
-            {isDesktop && (
-                <CloseButton
-                    aria-label="Cerrar el buscador"
-                    className={styles.desktopClose}
-                    onClick={() => onClose()}
-                />
-            )}
-
             {/* Solo para lectores de pantalla: aria-live lee los cambios */}
             <p className={styles.visuallyHidden} aria-live="polite">{announcement}</p>
 
             <div className={styles.body}>
+                {/* Escritorio: el campo está en la barra, pero la ✕ va en el
+                    panel, arriba a la derecha (Pablo, 2026-12-15). Va DENTRO
+                    del cuerpo (fila pegajosa de alto 0, ver CSS) para que
+                    respete su ancho de contenido, también cuando sale la
+                    barra de scroll. */}
+                {isDesktop && (
+                    <div className={styles.desktopCloseRow}>
+                        <CloseButton aria-label="Cerrar el buscador" onClick={() => onClose()} />
+                    </div>
+                )}
                 {/* Pantalla 7 · Al tocar: departamentos y marcas por tipo */}
                 {/* h2 porque el panel es la "página" (diálogo "Buscar") y los
                     tipos de marca de BrandsGrid ya son h3: así la jerarquía

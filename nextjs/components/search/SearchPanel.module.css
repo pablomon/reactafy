@@ -243,14 +243,27 @@
         display: none;
     }
 
-    /* ✕ arriba a la derecha, alineada con el borde del contenido. El
-       panel es position: fixed, así que la ✕ se coloca respecto a él y
-       no se va con el scroll del cuerpo. */
-    .desktopClose {
-        position: absolute;
-        top: var(--spacing-lg);
-        right: var(--page-inset);
+    /* ✕ arriba a la derecha, dentro del ancho del contenido.
+       Antes iba con position: absolute respecto al panel, y cuando el
+       cuerpo tenía barra de scroll (ratón en Windows, o Mac con "mostrar
+       siempre") la ✕ quedaba 15 px fuera del contenido, encima de la
+       barra. Ahora es una fila dentro del cuerpo:
+         - height: 0 → no empuja nada; la ✕ sobresale hacia abajo, al
+           lado del primer título.
+         - position: sticky → se queda arriba al hacer scroll por los
+           resultados, a 12 px del borde de arriba de la zona con scroll. */
+    .desktopCloseRow {
+        position: sticky;
+        top: var(--spacing-md);
         z-index: 1;
+        display: flex;
+        justify-content: flex-end;
+        height: 0;
+    }
+
+    /* Tras la fila de la ✕, el primer título tampoco lleva aire arriba */
+    .desktopCloseRow + .sectionTitle {
+        margin-top: 0;
     }
 
     .body {
