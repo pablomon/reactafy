@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 
 import Breadcrumbs from "@/components/Breadcrumbs";
+import ListingOrigin from "@/components/ListingOrigin";
 import CategoryNav from "@/components/CategoryNav";
 import ProductGrid from "@/components/ProductGrid";
 import ActiveFilters from "@/components/shop/ActiveFilters";
@@ -97,9 +98,9 @@ export default async function TiendaPage(props: TiendaPageProps) {
 
     const path = category?.path ?? [];
     const basePath = categoryPath(path);
-    const breadcrumbs = category
-        ? shopBreadcrumbs(path)
-        : [{ name: "Tienda", href: basePath }];
+    // Bebidas › Agua natural. En /tienda/ y en un departamento hay un
+    // solo nivel (o ninguno) y <Breadcrumbs> no pinta nada.
+    const breadcrumbs = shopBreadcrumbs(path);
     const hasFilters = data.facets.some((facet) => query.has(facet.slug));
 
     // Chips de tipo, con números fijos (sin filtros) y las hermanas si la
@@ -115,6 +116,8 @@ export default async function TiendaPage(props: TiendaPageProps) {
     return (
         <main className={styles.main}>
             <Breadcrumbs items={breadcrumbs} />
+            {/* Para "‹ Volver a Agua natural" en la ficha */}
+            <ListingOrigin label={category ? category.name : "la tienda"} />
 
             <h1 className={styles.title}>
                 {category ? category.name : "Todos los productos"}

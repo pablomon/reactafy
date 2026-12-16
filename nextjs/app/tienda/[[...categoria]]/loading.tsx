@@ -1,4 +1,3 @@
-import crumbs from "@/components/Breadcrumbs.module.css";
 import categories from "@/components/CategoryNav.module.css";
 import grid from "@/components/ProductGrid.module.css";
 import shop from "@/components/shop/Shop.module.css";
@@ -13,9 +12,6 @@ export default function Loading() {
     return (
         <main className={styles.main} aria-busy="true">
             <span className={skeleton.srOnly}>Cargando productos…</span>
-            <div className={crumbs.breadcrumbs} aria-hidden="true">
-                <div className={crumbs.item}><SkeletonText width="10em" /></div>
-            </div>
             <div className={styles.title} aria-hidden="true">
                 <SkeletonText width="60%" />
             </div>

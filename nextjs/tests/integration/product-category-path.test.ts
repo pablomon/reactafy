@@ -30,4 +30,14 @@ describe("productCategoryPath", () => {
     it("ignora categorías que no están en la lista (sin productos, ocultas)", () => {
         expect(productCategoryPath([category(99)], allCategories)).toEqual([]);
     });
+
+    it("usa la categoría principal de Yoast aunque no sea la más profunda", () => {
+        expect(productCategoryPath([category(1), category(2, 1)], allCategories, 1))
+            .toEqual([bebidas]);
+    });
+
+    it("ignora la principal si el producto ya no está en ella", () => {
+        expect(productCategoryPath([category(2, 1)], allCategories, 1))
+            .toEqual([bebidas, aguaNatural]);
+    });
 });

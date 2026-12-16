@@ -49,7 +49,8 @@ export default async function PostPage(props: PostPageProps) {
 
     const category = post.categories[0];
 
-    // Blog › Categoría › Artículo (la categoría solo si tiene)
+    // Blog › Categoría › Artículo (la categoría solo si tiene). El
+    // artículo solo va en el JSON-LD: en pantalla ya es el título.
     const breadcrumbs: BreadcrumbItem[] = [
         { name: "Blog", href: BLOG_PATH },
         ...(category
@@ -63,7 +64,7 @@ export default async function PostPage(props: PostPageProps) {
     return (
         <main>
             <div className={styles.main}>
-                <Breadcrumbs items={breadcrumbs} />
+                <Breadcrumbs items={breadcrumbs} hideCurrent />
             </div>
 
             <article className={styles.article}>

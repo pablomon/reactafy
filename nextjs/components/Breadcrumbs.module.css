@@ -3,6 +3,10 @@
    en Etiqueta oscura. */
 
 .breadcrumbs {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--spacing-sm);
     margin-bottom: var(--spacing-md);
 }
 
@@ -40,13 +44,7 @@
     color: var(--color-text);
 }
 
-/* ============ Ficha: "‹ Volver | Bebidas › Agua natural" ============ */
-.withBack {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: var(--spacing-sm);
-}
+/* ============ Ficha: "‹ Volver a… | Bebidas › Agua natural" ============ */
 
 /* "‹ Volver": Etiqueta oscura. Zona táctil de 44 px de alto con
    padding vertical, sin que se vea más grande. */
@@ -73,11 +71,9 @@
     background: var(--color-border);
 }
 
-/* Móvil: sin "‹ Volver" (especificación móvil, "Rutas" y "Gesto de
-   atrás"): ahí se usa el gesto o el botón de atrás del teléfono, que
-   ya respeta filtros y scroll porque los chips de presentación no
-   añaden pasos al historial (replace en ProductSelectors). En
-   escritorio se mantiene hasta que llegue su diseño. */
+/* Móvil: sin "‹ Volver a…" (especificación): ahí se vuelve con el gesto
+   o el botón de atrás del teléfono, que recupera filtros, orden y scroll
+   porque la presentación de la ficha no añade pasos al historial. */
 @media (max-width: 991px) {
     .back,
     .back + .list::before {

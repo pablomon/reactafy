@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import CartListCard from "@/components/CartListCard";
+import ListingOrigin from "@/components/ListingOrigin";
 import PopularProducts from "@/components/home/PopularProducts";
 import { ProductRailSkeleton } from "@/components/home/ProductRail";
 import Chip from "@/components/ui/Chip";
@@ -90,6 +91,8 @@ export default async function BuscarPage({ searchParams }: BuscarPageProps) {
                 Resultados para «{query}»
                 {results && <span className={styles.count}> · {total} {total === 1 ? "producto" : "productos"}</span>}
             </h1>
+            {/* Para "‹ Volver a los resultados de «san»" en la ficha */}
+            <ListingOrigin label={`los resultados de «${query}»`} />
 
             {results === null && (
                 <EmptyState

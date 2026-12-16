@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 
-import Breadcrumbs from "@/components/Breadcrumbs";
 import ProductGrid from "@/components/ProductGrid";
 import Button from "@/components/ui/Button";
+import ListingOrigin from "@/components/ListingOrigin";
 import EmptyState from "@/components/ui/EmptyState";
 import { getBrand, getProducts } from "@/services/productService";
 import { getProductPrices } from "@/services/pricingService";
@@ -66,13 +66,9 @@ export default async function BrandPage(props: BrandPageProps) {
 
     return (
         <main className={styles.main}>
-            <Breadcrumbs
-                items={[
-                    { name: brand.name, href: brandPath(brand.slug) },
-                ]}
-            />
-
             <h1 className={styles.title}>Productos de {brand.name}</h1>
+            {/* Para "‹ Volver a Sta. María" en la ficha */}
+            <ListingOrigin label={brand.name} />
 
             {data.products.length === 0 ? (
                 <EmptyState

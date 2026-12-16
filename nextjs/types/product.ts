@@ -78,6 +78,9 @@ export type Product = {
     stock: ProductStock;
     // SEO de Yoast (del grupo). Solo llega en /products/resolve.
     seo?: Seo;
+    // Categoría principal marcada en Yoast ("Hacer principal"), o null.
+    // Solo llega en /products/resolve; undefined en respuestas viejas.
+    primaryCategoryId?: number | null;
 };
 
 export type ProductsPagination = {

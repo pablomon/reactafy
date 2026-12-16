@@ -8,6 +8,7 @@ import Footer from "@/components/Footer";
 import CartDrawer from "@/components/cart/CartDrawer";
 import CartNotice from "@/components/cart/CartNotice";
 import NavigationTracker from "@/components/NavigationTracker";
+import { Suspense } from "react";
 import { isQuotePortal } from "@/config/mode";
 import { siteConfig } from "@/config/site";
 import { StoreProvider } from "@/app/context/StoreContext";
@@ -53,7 +54,11 @@ export default async function RootLayout({
                 <Footer />
                 <CartDrawer />
                 <CartNotice />
-                <NavigationTracker />
+                {/* Suspense: NavigationTracker lee la query (useSearchParams);
+                    sin él, Next no podría generar ninguna página estática. */}
+                <Suspense fallback={null}>
+                    <NavigationTracker />
+                </Suspense>
             </CartProvider>
         </AuthProvider>
         </StoreProvider>

@@ -4,6 +4,8 @@ import { notFound, permanentRedirect } from "next/navigation";
 
 import styles from "@/components/product/ProductPage.module.css";
 import Breadcrumbs, { type BreadcrumbItem } from "@/components/Breadcrumbs";
+import crumbs from "@/components/Breadcrumbs.module.css";
+import BackLink from "@/components/product/BackLink";
 import Badge from "@/components/ui/Badge";
 import BulkPrices from "@/components/product/BulkPrices";
 import ProductBuyBar from "@/components/product/ProductBuyBar";
@@ -21,7 +23,7 @@ import {
     getGuestProductPrices,
     getProductPrices,
 } from "@/services/pricingService";
-import { categoryPath, shopBreadcrumbs } from "@/utils/categoryPath";
+import { shopBreadcrumbs } from "@/utils/categoryPath";
 import {
     productFormat,
     productQuantity,
@@ -182,16 +184,20 @@ export default async function ProductPage(props: ProductPageProps) {
     // Bebidas › Agua natural › producto. La lista de categorías es la
     // misma petición que la cabecera: Next la memoiza. Si falla, la
     // ficha sale igual, con la tienda como destino alternativo de «Volver».
+    // La principal de Yoast si la hay; si no, la más profunda.
+    // "?? null": undefined (respuesta vieja de la caché) cuenta como null
     const allCategories = await getAllCategories().catch(() => []);
-    const categories = productCategoryPath(product.categories, allCategories);
+    const categories = productCategoryPath(
+        product.categories,
+        allCategories,
+        product.primaryCategoryId ?? null
+    );
 
+    // El producto solo va en el JSON-LD (hideCurrent): en pantalla ya es el título
     const breadcrumbs: BreadcrumbItem[] = [
         ...shopBreadcrumbs(categories),
         { name: fullName, href: productPath(product) },
     ];
-
-    // "Volver" sin página anterior nuestra: a la categoría del producto
-    const backHref = categoryPath(categories);
 
     // Ajustes de la tienda, para la caja "Entrega" (pedido mínimo). Es la
     // misma petición que la cabecera (Next la memoiza). Si falla, la
@@ -228,7 +234,11 @@ export default async function ProductPage(props: ProductPageProps) {
             />
 
             <div className={styles.container}>
-                <Breadcrumbs items={breadcrumbs} backHref={backHref} />
+                <Breadcrumbs
+                    items={breadcrumbs}
+                    hideCurrent
+                    before={<BackLink className={crumbs.back} />}
+                />
             </div>
 
             {/* .product: zona que se atenúa mientras llega otra
