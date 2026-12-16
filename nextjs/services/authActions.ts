@@ -2,6 +2,7 @@
 
 import { cookies, headers } from "next/headers";
 
+import { isQuotePortal } from "@/config/mode";
 import { safeNext } from "@/utils/safeNext";
 import { checkAuthAttempt, type AuthAttemptKind } from "@/utils/security/authAttempts";
 import { clientIp } from "@/utils/security/rateLimit";
@@ -69,6 +70,16 @@ function isPasswordError(code: unknown): boolean {
 }
 
 
+// Portal de cotizaciones: solo se entra con Google (cuenta de la
+// empresa + rol cotizador). Las páginas de estas acciones no existen en
+// el portal (proxy.ts da 404), pero una Server Action se puede llamar a
+// mano con su id, así que cada una lo comprueba también. En C# sería un
+// [Authorize] en cada acción además de esconder el botón.
+const NOT_IN_PORTAL: AuthFormState = {
+    status: "error",
+    message: "En el portal de cotizaciones se entra con Google.",
+};
+
 // ---------- Login ----------
 
 // Mismo mensaje si el usuario no existe o la contraseña está mal: no
@@ -76,6 +87,10 @@ function isPasswordError(code: unknown): boolean {
 const WRONG_CREDENTIALS = "El correo o la contraseña no son correctos.";
 
 export async function login(_previous: AuthFormState, formData: FormData): Promise<AuthFormState> {
+    if (isQuotePortal) {
+        return NOT_IN_PORTAL;
+    }
+
     const username = text(formData, "username");
     const password = secret(formData, "password");
     const next = safeNext(formData.get("next"));
@@ -123,6 +138,10 @@ export async function login(_previous: AuthFormState, formData: FormData): Promi
 // ---------- Registro ----------
 
 export async function register(_previous: AuthFormState, formData: FormData): Promise<AuthFormState> {
+    if (isQuotePortal) {
+        return NOT_IN_PORTAL;
+    }
+
     const email = text(formData, "email");
     const password = secret(formData, "password");
     const confirm = secret(formData, "confirm");
@@ -188,6 +207,10 @@ const FORGOT_SENT =
     "Si existe una cuenta con ese correo, te enviamos un link para crear una contraseña nueva.";
 
 export async function forgotPassword(_previous: AuthFormState, formData: FormData): Promise<AuthFormState> {
+    if (isQuotePortal) {
+        return NOT_IN_PORTAL;
+    }
+
     const email = text(formData, "email");
     const values = { email };
 
@@ -236,6 +259,10 @@ export async function resetPassword(
     _previous: AuthFormState,
     formData: FormData
 ): Promise<AuthFormState> {
+    if (isQuotePortal) {
+        return NOT_IN_PORTAL;
+    }
+
     const password = secret(formData, "password");
     const confirm = secret(formData, "confirm");
 

@@ -8,6 +8,8 @@ import Footer from "@/components/Footer";
 import CartDrawer from "@/components/cart/CartDrawer";
 import CartNotice from "@/components/cart/CartNotice";
 import NavigationTracker from "@/components/NavigationTracker";
+import PortalBanner from "@/components/quotes/PortalBanner";
+import { isQuotePortal } from "@/config/mode";
 import { siteConfig } from "@/config/site";
 import { StoreProvider } from "@/app/context/StoreContext";
 import { getStore } from "@/services/storeService";
@@ -17,8 +19,9 @@ import { getStore } from "@/services/storeService";
 export const metadata: Metadata = {
     metadataBase: new URL(siteConfig.SITE_URL),
 
-    // Fuera de producción, noindex (ver app/robots.ts).
-    robots: siteConfig.INDEXABLE
+    // Fuera de producción, noindex (ver app/robots.ts). El portal de
+    // cotizaciones, nunca (además proxy.ts manda X-Robots-Tag).
+    robots: siteConfig.INDEXABLE && !isQuotePortal
         ? undefined
         : { index: false, follow: false },
 };
@@ -45,6 +48,7 @@ export default async function RootLayout({
         <StoreProvider value={store}>
         <AuthProvider>
             <CartProvider>
+                {isQuotePortal && <PortalBanner />}
                 <Header />
                 {children}
                 <Footer />

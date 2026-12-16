@@ -6,6 +6,7 @@ import { useContext } from "react";
 
 import styles from "./Header.module.css";
 import { AuthContext } from "@/app/context/AuthContext";
+import { isQuotePortal } from "@/config/mode";
 
 // Cuenta en la cabecera. Cliente porque necesita saber si hay sesión
 // (AuthContext) y la página actual.
@@ -39,7 +40,9 @@ export default function HeaderAccount() {
 
     return (
         <Link
-            href={user ? "/zona-de-usuario/" : loginHref}
+            // Portal de cotizaciones: no hay zona de cliente; el icono
+            // lleva a las cotizaciones del empleado.
+            href={isQuotePortal ? "/cotizaciones/" : user ? "/zona-de-usuario/" : loginHref}
             className={styles.account}
             aria-label={label}
         >
@@ -75,7 +78,7 @@ export default function HeaderAccount() {
             {/* Solo en escritorio (ver CSS). aria-hidden porque el
                 aria-label del enlace ya da el nombre completo */}
             <span className={styles.accountText} aria-hidden="true">
-                {user ? "Mi cuenta" : "Accede"}
+                {isQuotePortal ? "Cotizaciones" : user ? "Mi cuenta" : "Accede"}
             </span>
         </Link>
     );

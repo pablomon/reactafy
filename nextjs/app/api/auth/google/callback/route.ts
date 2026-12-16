@@ -1,5 +1,6 @@
 import { cookies, headers } from "next/headers";
 
+import { isQuotePortal } from "@/config/mode";
 import {
     exchangeCode,
     googleConfig,
@@ -26,6 +27,12 @@ import { deleteSessionCookie } from "@/utils/security/sessionCookieOptions";
 //   4. id_token: iss, aud, exp, nonce, correo verificado.
 //   5. WordPress busca, vincula o crea el cliente y firma la sesión.
 //
+// En el portal de cotizaciones (config/mode.ts) cambia el paso 5: se
+// llama a staff/google-login (staff.php en aguafy-core), que deja entrar
+// a la gente del Workspace de la empresa y a quien tenga el rol
+// cotizador. Quién entra lo decide WordPress con el `hd` del id_token;
+// Next solo se lo pasa.
+//
 // Cualquier fallo lleva al login con un código corto (?google=failed) y
 // el detalle se queda en el log del servidor.
 
@@ -51,6 +58,8 @@ const WORDPRESS_ERRORS: Record<string, GoogleLoginError> = {
     google_not_allowed: "not_allowed",
     google_account_mismatch: "not_allowed",
     registration_disabled: "unavailable",
+    // staff.php (portal de cotizaciones)
+    staff_not_allowed: "not_allowed",
 };
 
 export async function GET(request: Request) {
@@ -122,16 +131,18 @@ export async function GET(request: Request) {
         return fail("failed", next, check.reason);
     }
 
-    // 5. WordPress: buscar, vincular o crear, y firmar la sesión
+    // 5. WordPress: buscar, vincular o crear, y firmar la sesión.
+    //    En el portal, otro endpoint con otras reglas (staff.php).
     let result;
 
     try {
-        result = await wordpressServerFetch("google-login", {
+        result = await wordpressServerFetch(isQuotePortal ? "staff/google-login" : "google-login", {
             sub: check.identity.sub,
             email: check.identity.email,
             email_verified: true,
             given_name: check.identity.givenName,
             family_name: check.identity.familyName,
+            hd: check.identity.hostedDomain,
         });
     } catch (error) {
         if (error instanceof ServerSecretMissingError) {
@@ -154,7 +165,9 @@ export async function GET(request: Request) {
     // Igual que el login y el registro con contraseña: si la cuenta ya
     // existía, su carrito está guardado en Woo y el de invitado se
     // descarta para que no se mezclen; si es nueva, se conserva.
-    if (data.created !== true) {
+    // En el portal no hay carritos de invitado (todo exige sesión): el
+    // del empleado está guardado en Woo con su cuenta.
+    if (isQuotePortal || data.created !== true) {
         deleteSessionCookie(cookieStore, CART_COOKIE);
     }
 

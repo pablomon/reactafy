@@ -13,6 +13,10 @@ type User = {
     id: number;
     email: string;
     name: string;
+    // Administradores: compran sin pedido mínimo ni máximo (pruebas).
+    // Lo dice WordPress en /me; "?" porque puede faltar si el plugin aún
+    // no está actualizado (entonces cuenta como false).
+    noOrderLimits?: boolean;
 };
 
 type AuthContextType = {

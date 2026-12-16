@@ -1,10 +1,18 @@
 import { cookies } from "next/headers";
 
+import { isQuotePortal } from "@/config/mode";
 import { siteConfig } from "@/config/site";
 import { AUTH_COOKIE, CART_COOKIE } from "@/utils/security/cookieNames";
 const WORDPRESS_URL = siteConfig.WORDPRESS_URL;
 
 export async function POST() {
+
+    // Portal de cotizaciones: no se paga. proxy.ts ya da 404 a esta ruta;
+    // se repite aquí por si un día cambia el proxy (defensa en
+    // profundidad: el pago es lo último que debe quedar abierto por error).
+    if (isQuotePortal) {
+        return new Response("No encontrado.", { status: 404 });
+    }
 
     const cookieStore =
         await cookies();

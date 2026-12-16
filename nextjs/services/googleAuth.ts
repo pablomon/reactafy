@@ -1,3 +1,4 @@
+import { isQuotePortal } from "@/config/mode";
 import { siteConfig } from "@/config/site";
 import { readJson } from "@/services/wordpressAuth";
 import { sessionCookieOptions } from "@/utils/security/sessionCookieOptions";
@@ -181,11 +182,23 @@ const MESSAGES: Record<GoogleLoginError, string> = {
     too_many: "Demasiados intentos seguidos. Espera un minuto y vuelve a probar.",
 };
 
+// En el portal no hay contraseña: los textos no pueden mandar a "usa tu
+// correo y contraseña".
+const STAFF_MESSAGES: Record<GoogleLoginError, string> = {
+    cancelled: "No se completó el acceso con Google. Puedes volver a intentarlo.",
+    failed: "No pudimos entrar con Google. Vuelve a intentarlo.",
+    not_allowed: "Esta cuenta no tiene acceso al portal de cotizaciones. Entra con tu cuenta de Aguafy o pide acceso a un administrador.",
+    unavailable: "El acceso con Google no está disponible ahora mismo. Inténtalo más tarde.",
+    too_many: "Demasiados intentos seguidos. Espera un minuto y vuelve a probar.",
+};
+
 export function googleErrorMessage(code: unknown): string | null {
+    const messages = isQuotePortal ? STAFF_MESSAGES : MESSAGES;
+
     // Object.hasOwn y no `in`: "toString" in MESSAGES es true (viene
     // del prototipo) y devolvería una función en vez de un texto.
-    return typeof code === "string" && Object.hasOwn(MESSAGES, code)
-        ? MESSAGES[code as GoogleLoginError]
+    return typeof code === "string" && Object.hasOwn(messages, code)
+        ? messages[code as GoogleLoginError]
         : null;
 }
 

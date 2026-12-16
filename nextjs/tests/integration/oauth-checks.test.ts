@@ -83,8 +83,17 @@ describe("checkIdTokenClaims", () => {
                 email: "cliente@gmail.com",
                 givenName: "Ana",
                 familyName: "López",
+                // Gmail personal: Google no manda `hd`
+                hostedDomain: "",
             },
         });
+    });
+
+    it("cuenta de Google Workspace → hostedDomain con el hd del token", () => {
+        const token = idToken({ hd: "aguafy.com", email: "ana@aguafy.com" });
+        const check = checkIdTokenClaims(token, expected, NOW);
+
+        expect(check.ok && check.identity.hostedDomain).toBe("aguafy.com");
     });
 
     it("acepta el iss sin https y aud en lista", () => {

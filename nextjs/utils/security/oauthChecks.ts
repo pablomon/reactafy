@@ -67,6 +67,11 @@ export type GoogleIdentity = {
     email: string;
     givenName: string;
     familyName: string;
+    // `hd` (hosted domain): solo lo traen las cuentas de Google Workspace
+    // y dice de qué empresa es la cuenta ("aguafy.com"). "" en un Gmail
+    // personal. Lo usa el portal de cotizaciones: se pasa a WordPress
+    // (staff.php), que decide si es de la empresa.
+    hostedDomain: string;
 };
 
 export type IdTokenCheck =
@@ -174,6 +179,8 @@ export function checkIdTokenClaims(
             email: claims.email,
             givenName: typeof claims.given_name === "string" ? claims.given_name : "",
             familyName: typeof claims.family_name === "string" ? claims.family_name : "",
+            hostedDomain: typeof claims.hd === "string" ? claims.hd : "",
         },
     };
 }
+

@@ -1,0 +1,92 @@
+/* Pantallas del portal de cotizaciones: lista y detalle. Misma columna
+   que las páginas de acceso y la cuenta (ancho de lectura cómodo). */
+.page {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: var(--spacing-xl) var(--spacing-lg) var(--spacing-3xl);
+}
+
+.title {
+    margin: 0 0 var(--spacing-xs);
+    font-size: var(--text-2xl);
+}
+
+.muted {
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+}
+
+.list {
+    margin: var(--spacing-xl) 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--spacing-md);
+    padding: var(--spacing-md) 0;
+    border-bottom: 1px solid var(--color-border);
+    color: inherit;
+    text-decoration: none;
+}
+
+.row:hover .rowTitle {
+    text-decoration: underline;
+}
+
+.rowTitle {
+    font-weight: 700;
+}
+
+.amount {
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--spacing-sm);
+    margin: var(--spacing-lg) 0;
+    padding: var(--spacing-md) 0;
+    border-top: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.line {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+    padding: var(--spacing-md) 0;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.photo {
+    flex: 0 0 auto;
+    border-radius: 12px;
+    background: var(--color-surface);
+    object-fit: contain;
+}
+
+.lineText {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-md);
+    margin-top: var(--spacing-xl);
+}
+
+.pager {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: var(--spacing-xl);
+}

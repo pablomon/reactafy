@@ -172,6 +172,12 @@ const nextConfig: NextConfig = {
     // por eso las llamadas internas llevan la barra escrita.
     trailingSlash: true,
 
+    // El PDF de las cotizaciones (portal de empleados) se genera en el
+    // servidor con @react-pdf/renderer. Se deja fuera del empaquetado de
+    // Next y se carga tal cual de node_modules: la librería trae su
+    // propio motor de maquetación (yoga) y no se lleva bien con webpack.
+    serverExternalPackages: ["@react-pdf/renderer"],
+
     images: {
         remotePatterns: [
             {

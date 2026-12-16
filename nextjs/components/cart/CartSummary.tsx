@@ -2,8 +2,11 @@
 
 import { useContext } from "react";
 
+import { AuthContext } from "@/app/context/AuthContext";
 import { CartContext } from "@/app/context/CartContext";
 import CheckoutButton from "@/components/CheckoutButton";
+import QuoteForm from "@/components/quotes/QuoteForm";
+import { isQuotePortal } from "@/config/mode";
 import { TotalsList, TotalsRow } from "@/components/ui/TotalsList";
 import { useStore } from "@/app/context/StoreContext";
 import { formatPhone } from "@/utils/formatPhone";
@@ -14,6 +17,7 @@ import styles from "./Cart.module.css";
 export default function CartSummary() {
     const { cart, isSyncing } = useContext(CartContext);
     const store = useStore();
+    const { user } = useContext(AuthContext);
 
     // Ajustes de la tienda en Woo (Ajustes → Tienda)
     const MIN_ORDER = moneyToNumber(store.minOrder);
@@ -32,9 +36,15 @@ export default function CartSummary() {
     // Precio estimado = total de Woo. En el carrito aún no hay envío
     // (depende de la dirección), así que son productos + impuestos.
     const estimated = moneyToNumber(totals.total_price);
-    const remaining = Math.max(0, MIN_ORDER - estimated);
+    // Administradores: sin mínimo ni máximo, para poder probar con un
+    // pedido de $1 (Pablo, 2026-12-16). Como el resto de esta barra, es
+    // solo la interfaz: quien manda en el pago es WooCommerce.
+    // `user?.noOrderLimits === true`: el "?." da undefined si no hay
+    // sesión (como el operador ?. de C#), y undefined !== true.
+    const noLimits = user?.noOrderLimits === true;
+    const remaining = noLimits ? 0 : Math.max(0, MIN_ORDER - estimated);
     const reachesMinimum = remaining === 0;
-    const exceedsMaximum = MAX_ORDER !== null && estimated > MAX_ORDER;
+    const exceedsMaximum = !noLimits && MAX_ORDER !== null && estimated > MAX_ORDER;
     const progress = Math.min(1, estimated / MIN_ORDER);
 
     const remainingText = formatPrice(numberToMoney(remaining, totals.total_price));
@@ -49,7 +59,7 @@ export default function CartSummary() {
                 nuevo en vez de leer el viejo. */}
             <section className={styles.orderSummary} aria-labelledby="order-summary-title">
                 <h3 id="order-summary-title" className={styles.orderSummaryTitle}>
-                    Resumen de pedido
+                    {isQuotePortal ? "Resumen de cotización" : "Resumen de pedido"}
                 </h3>
 
                 <TotalsList busy={isSyncing}>
@@ -76,6 +86,25 @@ export default function CartSummary() {
                 </TotalsList>
             </section>
 
+            {isQuotePortal ? (
+                // Portal de cotizaciones: sin pedido mínimo ni máximo (se
+                // cotiza lo que pida el cliente) y sin pago.
+                <div className={styles.checkoutBar}>
+                    <p className={styles.barTotal} aria-busy={isSyncing}>
+                        <span>
+                            Total <span className={styles.barTotalNote}>· Tasas incluidas</span>
+                        </span>
+                        <strong
+                            className={`${styles.barTotalAmount} ${styles.amount}`}
+                            data-pending={isSyncing}
+                        >
+                            {formatPrice(totals.total_price)}
+                        </strong>
+                    </p>
+
+                    <QuoteForm syncing={isSyncing} />
+                </div>
+            ) : (
             <div className={styles.checkoutBar}>
                 {/* Línea de progreso hasta el mínimo. Al llegar se queda
                     llena y cambia el texto (decisión de Pablo). */}
@@ -146,6 +175,7 @@ export default function CartSummary() {
                     syncing={isSyncing}
                 />
             </div>
+            )}
         </div>
     );
 }
