@@ -49,6 +49,11 @@ export default function CartSummary() {
 
     const remainingText = formatPrice(numberToMoney(remaining, totals.total_price));
 
+    // Portal: lo que le falta al CLIENTE para el pedido mínimo. No usa
+    // noLimits porque el cliente no será admin aunque quien cotice lo sea.
+    const quoteRemaining = Math.max(0, MIN_ORDER - estimated);
+    const quoteRemainingText = formatPrice(numberToMoney(quoteRemaining, totals.total_price));
+
     // Arriba (hace scroll con los productos): el resumen de pedido.
     // Abajo, la barra fija de la especificación: progreso hasta el mínimo,
     // "Total · Tasas incluidas" y el botón para pagar.
@@ -87,9 +92,22 @@ export default function CartSummary() {
             </section>
 
             {isQuotePortal ? (
-                // Portal de cotizaciones: sin pedido mínimo ni máximo (se
-                // cotiza lo que pida el cliente) y sin pago.
+                // Portal de cotizaciones: sin pago y sin bloquear por el
+                // pedido mínimo (se cotiza lo que pida el cliente), pero con
+                // aviso si no llega, para que el cotizador lo sepa (Pablo,
+                // 2026-12-16).
                 <div className={styles.checkoutBar}>
+                    {quoteRemaining > 0 && (
+                        <p
+                            className={`${styles.progressText} ${styles.amount}`}
+                            data-pending={isSyncing}
+                            aria-live="polite"
+                            aria-busy={isSyncing}
+                        >
+                            No llega al pedido mínimo de {formatPrice(store.minOrder)}: faltan {quoteRemainingText}.
+                        </p>
+                    )}
+
                     <p className={styles.barTotal} aria-busy={isSyncing}>
                         <span>
                             Total <span className={styles.barTotalNote}>· Tasas incluidas</span>
