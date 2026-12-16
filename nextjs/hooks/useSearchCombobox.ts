@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useState, type FormEvent, type KeyboardEvent } from "react";
 
+import { isPanelHistoryEntry } from "@/hooks/usePanelHistory";
 import { useSearchSuggestions, type SuggestionsStatus } from "@/hooks/useSearchSuggestions";
 import type { SearchResponse } from "@/types/search";
 import type { ProductPrice } from "@/types/productPrice";
@@ -91,7 +92,13 @@ export function useSearchCombobox(onClose: () => void): SearchCombobox {
     }, []);
 
     function go(href: string) {
-        router.push(href);
+        // Con el panel de móvil abierto, la página nueva sustituye al
+        // paso del panel en el historial (ver hooks/usePanelHistory)
+        if (isPanelHistoryEntry()) {
+            router.replace(href);
+        } else {
+            router.push(href);
+        }
         onClose();
     }
 

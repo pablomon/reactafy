@@ -3,6 +3,7 @@
 import CloseButton from "@/components/CloseButton";
 
 import {
+    useCallback,
     useEffect,
     useOptimistic,
     useRef,
@@ -12,6 +13,7 @@ import {
 import { useRouter } from "next/navigation";
 
 import useIsDesktop from "@/hooks/useIsDesktop";
+import usePanelHistory from "@/hooks/usePanelHistory";
 
 import type { Facet } from "@/types/product";
 import {
@@ -49,7 +51,7 @@ type ShopFiltersProps = {
 // CSS: no se duplica la lista de facetas.
 //
 // El estado de los filtros vive en la URL, no en useState: marcar una
-// casilla cambia la URL con router.replace, Next vuelve a pintar la
+// casilla cambia la URL con router.push, Next vuelve a pintar la
 // página en el servidor y llegan productos, facetas y conteos nuevos.
 export default function ShopFilters({
     facets,
@@ -67,6 +69,11 @@ export default function ShopFilters({
     const [optimisticQuery, setOptimisticQuery] = useOptimistic(queryString);
 
     const [isOpen, setIsOpen] = useState(false);
+
+    // Móvil: atrás cierra el panel de filtros (hooks/usePanelHistory).
+    // La X, Escape, el fondo y "Ver N productos" usan dismiss.
+    const closeFilters = useCallback(() => setIsOpen(false), []);
+    const { dismiss } = usePanelHistory({ isOpen, onClose: closeFilters });
 
     // En escritorio la columna no es un diálogo (ver hooks/useIsDesktop)
     const isDesktop = useIsDesktop();
@@ -128,9 +135,18 @@ export default function ShopFilters({
     function navigate(next: URLSearchParams) {
         startTransition(() => {
             setOptimisticQuery(next.toString());
-            // replace: filtrar no llena el historial ("atrás" sale de la tienda)
+            // Filtrar u ordenar añade un paso al historial (especificación):
+            // atrás deshace el último filtro y recupera la lista de antes.
+            // Con el panel de móvil abierto, replace: el resultado ocupa
+            // el paso del panel, así cada visita al panel es UN paso (al
+            // cerrarlo, atrás vuelve a la lista sin esos filtros).
             // scroll: false: la página no salta arriba al filtrar
-            router.replace(withQuery(basePath, next), { scroll: false });
+            const href = withQuery(basePath, next);
+            if (isOpen) {
+                router.replace(href, { scroll: false });
+            } else {
+                router.push(href, { scroll: false });
+            }
         });
     }
 
@@ -143,7 +159,7 @@ export default function ShopFilters({
         closeRef.current?.focus();
 
         function onKeyDown(event: KeyboardEvent) {
-            if (event.key === "Escape") setIsOpen(false);
+            if (event.key === "Escape") dismiss();
         }
 
         document.addEventListener("keydown", onKeyDown);
@@ -154,7 +170,7 @@ export default function ShopFilters({
             document.body.style.overflow = "";
             previousFocus?.focus();
         };
-    }, [isOpen]);
+    }, [isOpen, dismiss]);
 
     return (
         <>
@@ -215,7 +231,7 @@ export default function ShopFilters({
             <div
                 className={styles.overlay}
                 data-open={isOpen}
-                onClick={() => setIsOpen(false)}
+                onClick={dismiss}
             />
 
             {/* Sin facetas (alguna categoría pequeña) no hay columna ni
@@ -241,7 +257,7 @@ export default function ShopFilters({
                         <CloseButton
                             ref={closeRef}
                             aria-label="Cerrar los filtros"
-                            onClick={() => setIsOpen(false)}
+                            onClick={dismiss}
                         />
                     </header>
 
@@ -324,7 +340,7 @@ export default function ShopFilters({
                         <button
                             type="button"
                             className={styles.applyButton}
-                            onClick={() => setIsOpen(false)}
+                            onClick={dismiss}
                         >
                             <span className={styles.applyLabel} data-pending={isPending}>
                                 Ver {total} {total === 1 ? "producto" : "productos"}

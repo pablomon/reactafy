@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useContext, useEffect, useRef, useState } from "react";
 
+import usePanelHistory from "@/hooks/usePanelHistory";
 import { AuthContext } from "@/app/context/AuthContext";
 import Button from "@/components/ui/Button";
 import type { BrandSummary } from "@/types/brand";
@@ -44,6 +45,11 @@ export default function MobileMenu({ departments, brands, store }: MobileMenuPro
 
     const close = () => setOpen(false);
 
+    // Atrás cierra el menú. La X, el fondo, Escape y "Cerrar sesión"
+    // usan dismiss para quitar también el paso del historial; los links
+    // pueden usar close (usePanelHistory ya navega con replace).
+    const { dismiss } = usePanelHistory({ isOpen: open, onClose: close });
+
     // Con el panel abierto: foco en la X, Escape lo cierra y la página
     // no hace scroll.
     useEffect(() => {
@@ -52,7 +58,7 @@ export default function MobileMenu({ departments, brands, store }: MobileMenuPro
         closeRef.current?.focus();
 
         function onKeyDown(event: KeyboardEvent) {
-            if (event.key === "Escape") setOpen(false);
+            if (event.key === "Escape") dismiss();
         }
 
         document.addEventListener("keydown", onKeyDown);
@@ -62,10 +68,10 @@ export default function MobileMenu({ departments, brands, store }: MobileMenuPro
             document.removeEventListener("keydown", onKeyDown);
             document.body.style.overflow = "";
         };
-    }, [open]);
+    }, [open, dismiss]);
 
     async function handleLogout() {
-        close();
+        dismiss();
         await logout();
     }
 
@@ -93,7 +99,7 @@ export default function MobileMenu({ departments, brands, store }: MobileMenuPro
             <div
                 className={styles.overlay}
                 data-open={open}
-                onClick={close}
+                onClick={dismiss}
                 aria-hidden="true"
             />
 
@@ -110,7 +116,7 @@ export default function MobileMenu({ departments, brands, store }: MobileMenuPro
                     ref={closeRef}
                     className={styles.close}
                     aria-label="Cerrar menú"
-                    onClick={close}
+                    onClick={dismiss}
                 />
 
                 {/* ---- Cuenta ---- */}

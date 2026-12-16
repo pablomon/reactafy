@@ -5,6 +5,7 @@ import { flushSync } from "react-dom";
 
 import { useSearchCombobox, type SearchCombobox } from "@/hooks/useSearchCombobox";
 import useIsDesktop from "@/hooks/useIsDesktop";
+import usePanelHistory from "@/hooks/usePanelHistory";
 import type { BrandSummary } from "@/types/brand";
 import { SEARCH_MAX_LENGTH } from "@/utils/security/toSafeSearchQuery";
 import type { MenuDepartment } from "./MobileMenu";
@@ -108,6 +109,30 @@ export function HeaderSearchProvider({ brands, departments, whatsappUrl, childre
         setSearchOpen(true);
     }, []);
 
+    // Cierre de verdad (solo estado de React). Las opciones del cierre
+    // llegan por una ref porque el cierre puede venir del botón atrás
+    // (popstate), que no sabe nada de ellas.
+    const closeOptionsRef = useRef<CloseOptions | undefined>(undefined);
+
+    const closeNow = useCallback(() => {
+        setSearchOpen(false);
+        const restoreFocus = closeOptionsRef.current?.restoreFocus ?? true;   // ?? = el ?? de C#
+        closeOptionsRef.current = undefined;
+        if (restoreFocus) {
+            triggerRef.current?.focus();
+        }
+    }, []);
+
+    // Móvil: el buscador es un panel a pantalla completa y atrás lo
+    // cierra (hooks/usePanelHistory). Escritorio: es un desplegable bajo
+    // la barra y no toca el historial.
+    const isDesktop = useIsDesktop();
+    const { dismiss } = usePanelHistory({
+        isOpen: searchOpen,
+        onClose: closeNow,
+        enabled: !isDesktop,
+    });
+
     // useCallback guarda la misma función entre renders: SearchPanel la
     // usa dentro de un useEffect y, si cambiara en cada render, el
     // efecto se volvería a ejecutar sin necesidad.
@@ -115,12 +140,9 @@ export function HeaderSearchProvider({ brands, departments, whatsappUrl, childre
     // `options?: CloseOptions` = parámetro opcional, como un parámetro
     // con valor por defecto en C# (CloseOptions? options = null).
     const closeSearch = useCallback((options?: CloseOptions) => {
-        setSearchOpen(false);
-        const restoreFocus = options?.restoreFocus ?? true;   // ?? = el ?? de C#
-        if (restoreFocus) {
-            triggerRef.current?.focus();
-        }
-    }, []);
+        closeOptionsRef.current = options;
+        dismiss();
+    }, [dismiss]);
 
     const combobox = useSearchCombobox(closeSearch);
 

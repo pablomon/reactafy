@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import usePanelHistory from "@/hooks/usePanelHistory";
 import UnderlineNav from "@/components/ui/UnderlineNav";
 import useHideOnScroll from "@/hooks/useHideOnScroll";
 import type { BrandSummary } from "@/types/brand";
@@ -42,6 +43,10 @@ export default function HeaderSubnav({ departments, brands }: HeaderSubnavProps)
     // usa dentro de un useEffect: si cambiara en cada render, el efecto
     // se volvería a ejecutar sin necesidad.
     const closeBrands = useCallback(() => setBrandsOpen(false), []);
+
+    // Atrás cierra el panel de marcas (hooks/usePanelHistory). El panel
+    // recibe dismiss: su X, Escape y el fondo quitan también el paso.
+    const { dismiss: dismissBrands } = usePanelHistory({ isOpen: brandsOpen, onClose: closeBrands });
 
     // Publica cuánto tapa la franja en la variable CSS --subnav-offset de
     // <html>: su alto si se ve, 0 si está escondida. La usan elementos
@@ -129,7 +134,7 @@ export default function HeaderSubnav({ departments, brands }: HeaderSubnavProps)
                 </div>
             </div>
 
-            <BrandsPanel brands={brands} open={brandsOpen} onClose={closeBrands} />
+            <BrandsPanel brands={brands} open={brandsOpen} onClose={dismissBrands} />
         </>
     );
 }

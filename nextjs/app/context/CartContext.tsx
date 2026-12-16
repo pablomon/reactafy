@@ -11,6 +11,7 @@ import {
 } from "react";
 
 import { AuthContext } from "@/app/context/AuthContext";
+import usePanelHistory from "@/hooks/usePanelHistory";
 import type { Cart, CartLine } from "@/types/cart";
 import type { Money } from "@/types/money";
 import { toSafeCartMessage } from "@/utils/security/toSafeCartMessage";
@@ -65,7 +66,12 @@ type CartContextType = {
     // Panel del carrito
     isOpen: boolean;
     openCart: () => void;
+    // Cierra el carrito (X, Escape, fondo). Si su paso del historial
+    // sigue arriba, lo quita con atrás (hooks/usePanelHistory).
     closeCart: () => void;
+    // Cierra para navegar por código a otra página. Devuelve true si
+    // hay que navegar con router.replace (ver usePanelHistory).
+    closeCartForNavigation: () => boolean;
     // Aviso de arriba del carrito tras "Repetir pedido" (especificación,
     // pantalla 25). null si no hay. Se borra al cerrar el carrito.
     repeatNotice: RepeatNoticeData | null;
@@ -98,6 +104,7 @@ export const CartContext = createContext<CartContextType>({
     isOpen: false,
     openCart: () => { },
     closeCart: () => { },
+    closeCartForNavigation: () => false,
     repeatNotice: null,
     showRepeatNotice: () => { },
     dismissRepeatNotice: () => { },
@@ -189,12 +196,16 @@ export default function CartProvider(props: CartProviderProps) {
     // en las dependencias de sus efectos; si cambiaran en cada render,
     // esos efectos se repetirían sin parar.
     const openCart = useCallback(() => setIsOpen(true), []);
-    const closeCart = useCallback(() => {
+    const closeCartNow = useCallback(() => {
         setIsOpen(false);
         // El aviso de "Repetir pedido" es de ESE momento: si vuelves a
         // abrir el carrito más tarde, ya no tiene sentido
         setRepeatNotice(null);
     }, []);
+
+    // Atrás cierra el carrito, como el resto de paneles
+    const { dismiss: closeCart, closeForNavigation: closeCartForNavigation } =
+        usePanelHistory({ isOpen, onClose: closeCartNow });
     const dismissNotice = useCallback(() => setNotice(null), []);
     const showRepeatNotice = useCallback((notice: RepeatNoticeData) => setRepeatNotice(notice), []);
     const dismissRepeatNotice = useCallback(() => setRepeatNotice(null), []);
@@ -444,6 +455,7 @@ export default function CartProvider(props: CartProviderProps) {
                 isOpen,
                 openCart,
                 closeCart,
+                closeCartForNavigation,
                 repeatNotice,
                 showRepeatNotice,
                 dismissRepeatNotice,

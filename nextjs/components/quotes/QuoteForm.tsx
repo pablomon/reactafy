@@ -24,7 +24,7 @@ type QuoteFormProps = {
 };
 
 export default function QuoteForm({ syncing }: QuoteFormProps) {
-    const { refreshCart, closeCart } = useContext(CartContext);
+    const { refreshCart, closeCartForNavigation } = useContext(CartContext);
     const router = useRouter();
 
     const [customerName, setCustomerName] = useState("");
@@ -68,8 +68,14 @@ export default function QuoteForm({ syncing }: QuoteFormProps) {
             // El servidor ya vació el carrito en Woo; aquí se pone al día
             // la copia del navegador y se va a la cotización.
             await refreshCart();
-            closeCart();
-            router.push(`/cotizaciones/${data.id}/`);
+            // Desde el carrito lateral, la cotización ocupa el paso del
+            // carrito en el historial (atrás no vuelve a abrirlo)
+            const quotePath = `/cotizaciones/${data.id}/`;
+            if (closeCartForNavigation()) {
+                router.replace(quotePath);
+            } else {
+                router.push(quotePath);
+            }
         } catch {
             setError("No se pudo generar la cotización. Revisa la conexión.");
             setSending(false);
