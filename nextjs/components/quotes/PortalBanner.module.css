@@ -1,8 +1,15 @@
+/* Alto fijo y el mismo que --portal-band-height (globals.css): la
+   cabecera fija suma ese alto y lo que se pega debajo cuenta con él. */
 .banner {
-    padding: 4px var(--spacing-md);
+    height: var(--portal-band-height);
+    padding: 0 var(--spacing-md);
+    overflow: hidden;
     background: var(--color-main);
     color: #fff;
-    font-size: var(--text-sm);
+    font-size: var(--text-xs);
     font-weight: 600;
+    line-height: var(--portal-band-height);
     text-align: center;
+    white-space: nowrap;
+    text-overflow: ellipsis;
 }

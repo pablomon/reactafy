@@ -2,7 +2,9 @@ import Link from "next/link";
 import Image from "next/image";
 
 import styles from "./Header.module.css";
+import { isQuotePortal } from "@/config/mode";
 import { siteConfig } from "@/config/site";
+import PortalBanner from "@/components/quotes/PortalBanner";
 import { getAllCategories, getBrands } from "@/services/productService";
 import { getStore } from "@/services/storeService";
 import type { CategorySummary } from "@/types/category";
@@ -65,6 +67,10 @@ export default async function Header() {
         <HeaderSearchProvider brands={brands} departments={departments} whatsappUrl={store.whatsappUrl}>
             {/* Marquesina + barra: fijas arriba siempre (position: sticky) */}
             <header className={styles.header}>
+                {/* Portal de cotizaciones: la franja va DENTRO de la
+                    cabecera fija, así se queda arriba al hacer scroll y
+                    los paneles (z-index mayor) la tapan como al resto */}
+                {isQuotePortal && <PortalBanner />}
                 <Marquee parts={marqueeParts} />
 
                 <div className={styles.bar}>

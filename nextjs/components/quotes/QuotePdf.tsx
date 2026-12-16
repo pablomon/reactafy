@@ -32,7 +32,8 @@ const styles = StyleSheet.create({
         color: COLOR_MAIN,
     },
     header: { alignItems: "center", marginBottom: 16 },
-    logo: { width: 140, marginBottom: 16 },
+    // 32 pt entre el logo y "Cotización" (Pablo, 2026-12-16: 16 se quedaba corto)
+    logo: { width: 140, marginBottom: 32 },
     title: { fontSize: 22, fontFamily: "Helvetica-Bold", marginBottom: 4 },
     number: { fontSize: 12, fontFamily: "Helvetica-Bold", marginBottom: 2 },
     muted: { color: COLOR_MUTED },

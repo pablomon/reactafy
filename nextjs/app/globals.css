@@ -60,9 +60,14 @@
      tarjeta, los dos carruseles y sus esqueletos. */
   --card-mini-width: 188px;
 
-  /* Alto de la cabecera fija: marquesina (32) + barra (56). Debajo se
-     pegan la subnav y la barra de la tienda. */
-  --header-height: 88px;
+  /* Franja "Portal de cotizaciones": solo existe en el portal (ver
+     :root[data-portal] más abajo); en la tienda mide 0 y no suma. */
+  --portal-band-height: 0px;
+
+  /* Alto de la cabecera fija: marquesina (32) + barra (56), más la
+     franja del portal si la hay. Debajo se pegan la subnav y la barra
+     de la tienda. */
+  --header-height: calc(88px + var(--portal-band-height));
   --radius-2xl: 32px;
 
   /* Layout */
@@ -91,9 +96,16 @@
   :root {
     --page-inset: max(var(--spacing-2xl), calc((100% - var(--container-content)) / 2));
 
-    /* Marquesina (32) + barra con el buscador (72) */
-    --header-height: 104px;
+    /* Marquesina (32) + barra con el buscador (72) (+ franja del portal) */
+    --header-height: calc(104px + var(--portal-band-height));
   }
+}
+
+/* Portal de cotizaciones: app/layout.tsx pone data-portal en <html>.
+   La franja va dentro de la cabecera fija (Header.tsx), así que su alto
+   se suma a --header-height y todo lo que se pega debajo baja con ella. */
+:root[data-portal] {
+  --portal-band-height: 24px;
 }
 
 * {

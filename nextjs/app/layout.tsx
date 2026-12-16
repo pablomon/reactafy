@@ -8,7 +8,6 @@ import Footer from "@/components/Footer";
 import CartDrawer from "@/components/cart/CartDrawer";
 import CartNotice from "@/components/cart/CartNotice";
 import NavigationTracker from "@/components/NavigationTracker";
-import PortalBanner from "@/components/quotes/PortalBanner";
 import { isQuotePortal } from "@/config/mode";
 import { siteConfig } from "@/config/site";
 import { StoreProvider } from "@/app/context/StoreContext";
@@ -42,13 +41,13 @@ export default async function RootLayout({
     // petición: Next la memoiza y solo sale una.
     const store = await getStore();
 
+    // data-portal: activa el alto de la franja del portal en globals.css
     return (
-        <html lang="es">
+        <html lang="es" data-portal={isQuotePortal ? "" : undefined}>
         <body>
         <StoreProvider value={store}>
         <AuthProvider>
             <CartProvider>
-                {isQuotePortal && <PortalBanner />}
                 <Header />
                 {children}
                 <Footer />
