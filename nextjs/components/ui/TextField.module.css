@@ -17,7 +17,8 @@
     width: 100%;
     min-height: 44px;
     padding: var(--spacing-md);
-    border: 1px solid var(--color-border);
+    /* Borde fuerte (3:1): es lo único que delimita el campo (WCAG 1.4.11) */
+    border: 1px solid var(--color-border-strong);
     border-radius: var(--radius-sm);
     background: var(--color-background);
     color: var(--color-text);

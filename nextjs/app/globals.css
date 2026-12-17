@@ -16,7 +16,12 @@
   --color-text: #000d39;
   --color-muted: #4b5263;       /* gris azulado de la maqueta (antes #666666) */
   --color-on-accent: #ffffff;   /* texto/sobre-acento: texto sobre fondo azul */
-  --color-border: #c9d2e3;      /* borde: tarjetas, campos, stepper */
+  --color-border: #c9d2e3;      /* borde suave: tarjetas, separadores (decorativo) */
+  /* Borde de lo que hay que reconocer como control: campos de
+     formulario, puntos del carrusel. WCAG 1.4.11 pide 3:1 contra el
+     fondo; el suave da 1,52:1 y un campo blanco sobre blanco no se
+     distinguiría. Este da 3,06:1 sobre blanco. */
+  --color-border-strong: #8a94a6;
   --color-page-soft: #f8f9fc;   /* fondo de página muy suave tras tarjetas blancas (listado de la tienda) */
 
   /* Typography */
