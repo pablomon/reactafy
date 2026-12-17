@@ -6,6 +6,7 @@ import { createPortal } from "react-dom";
 import useIsDesktop from "@/hooks/useIsDesktop";
 import type { BrandSummary } from "@/types/brand";
 import { groupBrandsByType } from "@/utils/groupBrandsByType";
+import { inertOutside } from "@/utils/inertOutside";
 import BrandsGrid from "./BrandsGrid";
 import PanelBackdrop from "./PanelBackdrop";
 import CloseButton from "./CloseButton";
@@ -87,6 +88,13 @@ export default function BrandsPanel({ brands, open, onClose, onCloseQuietly }: B
 
         closeRef.current?.focus();
 
+        // Móvil (pantalla completa): el resto de la página queda inerte y
+        // el tabulador no sale del panel. En escritorio no: la cabecera
+        // sigue usable y pulsar fuera lo cierra.
+        const restoreInert = !isDesktop && panelRef.current
+            ? inertOutside(panelRef.current)
+            : null;
+
         function onKeyDown(event: KeyboardEvent) {
             if (event.key === "Escape") onClose();
         }
@@ -97,8 +105,9 @@ export default function BrandsPanel({ brands, open, onClose, onCloseQuietly }: B
         return () => {
             document.removeEventListener("keydown", onKeyDown);
             document.body.style.overflow = "";
+            restoreInert?.();
         };
-    }, [open, onClose]);
+    }, [open, onClose, isDesktop]);
 
     // ¿Estamos en el navegador? En el servidor no existe document.body,
     // así que ahí (y en la hidratación) el panel se pinta en su sitio, y
