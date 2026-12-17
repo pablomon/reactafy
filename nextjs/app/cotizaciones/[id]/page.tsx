@@ -57,9 +57,12 @@ export default async function QuotePage({ params }: QuotePageProps) {
             <p className={styles.muted}>{formatDate(quote.createdAt, store.timezone, true)}</p>
 
             <div className={styles.meta}>
-                <span>
-                    Cliente: <strong>{quote.customerName}</strong>
-                </span>
+                {/* El nombre es opcional: sin él, no se pinta la línea */}
+                {quote.customerName && (
+                    <span>
+                        Cliente: <strong>{quote.customerName}</strong>
+                    </span>
+                )}
                 <span className={styles.muted}>Atendido por {quote.employee.name}</span>
             </div>
 

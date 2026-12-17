@@ -35,8 +35,9 @@ export async function POST(request: Request) {
     const customerName =
         typeof body?.customerName === "string" ? body.customerName.trim() : "";
 
-    if (!customerName || customerName.length > MAX_NAME_LENGTH) {
-        return error("Escribe el nombre del cliente (máximo 120 caracteres).", 400);
+    // Opcional (Pablo, 2026-12-17): solo se limita la longitud
+    if (customerName.length > MAX_NAME_LENGTH) {
+        return error("El nombre del cliente admite 120 caracteres como máximo.", 400);
     }
 
     const cart = await readStaffCart();

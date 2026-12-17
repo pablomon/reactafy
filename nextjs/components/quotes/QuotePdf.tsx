@@ -100,7 +100,10 @@ function QuotePdf({ quote, images, timeZone }: QuotePdfProps) {
         formatPrice({ amount, currency: quote.currency, minorUnit: quote.minorUnit });
 
     return (
-        <Document title={`${quote.number} · ${quote.customerName}`} author="Aguafy">
+        <Document
+            title={quote.customerName ? `${quote.number} · ${quote.customerName}` : quote.number}
+            author="Aguafy"
+        >
             <Page size="A4" style={styles.page}>
                 <View style={styles.header}>
                     {/* eslint-disable-next-line jsx-a11y/alt-text -- <Image> de react-pdf no es un <img>: no lleva alt */}
@@ -111,9 +114,12 @@ function QuotePdf({ quote, images, timeZone }: QuotePdfProps) {
                 </View>
 
                 <View style={styles.meta}>
-                    <Text>
-                        Cliente: <Text style={{ fontFamily: "Helvetica-Bold" }}>{quote.customerName}</Text>
-                    </Text>
+                    {/* El nombre es opcional: sin él, no se pinta la línea */}
+                    {quote.customerName ? (
+                        <Text>
+                            Cliente: <Text style={{ fontFamily: "Helvetica-Bold" }}>{quote.customerName}</Text>
+                        </Text>
+                    ) : null}
                     <Text style={styles.muted}>Atendido por {quote.employee.name}</Text>
                 </View>
 

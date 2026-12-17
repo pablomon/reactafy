@@ -60,7 +60,8 @@ export default async function QuotesPage({ searchParams }: QuotesPageProps) {
                             <Link href={`/cotizaciones/${quote.id}/`} className={styles.row}>
                                 <span>
                                     {/* React escapa el nombre: no hay inyección de HTML */}
-                                    <span className={styles.rowTitle}>{quote.customerName}</span>
+                                    {/* Sin nombre (es opcional): el título es el número */}
+                                    <span className={styles.rowTitle}>{quote.customerName || quote.number}</span>
                                     <br />
                                     <span className={styles.muted}>
                                         {quote.number} · {formatDate(quote.createdAt, store.timezone, true)}

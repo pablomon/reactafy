@@ -8,7 +8,7 @@ import TextField from "@/components/ui/TextField";
 import buttonStyles from "@/components/CheckoutButton.module.css";
 
 // Portal de cotizaciones: lo que en la tienda es "Continuar a envío y
-// pago". El empleado escribe el nombre del cliente y genera la
+// pago". El empleado escribe (si quiere) el nombre del cliente y genera la
 // cotización con lo que hay en el carrito.
 //
 // El navegador SOLO manda el nombre. Las líneas y los precios los lee
@@ -35,12 +35,8 @@ export default function QuoteForm({ syncing }: QuoteFormProps) {
         // Sin esto el navegador recargaría la página al enviar
         event.preventDefault();
 
+        // El nombre es opcional (Pablo, 2026-12-17): vacío también vale
         const name = customerName.trim();
-
-        if (!name) {
-            setError("Escribe el nombre del cliente.");
-            return;
-        }
 
         setError(null);
         setSending(true);
@@ -91,7 +87,7 @@ export default function QuoteForm({ syncing }: QuoteFormProps) {
     return (
         <form onSubmit={handleSubmit} noValidate>
             <TextField
-                label="Nombre del cliente"
+                label="Nombre del cliente (opcional)"
                 name="customerName"
                 autoComplete="off"
                 maxLength={MAX_NAME_LENGTH}
