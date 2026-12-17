@@ -85,7 +85,14 @@ export default function ProductImage({ src, alt, className }: ProductImageProps)
             width={600}
             height={600}
             sizes="(min-width: 992px) 40vw, 100vw"
-            priority
+            // Es la LCP de la ficha. "priority" está obsoleta en Next 16 y
+            // su <link rel="preload"> salía sin fetchpriority="high"
+            // (Lighthouse lo marcaba). La guía de Next 16.5
+            // (node_modules/next/dist/docs/app/api-reference/components/
+            // image.md) desaconseja juntar "preload" con fetchPriority y
+            // recomienda esto: pedirla ya (eager) y con prioridad alta.
+            loading="eager"
+            fetchPriority="high"
         />
     );
 }
