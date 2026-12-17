@@ -2,7 +2,12 @@
 :root {
   /* Colors */
   --color-main: #000d39;
-  --color-accent: #0076de;      /* maqueta de Pablo 2026-12-09 (antes #208bee): 4,5:1 sobre blanco */
+  /* Acento: #0068c4 (Pablo 2026-12-17, revisión de accesibilidad).
+     El #0076de de la maqueta daba 4,52:1 sobre blanco pero 4,05:1 sobre
+     --color-surface, por debajo del 4,5:1 que pide WCAG 1.4.3 para texto
+     normal (avisos, chips, paginación). Este da 5,4:1 sobre blanco,
+     4,98:1 sobre surface y 4,6:1 sobre chip. */
+  --color-accent: #0068c4;
   --color-background: #ffffff;
   --color-surface: #ebf3ff;
   --color-surface-soft: #f4f9fd; /* stepper relleno sobre blanco (maqueta) */
