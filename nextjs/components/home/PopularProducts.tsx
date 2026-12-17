@@ -1,4 +1,4 @@
-import { getProductPrices } from "@/services/pricingService";
+import { getGuestProductPrices, getProductPrices } from "@/services/pricingService";
 import { getProducts } from "@/services/productService";
 import type { Product } from "@/types/product";
 import type { ProductPrice } from "@/types/productPrice";
@@ -15,6 +15,11 @@ type Props = {
     // toda la tienda (página 404). El "?" la hace opcional, como un
     // parámetro string? category = null en C#.
     category?: string;
+    // true = siempre precio de invitado, sin leer la cookie de sesión.
+    // Lo usa la página 404: leer cookies() obliga a Next a pintarla en
+    // cada visita, y sin cookies puede generarla una vez al construir.
+    // Opcional y false por defecto, como bool guestPrices = false en C#.
+    guestPrices?: boolean;
 };
 
 // "Bebidas más pedidas", "Alimentos más pedidos", "Lo más pedido"…
@@ -23,7 +28,7 @@ type Props = {
 // como un método async de C#. La home lo envuelve en <Suspense>, así que
 // mientras espera a WordPress se ve el esqueleto y el resto de la página
 // no se queda bloqueado (React lo manda después, en streaming).
-export default async function PopularProducts({ title, linkLabel, category }: Props) {
+export default async function PopularProducts({ title, linkLabel, category, guestPrices = false }: Props) {
     let products: Product[];
 
     try {
@@ -50,7 +55,10 @@ export default async function PopularProducts({ title, linkLabel, category }: Pr
     // Dictionary<int, ProductPrice> en C#.
 
     try {
-        prices = await getProductPrices(products.map((product) => product.id));
+        const ids = products.map((product) => product.id);
+        prices = guestPrices
+            ? await getGuestProductPrices(ids)
+            : await getProductPrices(ids);
     } catch (error) {
         console.error("Más pedidos: no se pudieron cargar los precios", error);
     }

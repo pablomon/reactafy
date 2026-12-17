@@ -57,9 +57,12 @@ export default async function NotFound() {
                 </EmptyState>
             </div>
 
-            {/* Lo que más tarda va en Suspense: el mensaje sale al instante */}
+            {/* Lo que más tarda va en Suspense: el mensaje sale al instante.
+                guestPrices: precio de invitado aunque haya sesión. Así la
+                404 no lee la cookie y Next la genera una sola vez al
+                construir, en vez de pintarla en cada URL que no existe. */}
             <Suspense fallback={<ProductRailSkeleton />}>
-                <PopularProducts title="Lo más pedido" linkLabel="Ver todos" />
+                <PopularProducts title="Lo más pedido" linkLabel="Ver todos" guestPrices />
             </Suspense>
         </main>
     );
