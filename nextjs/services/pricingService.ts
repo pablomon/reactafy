@@ -26,8 +26,6 @@ export async function getProductPrices(
     const authToken =
         (await cookies()).get(AUTH_COOKIE)?.value;
 
-    const start = performance.now();
-
     // guest va SIEMPRE el primero y siempre explícito: el panel de
     // LiteSpeed cachea "?guest=1" y excluye "?guest=0" comparando
     // por el principio de la URL.
@@ -47,24 +45,11 @@ export async function getProductPrices(
 
     const response = await fetch(url, request);
 
-    const fetchTime = performance.now() - start;
-
     if (!response.ok) {
         throw new Error("Failed to fetch product prices");
     }
 
-    const data = await response.json();
-
-    const totalTime = performance.now() - start;
-
-    console.log("GET PRODUCT PRICES", {
-        ids: productIds.length,
-        fetch: Math.round(fetchTime),
-        json: Math.round(totalTime - fetchTime),
-        total: Math.round(totalTime),
-    });
-
-    return data;
+    return response.json();
 }
 
 // Precio de INVITADO siempre, haya sesión o no. Para datos públicos,
