@@ -46,7 +46,8 @@ export default function HeaderSubnav({ departments, brands }: HeaderSubnavProps)
 
     // Atrás cierra el panel de marcas (hooks/usePanelHistory). El panel
     // recibe dismiss: su X, Escape y el fondo quitan también el paso.
-    const { dismiss: dismissBrands } = usePanelHistory({ isOpen: brandsOpen, onClose: closeBrands });
+    const { dismiss: dismissBrands, closeForNavigation: closeBrandsQuietly } =
+        usePanelHistory({ isOpen: brandsOpen, onClose: closeBrands });
 
     // Publica cuánto tapa la franja en la variable CSS --subnav-offset de
     // <html>: su alto si se ve, 0 si está escondida. La usan elementos
@@ -71,6 +72,9 @@ export default function HeaderSubnav({ departments, brands }: HeaderSubnavProps)
     useEffect(() => {
         const root = document.documentElement;
         root.style.setProperty("--subnav-offset", hidden ? "0px" : `${subnavHeight}px`);
+        // El alto entero, aunque esté escondida: al subir la página la
+        // franja vuelve a salir (lo usa la tienda tras filtrar)
+        root.style.setProperty("--subnav-height", `${subnavHeight}px`);
     }, [hidden, subnavHeight]);
 
     // Departamentos en el formato del menú. Se añade "/" por si la ruta
@@ -134,7 +138,12 @@ export default function HeaderSubnav({ departments, brands }: HeaderSubnavProps)
                 </div>
             </div>
 
-            <BrandsPanel brands={brands} open={brandsOpen} onClose={dismissBrands} />
+            <BrandsPanel
+                brands={brands}
+                open={brandsOpen}
+                onClose={dismissBrands}
+                onCloseQuietly={closeBrandsQuietly}
+            />
         </>
     );
 }

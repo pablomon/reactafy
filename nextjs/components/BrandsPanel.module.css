@@ -55,9 +55,39 @@
 /* Escritorio: a pantalla completa, pero con el contenido a 1200 px
    centrados, alineado con la cabecera (--page-inset en globals.css) */
 @media (min-width: 992px) {
+    /* Baja bajo la cabecera y no llega al final de la pantalla: debajo
+       se ve el velo, el "fuera" donde pulsar para cerrar. Pasa por
+       encima de la cabecera (va en <body> con z-index 61), así que en
+       vez de bajar desde arriba del todo aparece con un deslizamiento
+       corto y un fundido. */
+    .panel {
+        top: var(--header-height);
+        bottom: auto;
+        max-height: calc(100dvh - var(--header-height) - 80px);
+        border-top: 1px solid var(--color-border);
+        border-radius: 0 0 var(--radius-md) var(--radius-md);
+        box-shadow: 0 16px 32px rgb(0 0 0 / 0.15);
+        opacity: 0;
+        transform: translateY(-16px);
+        transition: transform 0.2s ease, opacity 0.2s ease, visibility 0.2s;
+    }
+
+    .panel[data-open="true"] {
+        opacity: 1;
+        transform: none;
+    }
+
     .head,
     .body {
         padding-right: var(--page-inset);
         padding-left: var(--page-inset);
+    }
+}
+
+/* Va al final: si no, la transición de escritorio pisaría esta */
+@media (prefers-reduced-motion: reduce) {
+    .panel,
+    .panel[data-open="true"] {
+        transition: none;
     }
 }

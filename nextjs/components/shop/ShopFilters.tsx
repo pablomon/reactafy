@@ -14,6 +14,7 @@ import { useRouter } from "next/navigation";
 
 import useIsDesktop from "@/hooks/useIsDesktop";
 import usePanelHistory from "@/hooks/usePanelHistory";
+import { inertOutside } from "@/utils/inertOutside";
 
 import type { Facet } from "@/types/product";
 import {
@@ -123,6 +124,8 @@ export default function ShopFilters({
         return () => window.removeEventListener("scroll", onScroll);
     }, []);
     const closeRef = useRef<HTMLButtonElement>(null);
+    const drawerRef = useRef<HTMLElement>(null);
+    const overlayRef = useRef<HTMLDivElement>(null);
 
     const query = new URLSearchParams(optimisticQuery);
     const facetSlugs = facets.map((facet) => facet.slug);
@@ -132,7 +135,14 @@ export default function ShopFilters({
         0
     );
 
+    // ¿Hay que subir al principio de la lista cuando llegue el resultado?
+    // useRef y no useState: es una nota para el efecto de abajo, no algo
+    // que se pinte.
+    const scrollToResultsRef = useRef(false);
+
     function navigate(next: URLSearchParams) {
+        scrollToResultsRef.current = true;
+
         startTransition(() => {
             setOptimisticQuery(next.toString());
             // Filtrar u ordenar añade un paso al historial (especificación):
@@ -150,6 +160,47 @@ export default function ShopFilters({
         });
     }
 
+    // Tras filtrar u ordenar: si el principio de la lista quedó por
+    // encima de lo que se ve, la página sube justo hasta él.
+    //
+    // POR QUÉ: filtrar no lleva arriba del todo (scroll: false, para no
+    // perder la barra ni el sitio), pero si estabas muy abajo y el
+    // filtro deja 3 productos, te quedabas mirando un hueco vacío y
+    // parecía que la sección había desaparecido (Pablo, 2026-12-17).
+    //
+    // Espera a que llegue la página nueva (isPending false) y, en móvil,
+    // a que se cierre el panel: con él abierto la lista no se ve.
+    useEffect(() => {
+        if (!scrollToResultsRef.current || isPending || isOpen) return;
+        scrollToResultsRef.current = false;
+
+        const results = document.querySelector<HTMLElement>("[data-shop-results]");
+        const toolbar = toolbarRef.current;
+        if (results === null || toolbar === null) return;
+
+        // Dónde tiene que quedar el principio de la lista: justo bajo la
+        // barra de Ordenar, pegada bajo la cabecera y la fila de
+        // departamentos. Esa fila puede estar escondida ahora, pero al
+        // subir la página vuelve a salir: se cuenta con su alto entero.
+        const rootStyle = getComputedStyle(document.documentElement);
+        const subnavOffset = parseFloat(rootStyle.getPropertyValue("--subnav-offset")) || 0;
+        const subnavHeight = parseFloat(rootStyle.getPropertyValue("--subnav-height")) || 0;
+        const toolbarStyle = getComputedStyle(toolbar);
+        const toolbarTop = parseFloat(toolbarStyle.top) - subnavOffset + subnavHeight;
+        const wantedTop = toolbarTop + toolbar.offsetHeight + (parseFloat(toolbarStyle.marginBottom) || 0);
+
+        const currentTop = results.getBoundingClientRect().top;
+
+        // El principio ya se ve (o está más abajo): no se mueve nada
+        if (currentTop >= wantedTop - 1) return;
+
+        const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        window.scrollTo({
+            top: window.scrollY + currentTop - wantedTop,
+            behavior: reduceMotion ? "auto" : "smooth",
+        });
+    }, [isPending, isOpen, queryString]);
+
     // Abierto: foco en la X, Escape cierra y la página no hace scroll.
     // Al cerrar, el foco vuelve al botón "Filtros".
     useEffect(() => {
@@ -157,6 +208,12 @@ export default function ShopFilters({
 
         const previousFocus = document.activeElement as HTMLElement | null;
         closeRef.current?.focus();
+
+        // Móvil: el resto de la página, inerte (el tabulador no sale del
+        // panel). En escritorio es una columna, no un diálogo.
+        const restoreInert = !isDesktop && drawerRef.current
+            ? inertOutside(drawerRef.current, [overlayRef.current])
+            : null;
 
         function onKeyDown(event: KeyboardEvent) {
             if (event.key === "Escape") dismiss();
@@ -168,9 +225,11 @@ export default function ShopFilters({
         return () => {
             document.removeEventListener("keydown", onKeyDown);
             document.body.style.overflow = "";
+            // Primero se quita inert: un botón inerte no acepta el foco
+            restoreInert?.();
             previousFocus?.focus();
         };
-    }, [isOpen, dismiss]);
+    }, [isOpen, dismiss, isDesktop]);
 
     return (
         <>
@@ -229,6 +288,7 @@ export default function ShopFilters({
 
             {/* Siempre montado, como la cesta: así el CSS anima entrada y salida */}
             <div
+                ref={overlayRef}
                 className={styles.overlay}
                 data-open={isOpen}
                 onClick={dismiss}
@@ -242,6 +302,7 @@ export default function ShopFilters({
                 atributo no se pone. */}
             {facets.length > 0 && (
                 <aside
+                    ref={drawerRef}
                     className={styles.drawer}
                     data-open={isOpen}
                     aria-hidden={isDesktop ? undefined : !isOpen}

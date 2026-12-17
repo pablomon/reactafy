@@ -1,0 +1,33 @@
+/* Velo de los paneles de escritorio (marcas, buscador).
+   Mismo color y transición que el del carrito. z-index 29: por debajo
+   de la cabecera (31) y de la fila de departamentos (30), por encima
+   de la página (la barra de Filtros va a 20). */
+.backdrop {
+    display: none;
+}
+
+@media (min-width: 992px) {
+    .backdrop {
+        display: block;
+        position: fixed;
+        inset: var(--header-height) 0 0 0;   /* bajo la cabecera */
+        z-index: 29;
+        background: rgb(0 13 57 / 0.45);
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.3s ease, visibility 0s linear 0.3s;
+    }
+
+    .backdrop[data-open="true"] {
+        opacity: 1;
+        visibility: visible;
+        transition: opacity 0.3s ease;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .backdrop,
+    .backdrop[data-open="true"] {
+        transition: none;
+    }
+}

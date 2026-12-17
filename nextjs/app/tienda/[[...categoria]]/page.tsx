@@ -136,7 +136,8 @@ export default async function TiendaPage(props: TiendaPageProps) {
                 total={data.pagination.total}
             />
 
-            <div className={styles.results}>
+            {/* data-shop-results: ShopFilters sube hasta aquí tras filtrar */}
+            <div className={styles.results} data-shop-results>
             <ActiveFilters
                 facets={data.facets}
                 basePath={basePath}

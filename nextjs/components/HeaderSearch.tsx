@@ -9,6 +9,7 @@ import usePanelHistory from "@/hooks/usePanelHistory";
 import type { BrandSummary } from "@/types/brand";
 import { SEARCH_MAX_LENGTH } from "@/utils/security/toSafeSearchQuery";
 import type { MenuDepartment } from "./MobileMenu";
+import PanelBackdrop from "./PanelBackdrop";
 import SearchPanel from "./search/SearchPanel";
 
 // Buscador de la cabecera, en tres piezas que comparten estado:
@@ -289,6 +290,10 @@ export function HeaderSearchBar({ className, fieldClassName, inputClassName }: H
                     className={inputClassName}
                 />
             </form>
+
+            {/* Velo bajo el panel (solo se ve en escritorio). Pulsarlo
+                cierra: es "fuera" para el pointerdown de arriba. */}
+            <PanelBackdrop open={searchOpen} />
 
             <SearchPanel
                 open={searchOpen}
