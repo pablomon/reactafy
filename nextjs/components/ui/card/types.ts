@@ -40,7 +40,16 @@ export type ProductCardProps = ProductCardData & {
     addLabel?: string;           // "+ Añadir" o, en "Tus habituales", "+ Añadir 10"
     addQuantity?: number;        // cuántas añade el botón (1 por defecto)
 
-    // Imagen que se ve sin hacer scroll (primeras tarjetas de la tienda):
-    // se pide ya y con prioridad alta, porque es la LCP.
-    eagerImage?: boolean;
+    // Cómo se pide la foto (ver CardImageLoading). "lazy" por defecto.
+    imageLoading?: CardImageLoading;
 };
+
+// Cómo se pide la foto de una tarjeta:
+// - "high": ya y con prioridad alta. Solo la primera tarjeta de la
+//   tienda, que es la LCP. Si varias piden prioridad alta, se reparten
+//   la conexión y la LCP llega más tarde.
+// - "eager": ya, con prioridad normal (el resto de lo que se ve sin
+//   hacer scroll).
+// - "lazy": cuando se acerca al hueco al hacer scroll.
+// Union type: solo admite esos tres textos, como un enum de C#.
+export type CardImageLoading = "high" | "eager" | "lazy";

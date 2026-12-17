@@ -21,9 +21,10 @@ import {
 // así que pocas tandas grandes salen más rápidas que muchas pequeñas.
 // Las imágenes que no se ven siguen siendo lazy (next/image).
 
-// Imágenes del primer lote que se piden con prioridad: las que se ven sin
-// hacer scroll (la primera fila en escritorio, las dos primeras en móvil).
-// Más no: cada imagen prioritaria compite con el CSS y el JavaScript.
+// Imágenes del primer lote que se piden ya, sin esperar al scroll: las
+// que se ven al entrar (la primera fila en escritorio, las dos primeras
+// en móvil). Solo la primera lleva prioridad alta (ver ProductBatch):
+// varias en alta se reparten la conexión y la LCP llega más tarde.
 const EAGER_IMAGES = 4;
 
 // Tarjetas vacías bajo la lista mientras llega "Cargar más"

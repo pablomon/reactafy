@@ -5,6 +5,7 @@ import { Suspense, use, useMemo } from "react";
 import { PriceLoadingContext } from "@/components/ui/card/CardParts";
 import CartListCard from "@/components/CartListCard";
 import CartMiniCard from "@/components/home/CartMiniCard";
+import type { CardImageLoading } from "@/components/ui/card/types";
 import type { Product } from "@/types/product";
 import type { ProductPrice } from "@/types/productPrice";
 
@@ -20,16 +21,16 @@ type PricedCartCardProps = {
     // vean antes que ellos. Tiene que ser la de useSafePrices (abajo).
     pricesPromise: Promise<Prices>;
     variant: CardVariant;
-    eagerImage?: boolean;
+    imageLoading?: CardImageLoading;
 };
 
 // Tarjeta con carrito ("+ Añadir" → Stepper) cuyos precios aún pueden
 // estar llegando. La usan la tienda (list) y "Te puede interesar" (mini).
-export default function PricedCartCard({ product, pricesPromise, variant, eagerImage = false }: PricedCartCardProps) {
+export default function PricedCartCard({ product, pricesPromise, variant, imageLoading = "lazy" }: PricedCartCardProps) {
     // Solo el fallback está cargando. Una respuesta sin precio ya es definitiva.
     const pendingCard = (
         <PriceLoadingContext.Provider value={true}>
-            <CartCard product={product} variant={variant} eagerImage={eagerImage} />
+            <CartCard product={product} variant={variant} imageLoading={imageLoading} />
         </PriceLoadingContext.Provider>
     );
 
@@ -39,7 +40,7 @@ export default function PricedCartCard({ product, pricesPromise, variant, eagerI
                 product={product}
                 pricesPromise={pricesPromise}
                 variant={variant}
-                eagerImage={eagerImage}
+                imageLoading={imageLoading}
             />
         </Suspense>
     );
@@ -48,7 +49,7 @@ export default function PricedCartCard({ product, pricesPromise, variant, eagerI
 // use(promesa) "espera" a la promesa: si aún no ha llegado, React enseña
 // el fallback del <Suspense> y vuelve a pintar esto cuando se resuelve.
 // Es parecido a un await de C#, pero sin bloquear el resto de la página.
-function CardWithPrice({ product, pricesPromise, variant, eagerImage }: Required<PricedCartCardProps>) {
+function CardWithPrice({ product, pricesPromise, variant, imageLoading }: Required<PricedCartCardProps>) {
     // ↑ Required<T>: el mismo tipo con todas las props obligatorias.
     const prices = use(pricesPromise);
 
@@ -57,7 +58,7 @@ function CardWithPrice({ product, pricesPromise, variant, eagerImage }: Required
             product={product}
             price={prices[product.id]}
             variant={variant}
-            eagerImage={eagerImage}
+            imageLoading={imageLoading}
         />
     );
 }
@@ -66,15 +67,15 @@ type CartCardProps = {
     product: Product;
     price?: ProductPrice;
     variant: CardVariant;
-    eagerImage: boolean;
+    imageLoading: CardImageLoading;
 };
 
-function CartCard({ product, price, variant, eagerImage }: CartCardProps) {
+function CartCard({ product, price, variant, imageLoading }: CartCardProps) {
     if (variant === "mini") {
         return <CartMiniCard product={product} price={price} />;
     }
 
-    return <CartListCard product={product} price={price} eagerImage={eagerImage} />;
+    return <CartListCard product={product} price={price} imageLoading={imageLoading} />;
 }
 
 // La promesa de precios, pero sin errores: si falla, las tarjetas se ven

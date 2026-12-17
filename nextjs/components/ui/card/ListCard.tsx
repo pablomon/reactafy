@@ -16,7 +16,7 @@ export default function ListCard(props: ProductCardProps) {
         name, format, href, imageUrl, badges, kicker, price, showFrom,
         previousPrice, unitPrice, notice, note, reserveNotice, soldOut = false,
         quantity, onQuantityChange, addLabel = "Añadir", addQuantity = 1,
-        eagerImage = false,
+        imageLoading = "lazy",
     } = props;
 
     return (
@@ -35,7 +35,7 @@ export default function ListCard(props: ProductCardProps) {
                 // foto ocupa el ancho de la tarjeta (unos 220 px)
                 sizes="(min-width: 992px) 240px, 132px"
                 className={styles.listImage}
-                eager={eagerImage}
+                loading={imageLoading}
             />
 
             <div className={styles.listInfo}>

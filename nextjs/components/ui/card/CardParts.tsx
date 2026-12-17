@@ -7,7 +7,7 @@ import NoticeChip from "@/components/ui/NoticeChip";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import Stepper from "@/components/ui/Stepper";
-import type { CardBadge } from "./types";
+import type { CardBadge, CardImageLoading } from "./types";
 import PriceSkeleton from "@/components/skeletons/PriceSkeleton";
 import styles from "./Card.module.css";
 import CartIcon from "../CartIcon";
@@ -20,10 +20,10 @@ type CardImageProps = {
     soldOut?: boolean;
     sizes: string;               // ancho de la imagen, para que Next elija el tamaño
     className: string;
-    eager?: boolean;             // ver eagerImage en types.ts
+    loading?: CardImageLoading;  // ver CardImageLoading en types.ts
 };
 
-export function CardImage({ imageUrl, badges = [], soldOut = false, sizes, className, eager = false }: CardImageProps) {
+export function CardImage({ imageUrl, badges = [], soldOut = false, sizes, className, loading = "lazy" }: CardImageProps) {
     // Agotado va primero; la especificación permite como máximo 2 badges.
     const visibleBadges: CardBadge[] = soldOut
         ? [{ label: "Agotado", variant: "outline" }, ...badges]
@@ -42,9 +42,10 @@ export function CardImage({ imageUrl, badges = [], soldOut = false, sizes, class
                     fill
                     sizes={sizes}
                     className={styles.photo}
-                    // undefined = comportamiento por defecto (lazy)
-                    loading={eager ? "eager" : undefined}
-                    fetchPriority={eager ? "high" : undefined}
+                    // undefined = comportamiento por defecto (lazy y
+                    // prioridad normal)
+                    loading={loading === "lazy" ? undefined : "eager"}
+                    fetchPriority={loading === "high" ? "high" : undefined}
                 />
             ) : (
                 // Sin foto: hueco con el "Icono caja" de Figma (pendiente de exportar)
