@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useContext, useEffect, useRef, useState } from "react";
 
 import usePanelHistory from "@/hooks/usePanelHistory";
+import { inertOutside } from "@/utils/inertOutside";
 import { AuthContext } from "@/app/context/AuthContext";
 import Button from "@/components/ui/Button";
 import type { BrandSummary } from "@/types/brand";
@@ -40,6 +41,8 @@ const INFO_LINKS = [
 export default function MobileMenu({ departments, brands, store }: MobileMenuProps) {
     const [open, setOpen] = useState(false);
     const closeRef = useRef<HTMLButtonElement>(null);
+    const drawerRef = useRef<HTMLDivElement>(null);
+    const overlayRef = useRef<HTMLDivElement>(null);
     const { user, logout } = useContext(AuthContext);
     const pathname = usePathname();
 
@@ -50,12 +53,17 @@ export default function MobileMenu({ departments, brands, store }: MobileMenuPro
     // pueden usar close (usePanelHistory ya navega con replace).
     const { dismiss } = usePanelHistory({ isOpen: open, onClose: close });
 
-    // Con el panel abierto: foco en la X, Escape lo cierra y la página
-    // no hace scroll.
+    // Con el panel abierto: foco en la X, Escape lo cierra, la página
+    // no hace scroll y el resto de la página queda inerte (el tabulador
+    // no sale del menú; el fondo se conserva: tocarlo cierra).
     useEffect(() => {
         if (!open) return;
 
         closeRef.current?.focus();
+
+        const restoreInert = drawerRef.current
+            ? inertOutside(drawerRef.current, [overlayRef.current])
+            : null;
 
         function onKeyDown(event: KeyboardEvent) {
             if (event.key === "Escape") dismiss();
@@ -67,6 +75,7 @@ export default function MobileMenu({ departments, brands, store }: MobileMenuPro
         return () => {
             document.removeEventListener("keydown", onKeyDown);
             document.body.style.overflow = "";
+            restoreInert?.();
         };
     }, [open, dismiss]);
 
@@ -97,6 +106,7 @@ export default function MobileMenu({ departments, brands, store }: MobileMenuPro
                 la entrada y la salida según data-open. Cerrado lleva `inert`:
                 no se puede tabular dentro ni lo leen los lectores. */}
             <div
+                ref={overlayRef}
                 className={styles.overlay}
                 data-open={open}
                 onClick={dismiss}
@@ -104,6 +114,7 @@ export default function MobileMenu({ departments, brands, store }: MobileMenuPro
             />
 
             <div
+                ref={drawerRef}
                 id="mobile-menu"
                 className={styles.drawer}
                 data-open={open}

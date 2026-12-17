@@ -17,6 +17,7 @@ import { usePopularProducts } from "@/hooks/useSearchSuggestions";
 import type { BrandSummary } from "@/types/brand";
 import { categoryPath } from "@/utils/categoryPath";
 import { groupBrandsByType } from "@/utils/groupBrandsByType";
+import { inertOutside } from "@/utils/inertOutside";
 import { searchPath } from "@/utils/searchPath";
 import { SEARCH_MAX_LENGTH } from "@/utils/security/toSafeSearchQuery";
 import styles from "./SearchPanel.module.css";
@@ -53,6 +54,7 @@ type SearchPanelProps = {
 export default function SearchPanel({ open, onClose, combobox, inputRef, brands, departments, whatsappUrl }: SearchPanelProps) {
     const pathname = usePathname();
     const isDesktop = useIsDesktop();
+    const panelRef = useRef<HTMLDivElement>(null);
 
     const {
         text, changeText, query, status, results, prices, options, active,
@@ -79,6 +81,13 @@ export default function SearchPanel({ open, onClose, combobox, inputRef, brands,
             inputRef.current?.focus();
         }
 
+        // Móvil (pantalla completa, diálogo modal): el resto de la página
+        // queda inerte y el tabulador no sale del buscador. En escritorio
+        // no: el campo está en la cabecera y debe seguir usable.
+        const restoreInert = !isDesktop && panelRef.current
+            ? inertOutside(panelRef.current)
+            : null;
+
         function onKeyDown(event: globalThis.KeyboardEvent) {
             if (event.key === "Escape") onClose();
         }
@@ -89,6 +98,7 @@ export default function SearchPanel({ open, onClose, combobox, inputRef, brands,
         return () => {
             document.removeEventListener("keydown", onKeyDown);
             document.body.style.overflow = "";
+            restoreInert?.();
         };
     }, [open, onClose, inputRef, isDesktop]);
 
@@ -126,6 +136,7 @@ export default function SearchPanel({ open, onClose, combobox, inputRef, brands,
 
     const panel = (
         <div
+            ref={panelRef}
             id="search-panel"
             className={styles.panel}
             data-open={open}

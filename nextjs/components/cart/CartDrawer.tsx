@@ -6,6 +6,7 @@ import { useContext, useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 
 import { CartContext } from "@/app/context/CartContext";
+import { inertOutside } from "@/utils/inertOutside";
 import CartCrossSells from "./CartCrossSells";
 import CartLines from "./CartLines";
 import CartTitle from "./CartTitle";
@@ -21,6 +22,8 @@ export default function CartDrawer() {
     const isEmpty = cart !== null && cart.items.length === 0;
     const pathname = usePathname();
     const closeRef = useRef<HTMLButtonElement>(null);
+    const drawerRef = useRef<HTMLElement>(null);
+    const overlayRef = useRef<HTMLDivElement>(null);
 
     // Si se navega a otra página, el panel se cierra.
     useEffect(() => {
@@ -35,6 +38,12 @@ export default function CartDrawer() {
         const previousFocus = document.activeElement as HTMLElement | null;
         closeRef.current?.focus();
 
+        // El resto de la página, inerte: el tabulador no sale del panel.
+        // El fondo oscuro se conserva: tocarlo cierra (escritorio).
+        const restoreInert = drawerRef.current
+            ? inertOutside(drawerRef.current, [overlayRef.current])
+            : null;
+
         function onKeyDown(event: KeyboardEvent) {
             if (event.key === "Escape") closeCart();
         }
@@ -45,6 +54,8 @@ export default function CartDrawer() {
         return () => {
             document.removeEventListener("keydown", onKeyDown);
             document.body.style.overflow = "";
+            // Primero se quita inert: un botón inerte no acepta el foco
+            restoreInert?.();
             previousFocus?.focus();
         };
     }, [isOpen, closeCart]);
@@ -60,6 +71,7 @@ export default function CartDrawer() {
     return (
         <>
             <div
+                ref={overlayRef}
                 className={styles.overlay}
                 data-open={isOpen}
                 onClick={closeCart}
@@ -67,6 +79,7 @@ export default function CartDrawer() {
             />
 
             <aside
+                ref={drawerRef}
                 className={styles.drawer}
                 data-open={isOpen}
                 aria-hidden={!isOpen}
