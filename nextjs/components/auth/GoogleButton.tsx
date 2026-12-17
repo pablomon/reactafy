@@ -1,3 +1,4 @@
+import { isQuotePortal } from "@/config/mode";
 import styles from "./GoogleButton.module.css";
 
 // Botón "Continuar con Google" del login y el registro.
@@ -22,7 +23,9 @@ export default function GoogleButton({ next }: { next: string }) {
                 <span>Continuar con Google</span>
             </a>
 
-            <p className={styles.divider}>o con tu correo</p>
+            {/* En el portal solo se entra con Google: no hay formulario
+                de correo debajo (Pablo, 2026-12-17) */}
+            {!isQuotePortal && <p className={styles.divider}>o con tu correo</p>}
         </>
     );
 }
