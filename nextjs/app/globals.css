@@ -141,6 +141,48 @@ body > main {
   width: 100%;
 }
 
+/* ============ Que la cabecera fija no tape el foco (WCAG 2.4.11) ============
+   Al tabular hacia atrás, el navegador sube lo justo para enseñar el
+   elemento con foco en el borde de arriba... que es donde está la
+   cabecera fija. scroll-padding-top le dice que ese borde empieza
+   debajo de la cabecera y de la subnav (--subnav-height lo publica
+   HeaderSubnav; 0 si no hay). Es el equivalente de arriba del
+   scroll-padding-bottom de la barra de la ficha (ver más abajo). */
+:root {
+  scroll-padding-top: calc(var(--header-height) + var(--subnav-height, 0px) + var(--spacing-sm));
+}
+
+/* ============ Link "Saltar al contenido" (WCAG 2.4.1) ============
+   Primer elemento de la página: con el tabulador se salta la cabecera
+   entera (marquesina, buscador, cuenta, carrito, departamentos…) y se
+   va directo a <main id="contenido">. Oculto hasta que recibe el foco:
+   no se usa display: none, que lo sacaría también del tabulador. */
+.skip-link {
+  position: fixed;
+  top: var(--spacing-sm);
+  left: var(--spacing-sm);
+  z-index: 1000;
+  padding: var(--spacing-md) var(--spacing-lg);
+  border-radius: var(--radius-sm);
+  background: var(--color-main);
+  color: var(--color-on-accent);
+  font-weight: 700;
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: none;
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* El ancla de destino no mide nada: su contorno de foco sería una raya
+   suelta de lado a lado. No es un control, así que no lo necesita. */
+#contenido:focus {
+  outline: none;
+}
+
 /* ============ Barra fija abajo (ficha; más adelante, filtros) ============
    La especificación pide "hueco al final de la página para no tapar
    nada". La barra lleva el atributo data-bottom-bar y, con :has(), la

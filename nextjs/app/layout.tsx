@@ -42,14 +42,26 @@ export default async function RootLayout({
     // petición: Next la memoiza y solo sale una.
     const store = await getStore();
 
+    // lang="es-MX": español de México; los lectores de pantalla leen
+    // precios y fechas a la mexicana.
     // data-portal: activa el alto de la franja del portal en globals.css
     return (
-        <html lang="es" data-portal={isQuotePortal ? "" : undefined}>
+        <html lang="es-MX" data-portal={isQuotePortal ? "" : undefined}>
         <body>
+        {/* Primer elemento con foco: salta la cabecera (WCAG 2.4.1).
+            Estilos en globals.css (.skip-link). */}
+        <a href="#contenido" className="skip-link">Saltar al contenido</a>
         <StoreProvider value={store}>
         <AuthProvider>
             <CartProvider>
                 <Header />
+                {/* Destino del link "Saltar al contenido". Es un ancla vacía
+                    justo antes de la página y no un id en <main>: cada
+                    página tiene su propio <main> (unas 25) y así no hay que
+                    acordarse de ponerlo en las nuevas. tabIndex={-1}: puede
+                    recibir el foco con el link, pero no con el tabulador;
+                    el siguiente Tab ya cae dentro de la página. */}
+                <div id="contenido" tabIndex={-1} />
                 {children}
                 <Footer />
                 <CartDrawer />
