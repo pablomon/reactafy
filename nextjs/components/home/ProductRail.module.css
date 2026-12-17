@@ -89,6 +89,18 @@
    carrito lateral siguen usando sus tarjetas de móvil. Las restantes se
    alcanzan arrastrando con ratón o con el dedo. */
 @container product-rail (min-width: 960px) {
+    /* El recorte (overflow: hidden) cae en el borde exterior del padding,
+       no en el contenido: con padding las tarjetas se verían hasta el
+       borde de la pantalla al arrastrar. Con margen, la ventana mide
+       justo el contenido (1200 px) y recorta ahí, como el banner.
+       Los 4 px de holgura dejan sitio al anillo de foco de la primera y
+       la última tarjeta (2 px de borde + 2 de separación en Card). */
+    .viewport {
+        --focus-room: 4px;
+        margin-inline: calc(var(--page-inset) - var(--focus-room));
+        padding-inline: var(--focus-room);
+    }
+
     .track {
         --card-mini-width: calc((100% - var(--spacing-lg-xl) - var(--spacing-lg-xl) - var(--spacing-lg-xl)) / 4);
         gap: var(--spacing-lg-xl);
