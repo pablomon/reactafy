@@ -70,6 +70,14 @@ export async function generateMetadata(
 }
 
 export default async function TiendaPage(props: TiendaPageProps) {
+    // La lista completa de categorías no depende de nada de esta página:
+    // se pide ya y se espera más abajo, para que no espere a la categoría
+    // ni a los productos (como lanzar una Task en C# y hacer await
+    // después). El .catch va pegado a la promesa: si WordPress falla
+    // mientras otra cosa termina en notFound() o en una redirección, el
+    // error no queda sin atrapar.
+    const allCategoriesPromise = getAllCategories().catch(() => []);
+
     const { segments, category } = await loadCategory(props);
     const query = toQuery(await props.searchParams);
 
@@ -106,7 +114,7 @@ export default async function TiendaPage(props: TiendaPageProps) {
     // Chips de tipo, con números fijos (sin filtros) y las hermanas si la
     // categoría no tiene hijas. La lista completa la pide ya la cabecera
     // y está en caché: no es una petición más a WordPress.
-    const allCategories = await getAllCategories().catch(() => []);
+    const allCategories = await allCategoriesPromise;
     const categoryTabs = buildCategoryTabs({
         currentPath: path,
         subcategories: data.subcategories,

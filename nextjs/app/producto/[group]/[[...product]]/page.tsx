@@ -146,6 +146,15 @@ function topBadge(outOfStock: boolean, product: Product): string | null {
 }
 
 export default async function ProductPage(props: ProductPageProps) {
+    // Las categorías y los ajustes de la tienda no dependen del producto:
+    // se piden ya y se esperan más abajo, en vez de uno detrás de otro
+    // (como lanzar varias Task en C# y hacer await después). Cada .catch
+    // va pegado a su promesa: si WordPress falla mientras la página
+    // acaba en notFound() o en una redirección, el error no queda sin
+    // atrapar.
+    const allCategoriesPromise = getAllCategories().catch(() => []);
+    const storePromise = getStore().catch(() => null);
+
     const { requested, resolved: product, legacy, rest } =
         await loadProduct(props);
 
@@ -186,7 +195,7 @@ export default async function ProductPage(props: ProductPageProps) {
     // ficha sale igual, con la tienda como destino alternativo de «Volver».
     // La principal de Yoast si la hay; si no, la más profunda.
     // "?? null": undefined (respuesta vieja de la caché) cuenta como null
-    const allCategories = await getAllCategories().catch(() => []);
+    const allCategories = await allCategoriesPromise;
     const categories = productCategoryPath(
         product.categories,
         allCategories,
@@ -202,7 +211,7 @@ export default async function ProductPage(props: ProductPageProps) {
     // Ajustes de la tienda, para la caja "Entrega" (pedido mínimo). Es la
     // misma petición que la cabecera (Next la memoiza). Si falla, la
     // ficha sale igual, sin esa caja.
-    const store = await getStore().catch(() => null);
+    const store = await storePromise;
 
     const units = productUnits(product);
     const selectors = productSelectors(product, product.groupProducts);
