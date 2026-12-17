@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
+import LogoutButton from "@/components/account/LogoutButton";
 import Button from "@/components/ui/Button";
 import EmptyState from "@/components/ui/EmptyState";
 import { isQuotePortal } from "@/config/mode";
@@ -95,6 +96,13 @@ export default async function QuotesPage({ searchParams }: QuotesPageProps) {
                     )}
                 </nav>
             )}
+
+            {/* En el portal no existe la zona de cliente (donde vive este
+                botón en la tienda), así que va aquí, a donde lleva
+                "Cotizaciones" de la cabecera (Pablo, 2026-12-17). */}
+            <div className={styles.logoutRow}>
+                <LogoutButton />
+            </div>
         </main>
     );
 }

@@ -79,9 +79,22 @@ export default function MobileMenu({ departments, brands, store }: MobileMenuPro
         };
     }, [open, dismiss]);
 
+    // Igual que LogoutButton: recarga completa a la home. Sin ella, la
+    // página seguía a la vista con los datos de la sesión y parecía que
+    // no se había salido (Pablo, 2026-12-17). En el portal, la home sin
+    // sesión lleva sola al login (proxy.ts).
     async function handleLogout() {
         dismiss();
-        await logout();
+
+        try {
+            await logout();
+        } catch {
+            // Si falla, la sesión sigue: se queda donde está
+            return;
+        }
+
+        // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- recarga completa a propósito
+        window.location.assign("/");
     }
 
     const sortedBrands = [...brands].sort((a, b) => a.name.localeCompare(b.name, "es"));

@@ -90,3 +90,8 @@
     align-items: center;
     margin-top: var(--spacing-xl);
 }
+
+/* "Cerrar sesión" bajo la lista, separado de la paginación */
+.logoutRow {
+    margin-top: var(--spacing-lg);
+}
