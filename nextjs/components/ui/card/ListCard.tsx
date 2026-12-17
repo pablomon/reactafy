@@ -29,7 +29,6 @@ export default function ListCard(props: ProductCardProps) {
             <div className={styles.listLayout}>
             <CardImage
                 imageUrl={imageUrl}
-                name={name}
                 badges={badges}
                 soldOut={soldOut}
                 // 132 px en horizontal; en escritorio, en vertical, la

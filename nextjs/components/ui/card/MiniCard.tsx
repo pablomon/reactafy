@@ -22,7 +22,6 @@ export default function MiniCard(props: ProductCardProps) {
         <article className={`${styles.card} ${styles.mini}`}>
             <CardImage
                 imageUrl={imageUrl}
-                name={name}
                 badges={badges}
                 soldOut={soldOut}
                 // Ancho real de la foto: el navegador elige el archivo de

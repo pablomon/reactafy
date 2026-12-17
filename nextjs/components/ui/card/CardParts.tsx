@@ -16,7 +16,6 @@ import CartIcon from "../CartIcon";
 
 type CardImageProps = {
     imageUrl?: string;
-    name: string;
     badges?: CardBadge[];
     soldOut?: boolean;
     sizes: string;               // ancho de la imagen, para que Next elija el tamaño
@@ -24,7 +23,7 @@ type CardImageProps = {
     eager?: boolean;             // ver eagerImage en types.ts
 };
 
-export function CardImage({ imageUrl, name, badges = [], soldOut = false, sizes, className, eager = false }: CardImageProps) {
+export function CardImage({ imageUrl, badges = [], soldOut = false, sizes, className, eager = false }: CardImageProps) {
     // Agotado va primero; la especificación permite como máximo 2 badges.
     const visibleBadges: CardBadge[] = soldOut
         ? [{ label: "Agotado", variant: "outline" }, ...badges]
@@ -35,7 +34,11 @@ export function CardImage({ imageUrl, name, badges = [], soldOut = false, sizes,
             {imageUrl ? (
                 <Image
                     src={imageUrl}
-                    alt={name}
+                    // alt="": la foto es decorativa aquí. El nombre ya está
+                    // justo al lado, en el link; con alt={name} el lector de
+                    // pantalla lo leería dos veces. (En la ficha la foto sí
+                    // lleva alt: allí es el contenido.)
+                    alt=""
                     fill
                     sizes={sizes}
                     className={styles.photo}
