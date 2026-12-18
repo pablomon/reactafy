@@ -9,15 +9,23 @@ type ProductBatchProps = {
     products: Product[];
     pricesPromise: Promise<Record<number, ProductPrice>>;
     // Cuántas de las primeras tarjetas piden su imagen ya, sin esperar
-    // al scroll. La primera, además, con prioridad alta (es la LCP).
+    // al scroll. Las dos primeras, además, con prioridad alta (la LCP).
     eagerImages?: number;
 };
 
-// La primera tarjeta, prioridad alta; las siguientes hasta eagerImages,
+// Cuántas de las primeras tarjetas piden su foto con prioridad alta.
+// En móvil se ven dos al cargar, y la LCP es la foto que más área pinta
+// (object-fit: contain): según la botella, puede ser la de la 2.ª
+// tarjeta y no la de la 1.ª. Con una sola en alta, una pasada de
+// Lighthouse en aguafy.mx (2026-12-18) dio la LCP en la 2.ª, con 861 ms
+// de espera antes de empezar a bajarla.
+const HIGH_PRIORITY_IMAGES = 2;
+
+// Las dos primeras, prioridad alta; las siguientes hasta eagerImages,
 // ya pero sin prioridad; el resto, cuando se acercan al hacer scroll.
 function imageLoadingFor(index: number, eagerImages: number): CardImageLoading {
     if (index >= eagerImages) return "lazy";
-    if (index === 0) return "high";
+    if (index < HIGH_PRIORITY_IMAGES) return "high";
 
     return "eager";
 }

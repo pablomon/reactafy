@@ -45,9 +45,9 @@ export type ProductCardProps = ProductCardData & {
 };
 
 // Cómo se pide la foto de una tarjeta:
-// - "high": ya y con prioridad alta. Solo la primera tarjeta de la
-//   tienda, que es la LCP. Si varias piden prioridad alta, se reparten
-//   la conexión y la LCP llega más tarde.
+// - "high": ya y con prioridad alta. Solo las dos primeras tarjetas de
+//   la tienda, las candidatas a LCP (ver ProductBatch). Si muchas piden
+//   prioridad alta, se reparten la conexión y la LCP llega más tarde.
 // - "eager": ya, con prioridad normal (el resto de lo que se ve sin
 //   hacer scroll).
 // - "lazy": cuando se acerca al hueco al hacer scroll.

@@ -23,8 +23,9 @@ import {
 
 // Imágenes del primer lote que se piden ya, sin esperar al scroll: las
 // que se ven al entrar (la primera fila en escritorio, las dos primeras
-// en móvil). Solo la primera lleva prioridad alta (ver ProductBatch):
-// varias en alta se reparten la conexión y la LCP llega más tarde.
+// en móvil). Solo las dos primeras llevan prioridad alta (ver
+// ProductBatch): muchas en alta se reparten la conexión y la LCP llega
+// más tarde.
 const EAGER_IMAGES = 4;
 
 // Tarjetas vacías bajo la lista mientras llega "Cargar más"
